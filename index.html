@@ -43,6 +43,10 @@ header h1{font-size:20px;margin:0}
 #stage.over{outline:4px solid #7fb070;outline-offset:2px}
 #stage h2{margin:0 0 4px;font:22px Georgia,serif;display:flex;justify-content:space-between;align-items:baseline}
 #stage h2 span{font:12px system-ui;color:#2c3e52}
+#planLink{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#426f9b;margin-left:4px;flex:0 0 auto}
+#planLink:hover{background:#e3ecf6}#planLink svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+body.calm #planLink{color:#8FB8C9}body.calm #planLink:hover{background:#2E4652}
+#stage h2{gap:4px}
 #todayList{flex:1;min-height:0;padding-right:4px}
 .empty{color:#2c3e52;font-size:13px;text-align:center;padding:24px 6px}
 .row{display:flex;align-items:flex-start;gap:7px;padding:7px 4px;border-bottom:1px solid #e1e8f0}
@@ -245,7 +249,7 @@ body.calm #calCtl b{color:#E3E6EA}
   <div id="arena">
     <div id="ring"></div>
     <div id="cards"></div>
-    <div id="stage"><h2>Today <span id="todayCount"></span></h2><div id="todayList" class="scrolly"></div></div>
+    <div id="stage"><h2>Today <span id="todayCount"></span><a id="planLink" href="https://claude.ai/artifact/A6nMSy3sbZCReZgYs7zmAS" target="_blank" rel="noopener" title="Open My Day Planner (today's plan on the two clocks)" aria-label="Open My Day Planner"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="6"/><path d="M8 8.5V12l2 1.5"/><path d="M14.5 6.2A6 6 0 1 1 14.5 17.8"/><path d="M16 9.5V12l1.6 1.2"/></svg></a></h2><div id="todayList" class="scrolly"></div></div>
   </div>
 </section>
 
