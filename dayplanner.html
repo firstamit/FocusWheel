@@ -220,6 +220,10 @@ Object.keys(PLANS).forEach(k=>{if(k<'2026-12-12')return;PLANS[k].forEach(B=>{
  const S=g('Snack + husk');if(S){S.from=16;S.to=16.5;S.steps=['Back home: psyllium husk + 2 glasses of water','Kiwi'];}
  PLANS['2026-12-15']=P.filter(B=>B.name!=='Walk').concat([
   {k:PMk,from:13.5,to:16,name:'Doctor (walk there)',c:'#56d4bc',steps:['13:30 get ready,\ntake the doctor questions','13:50 leave:\nthis is the lunch walk','15:10 doctor','Back about 16:00']}]);}}
+// 15 Dec 2026, 11:42 (told by Amit): from today Macrogol in 1 glass of water then 1 glass of plain water; breakfast has no okra but 1 pear; dinner has no oat bran, no sauerkraut + yogurt, no wakame (wakame only at lunch)
+{Object.keys(PLANS).forEach(k=>{if(k<'2026-12-15')return;PLANS[k].forEach(B=>{const fx=a=>{a=a.filter(s=>!/^Okra 50 g/.test(s)).map(s=>/^Macrogol first/.test(s)?'Macrogol first, empty stomach: 1 sachet in 1 glass of water,\nthen 1 glass of plain water':s);const i=a.findIndex(s=>/^Avocado half/.test(s));if(i>=0&&!a.some(s=>/pear/i.test(s)))a.splice(i+1,0,'1 pear');return a;};
+ if(B.name==='Morning routine'){if(B.loops){B.loops=B.loops.map(fx);B.steps=B.loops.flat();}else B.steps=fx(B.steps);}
+ if(B.name==='Dinner')B.steps=B.steps.filter(s=>!/oat bran|sauerkraut|wakame/i.test(s));});});}
 // what really happened, from the Inbox tab of the Topic Timers Log sheet and what I told Claude
 const ACTUAL={
 '2026-12-06':{note:'From my activity log (Inbox tab) and what I told Claude on 7 Dec. Lunch started at 14:51; the evening is from the log. The morning is still missing. Dashed boxes with ? have guessed times.',blocks:[
