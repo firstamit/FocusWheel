@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My Focus Wheel</title>
+<meta name="claude:search" content="A personal focus wheel: life topics sit in a circle around a Today square. Tap a topic to see its actions and drag one into Today. Each topic opens a planning screen with priority columns, a mind map branch, and a timeline or month calendar.">
 <style>
 /* ---------- Look: white paper with a light blue grid (same as the family timeline) ---------- */
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -362,6 +363,23 @@ function connect() {
   });
   tokenClient.requestAccessToken({prompt: ""});
 }
+/* Two ways to reach the sheet: on the website through Google sign-in (token),
+   inside Claude through the viewer's Google Sheets connector (MCP), with no sign-in. */
+let MCP = null;
+const IN_CLAUDE = !!window.claude;
+const ready = () => DEMO || !!token || !!MCP;
+const unwrap = r => { let p = r && "payload" in r ? r.payload : r; if (typeof p === "string") { try { p = JSON.parse(p); } catch (e) {} }
+  if (p && p.content && !Array.isArray(p.content) && p.content.values !== undefined) p = p.content;
+  if (p && Array.isArray(p.content)) { const t = p.content.find(c => c.type === "text"); if (t) { try { p = JSON.parse(t.text); } catch (e) {} } if (p && p.content && p.content.values !== undefined) p = p.content; }
+  return p || {}; };
+async function getVals(range) {
+  if (MCP) return unwrap(await MCP.callTool("Google Sheets", "get_values", {spreadsheetId: SHEET_ID, range})).values || [];
+  return (await api("/values/" + encodeURIComponent(range))).values || [];
+}
+async function setVals(data) {
+  if (MCP) { for (const d of data) await MCP.callTool("Google Sheets", "update_values", {spreadsheetId: SHEET_ID, range: d.range, values: d.values}); return; }
+  await api("/values:batchUpdate", {method: "POST", body: JSON.stringify({valueInputOption: "RAW", data})});
+}
 async function api(path, opts = {}) {
   if (!token) throw Error("Tap Connect Google first.");
   const res = await fetch("https://sheets.googleapis.com/v4/spreadsheets/" + SHEET_ID + path,
@@ -373,7 +391,7 @@ async function api(path, opts = {}) {
 async function loadData() {
   try {
     status("Loading…");
-    rows = DEMO ? (rows.length ? rows : demoRows()) : ((await api("/values/" + encodeURIComponent("Actions!A:Q"))).values || []);
+    rows = DEMO ? (rows.length ? rows : demoRows()) : (await getVals("Actions!A:Q"));
     parse(); mapNodes = null; updateConnect(); renderAll();
     status(DEMO ? "Demo data (made up). Nothing is saved." : "Loaded from your sheet at " + new Date().toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"}) + ".");
   } catch (e) { status(e.message); updateConnect(); }
@@ -386,12 +404,12 @@ async function write(id, changes) {
       for (const k in changes) r[col[k]] = changes[k];
     } else {
       status("Saving…");
-      const ids = (await api("/values/" + encodeURIComponent("Actions!A:A"))).values || [];
+      const ids = await getVals("Actions!A:A");
       const hits = ids.map((r, i) => r[0] === id ? i + 1 : 0).filter(Boolean);
       if (hits.length !== 1) throw Error("Could not find this action in the sheet. Tap ↻ and try again.");
       const n = hits[0], data = Object.entries(changes).map(([c, v]) => ({range: "Actions!" + c + n, values: [[v]]}));
       if ("P" in changes && !rows[0]?.[15]) data.push({range: "Actions!P1", values: [["Focus Wheel Priority"]]});
-      await api("/values:batchUpdate", {method: "POST", body: JSON.stringify({valueInputOption: "RAW", data})});
+      await setVals(data);
     }
     await loadData();
   } catch (e) { status(e.message); renderAll(); }
@@ -403,10 +421,10 @@ const removeToday = a => write(a.id, toISO(a.plan) === todayISO() ? {I: "", J: "
 /* ---------- Header buttons ---------- */
 function updateConnect() {
   $("connect").hidden = DEMO;
-  $("connect").textContent = token ? "Refresh data" : "Connect Google";
+  $("connect").textContent = (token || MCP || IN_CLAUDE) ? "Refresh data" : "Connect Google";
   $("play").textContent = playing ? "Ⅱ Pause" : "▶ Play";
 }
-$("connect").onclick = () => token ? loadData() : connect();
+$("connect").onclick = () => (token || MCP) ? loadData() : IN_CLAUDE ? startClaude() : connect();
 $("reload").onclick = () => location.reload();
 $("play").onclick = () => { playing = !playing; updateConnect(); };
 
@@ -478,7 +496,7 @@ function renderToday() {
   const list = $("todayList"); list.replaceChildren();
   const all = items.filter(a => isToday(a) || doneToday(a));
   $("todayCount").textContent = all.length ? all.filter(a => a.status === "done").length + " / " + all.length + " done" : "";
-  if (!all.length) { list.append(el("div", "empty", token || DEMO ? "Nothing for today yet. Tap a topic and drag an action here." : "Tap Connect Google to load your actions.")); return; }
+  if (!all.length) { list.append(el("div", "empty", ready() ? "Nothing for today yet. Tap a topic and drag an action here." : "Tap Connect Google to load your actions.")); return; }
   for (const a of all) {
     const r = el("div", "row" + (a.status === "done" ? " done" : "")), t = el("div", "txt", a.name);
     t.append(el("span", "meta", topicOf(a)?.name || ""));
@@ -762,7 +780,7 @@ const saveMapOpen = () => { try { localStorage.setItem("fw.mapOpen", JSON.string
 async function getMap() {
   if (mapNodes) return mapNodes;
   if (!mapLoading) mapLoading = (async () => {
-    const r = DEMO ? demoMap() : ((await api("/values/" + encodeURIComponent("Map!A:I"))).values || []);
+    const r = DEMO ? demoMap() : (await getVals("Map!A:I"));
     const nodes = new Map();
     r.slice(1).forEach(x => { if (x[0]) { let links = []; try { links = JSON.parse(x[4] || "[]"); } catch (e) {}
       nodes.set(x[0], {id: x[0], parent: x[1] || "", name: x[2] || "", desc: x[3] || "", links, open: /^(yes|true|1)$/i.test(x[7] || ""), order: Number(x[8]) || 0, free: /^(yes|true|1)$/i.test(x[9] || ""), kids: []}); } });
@@ -803,7 +821,7 @@ async function showMap() {
   const svgEl = box.querySelector("svg"); d3sel(svgEl).selectAll("*").remove();
   const msg = text => { const g = d3sel(svgEl); g.append("text").attr("x", 16).attr("y", 30).attr("fill", "#9A9A9A").style("font-size", "13px").text(text); };
   if (!window.d3) { msg("Loading…"); setTimeout(showMap, 400); return; }
-  if (!token && !DEMO) { msg("Connect Google to see the Mind Map."); return; }
+  if (!ready()) { msg("Connect Google to see the Mind Map."); return; }
   if (!mapNodes) msg("Loading the Mind Map…");
   let nodes; try { nodes = await getMap(); } catch (e) { d3sel(svgEl).selectAll("*").remove(); msg(e.message); return; }
   if (current !== t) return;
@@ -914,7 +932,15 @@ function demoMap() {
 
 /* ---------- Start ---------- */
 applyTheme(); updateConnect(); renderAll(); requestAnimationFrame(frame); requestAnimationFrame(tlFrame);
-if (DEMO || token) loadData(); else status("Tap Connect Google to load your actions. (Add ?demo to the address to try it with made-up data.)");
+function startClaude() {
+  status("Connecting to your Google Sheets in Claude…");
+  window.claude.use("mcp").then(m => { if (m) { MCP = m; loadData(); } else status("The Google Sheets connector is not available here. Open the website copy: firstamit.github.io/FocusWheel"); })
+    .catch(e => status("Could not reach Google Sheets: " + (e.message || e)));
+}
+if (IN_CLAUDE) { $("planLink").href = "https://claude.ai/artifact/A6nMSy3sbZCReZgYs7zmAS"; $("planLink").target = "_blank"; }
+if (DEMO || token) loadData();
+else if (IN_CLAUDE) startClaude();
+else status("Tap Connect Google to load your actions. (Add ?demo to the address to try it with made-up data.)");
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
