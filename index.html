@@ -6,7 +6,7 @@
 <title>My Focus Wheel</title>
 <style>
 /* ---------- Look: white paper with a light blue grid (same as the family timeline) ---------- */
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 html{color-scheme:light}
 body{margin:0;color:#111;font:15px system-ui,-apple-system,Segoe UI,sans-serif;background:#0e1115;
   background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);
@@ -97,7 +97,29 @@ input[type=checkbox]:checked::after{content:"✓";color:#2f6626;font:bold 14px s
 .mapwin h3{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .mapwin h3 span{flex:1;min-width:0}
 .mapwin h3 button{font-size:11px;padding:4px 7px}
-#mapTree{height:500px;overflow:auto;font-size:13px}
+#mapTree{height:500px;overflow:hidden;position:relative;background:#0D0D0D;border-radius:8px;touch-action:none}
+#mapTree svg{display:block;width:100%;height:100%;cursor:grab}
+#mapTree .link{fill:none;stroke-width:1.6;stroke-opacity:.55}
+#mapTree .node rect.box{fill:#161616;stroke-width:1.6;cursor:pointer}
+#mapTree .node.sel rect.box{stroke-width:2.4;fill:#1E1E1E}
+#mapTree .node.isanim rect.box{fill:#12261A}#mapTree .node.isdoc rect.box{fill:#101C2A}
+#mapTree .node text.lbl{fill:#E6E6E6;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+#mapTree .node text.lbl.root{font-weight:700}
+#mapTree .node text.lbl.has-link{fill:#CFE6FF;text-decoration:underline;text-decoration-color:#4A6A8A}
+#mapTree .node text.lbl.done{text-decoration:line-through;opacity:.7}
+#mapTree .node text.cl{fill:#D97757;font-size:15px;font-weight:700;pointer-events:none}
+#mapTree .node text.cl.anim{fill:#7EE787;font-size:13px}#mapTree .node text.cl.doc{font-size:13px}
+#mapTree .node text.ac{fill:#7EE787;font-size:12px;font-weight:700;pointer-events:none}
+#mapTree .tog{cursor:pointer}#mapTree .tog circle{fill:#0D0D0D;stroke-width:1.6}
+#mapTree .tog path{fill:none;stroke:#E6E6E6;stroke-width:2;stroke-linecap:round;pointer-events:none}
+#mapTree .lnk{cursor:pointer}#mapTree .lnk circle{fill:transparent;stroke:none}
+#mapTree .lnk path{fill:none;stroke:#79C0FF;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#mapCard{position:absolute;right:10px;bottom:10px;width:min(320px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;background:#151515;
+  border:1px solid #3A3A3A;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0008;color:#E6E6E6;font-size:13px}
+#mapCard h4{margin:0 24px 4px 0;font-size:14px}#mapCard p{margin:0 0 6px;color:#CFCFCF;white-space:pre-wrap}
+#mapCard a{display:inline-block;margin:2px 8px 2px 0;color:#79C0FF}
+#mapCard .x{position:absolute;top:4px;right:6px;background:none;border:0;color:#9A9A9A;font-size:16px;padding:2px 6px}
+.mapbar{display:flex;gap:6px;margin-bottom:6px}.mapbar button{font-size:11px;padding:4px 8px}
 #mapSearch{width:100%;font:inherit;font-size:13px;padding:6px;border:1px solid #a7b8cc;border-radius:6px;margin-bottom:6px}
 #mapResults{max-height:200px;margin-bottom:8px}
 #mapResults div{padding:6px;border-bottom:1px solid #e1e8f0;cursor:pointer}
@@ -122,6 +144,18 @@ input[type=checkbox]:checked::after{content:"✓";color:#2f6626;font:bold 14px s
 .tlhead strong{margin-right:auto;font-size:16px}
 #zoomLabel{font-size:12px;color:#2c3e52}
 .note{font-size:12px;color:#2c3e52;margin-bottom:4px}
+/* Calendar view of the topic's actions */
+.seg{display:inline-flex;margin-right:auto}.seg button{border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0;border-left:0}
+#calCtl,#tlCtl{display:inline-flex;align-items:center;gap:6px}#calCtl b{min-width:120px;text-align:center;color:#f1f4f8}
+#cal{background:#f4f7fa;border:1px solid #9fb2c8;border-radius:8px;padding:8px}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calhd{font-size:12px;font-weight:700;text-align:center;color:#2c3e52;padding:4px 0}
+.calday{min-height:92px;background:#fff;border:1px solid #d3dce7;border-radius:6px;padding:4px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.calday.out{background:#eef2f6;opacity:.55}.calday.today{border:2px solid #426f9b}
+.calday .dn{font-size:12px;font-weight:700;color:#2c3e52}
+.calev{font-size:11px;line-height:1.25;padding:2px 4px;border-radius:4px;border:1.2px dashed #40546c;background:#fff;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.calev.done{border:1px solid #3f7a35;background:#cfe8c8}
+@media(max-width:560px){.calday{min-height:70px;padding:2px}.calev{font-size:10px;-webkit-line-clamp:3}}
 #tl{display:block;width:100%;height:320px;background:#ffffffb0;border:1px solid #9fb2c8;border-radius:8px;touch-action:none;cursor:grab}
 #tl:active{cursor:grabbing}
 footer{font-size:12px;color:#2c3e52;padding:14px 2px}
@@ -175,7 +209,8 @@ header h1,.tophead h2,.tlhead strong{color:#f1f4f8}
     <div class="box mapwin">
       <h3><span>Mind Map: <b id="mapRootName">…</b></span><button id="mapChange">Change box</button></h3>
       <div id="mapPicker" hidden><input id="mapSearch" placeholder="Search a Mind Map box…"><div id="mapResults" class="scrolly"></div></div>
-      <div id="mapTree" class="scrolly"></div>
+      <div class="mapbar"><button id="mapOpenAll">Open all</button><button id="mapCloseAll">Close all</button><button id="mapCenter">Center</button></div>
+      <div id="mapTree"><svg></svg><div id="mapCard" hidden></div></div>
     </div>
     <div class="boxes">
       <div class="box"><h3>★ High priority</h3><div id="highList" class="list scrolly"></div></div>
@@ -183,14 +218,19 @@ header h1,.tophead h2,.tlhead strong{color:#f1f4f8}
     </div>
   </div>
   <div class="tlhead">
-    <strong>Timeline</strong>
-    <button id="zout" aria-label="Zoom out">−</button>
+    <span class="seg"><button id="modeTl">Timeline</button><button id="modeCal">Calendar</button></span>
+    <span id="tlCtl"><button id="zout" aria-label="Zoom out">−</button>
     <button id="ztoday">Today</button>
     <button id="zin" aria-label="Zoom in">+</button>
-    <span id="zoomLabel"></span>
+    <span id="zoomLabel"></span></span>
+    <span id="calCtl" hidden><button id="calPrev" aria-label="Previous month">‹</button>
+    <b id="calTitle"></b>
+    <button id="calNext" aria-label="Next month">›</button>
+    <button id="calToday">This month</button></span>
   </div>
-  <div class="note">Dotted box = planned · Green box = done · Drag to move · Pinch or scroll to zoom</div>
+  <div class="note" id="tlNote">Dotted box = planned · Green box = done · Drag to move · Pinch or scroll to zoom</div>
   <canvas id="tl"></canvas>
+  <div id="cal" hidden></div>
 </section>
 </main>
 <div id="ghost" hidden></div>
@@ -457,7 +497,7 @@ function dragScroll(list) {
     addEventListener("pointermove", mv); addEventListener("pointerup", upf);
   });
 }
-["todayList", "highList", "normalList", "mapTree"].forEach(id => dragScroll($(id)));
+["todayList", "highList", "normalList"].forEach(id => dragScroll($(id)));
 const SEND_BACK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="6" r="3.2" fill="#e3ecf6"/><path d="M5 19c1-6 5-10 10-11.5"/><path d="M11.5 6.2l3.6 1.3-1.6 3.4"/><circle cx="5" cy="19" r="1.3" fill="currentColor" stroke="none"/></svg>';
 /* Send an action back from Today: it flies to its topic and melts into it, and the topic glows */
 let glowTopic = null;
@@ -501,7 +541,41 @@ function openTopic(id, keepPlace) {
     $(isHigh(a) ? "highList" : "normalList").append(r);
   }
   for (const k of ["highList", "normalList"]) if (!$(k).children.length) $(k).append(el("div", "empty", "No open actions"));
-  drawTimeline(); showMap();
+  setMode(view.tlMode === "cal" ? "cal" : "tl"); showMap();
+}
+/* Timeline or Calendar for the topic (the choice is remembered) */
+function setMode(m) {
+  view.tlMode = m; saveView();
+  $("modeTl").classList.toggle("on", m !== "cal"); $("modeCal").classList.toggle("on", m === "cal");
+  $("tl").hidden = $("tlCtl").hidden = $("tlNote").hidden = m === "cal"; $("cal").hidden = $("calCtl").hidden = m !== "cal";
+  if (m === "cal") renderCal(); else drawTimeline();
+}
+$("modeTl").onclick = () => setMode("tl"); $("modeCal").onclick = () => setMode("cal");
+const calMonth = () => view.calMonth || todayISO().slice(0, 7);
+function shiftMonth(n) { const [y, m] = calMonth().split("-").map(Number), d = new Date(Date.UTC(y, m - 1 + n, 1)); view.calMonth = d.toISOString().slice(0, 7); saveView(); renderCal(); }
+$("calPrev").onclick = () => shiftMonth(-1); $("calNext").onclick = () => shiftMonth(1);
+$("calToday").onclick = () => { view.calMonth = null; saveView(); renderCal(); };
+function renderCal() {
+  if (!current) return;
+  const [y, m] = calMonth().split("-").map(Number), first = new Date(Date.UTC(y, m - 1, 1));
+  $("calTitle").textContent = first.toLocaleDateString("en-GB", {month: "long", year: "numeric", timeZone: "UTC"});
+  const byDay = {};
+  current.actions.forEach(a => {
+    const d = a.status === "done" ? toISO(a.doneDate) : (toISO(a.plan) || (a.box === "today" ? todayISO() : ""));
+    if (d) (byDay[d] = byDay[d] || []).push(a);
+  });
+  const grid = el("div", "calgrid");
+  ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach(w => grid.append(el("div", "calhd", w)));
+  const start = new Date(first); start.setUTCDate(1 - ((first.getUTCDay() + 6) % 7));
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start); d.setUTCDate(start.getUTCDate() + i); const iso = d.toISOString().slice(0, 10);
+    if (i >= 35 && d.getUTCMonth() !== m - 1) break;
+    const c = el("div", "calday" + (d.getUTCMonth() !== m - 1 ? " out" : "") + (iso === todayISO() ? " today" : ""));
+    c.append(el("div", "dn", String(d.getUTCDate())));
+    (byDay[iso] || []).forEach(a => { const e = el("div", "calev" + (a.status === "done" ? " done" : ""), (a.status === "done" ? "✓ " : isHigh(a) ? "★ " : "") + a.name); e.title = a.name; c.append(e); });
+    grid.append(c);
+  }
+  $("cal").replaceChildren(grid);
 }
 $("back").onclick = () => { view.topic = null; saveView(); $("topic").hidden = true; $("wheel").hidden = false; $("play").hidden = false; layout(); };
 
@@ -624,9 +698,18 @@ async function getMap() {
   if (!mapLoading) mapLoading = (async () => {
     const r = DEMO ? demoMap() : ((await api("/values/" + encodeURIComponent("Map!A:I"))).values || []);
     const nodes = new Map();
-    r.slice(1).forEach(x => { if (x[0]) nodes.set(x[0], {id: x[0], parent: x[1] || "", name: x[2] || "", desc: x[3] || "", links: x[4] || "", order: Number(x[8]) || 0, kids: []}); });
+    r.slice(1).forEach(x => { if (x[0]) { let links = []; try { links = JSON.parse(x[4] || "[]"); } catch (e) {}
+      nodes.set(x[0], {id: x[0], parent: x[1] || "", name: x[2] || "", desc: x[3] || "", links, open: /^(yes|true|1)$/i.test(x[7] || ""), order: Number(x[8]) || 0, free: /^(yes|true|1)$/i.test(x[9] || ""), kids: []}); } });
     for (const n of nodes.values()) nodes.get(n.parent)?.kids.push(n);
     for (const n of nodes.values()) n.kids.sort((a, b) => a.order - b.order);
+    // colours exactly like the main Mind Map: one colour per main branch
+    const COLORS = ['#79C0FF','#D2A8FF','#7EE787','#FAC775','#FF7B72','#F4C2A1','#ED93B1','#9FE1CB','#B4B2A9','#85B7EB','#C0DD97','#FFA657'];
+    for (const n of nodes.values()) {
+      let a = n, path = [n]; while (a.parent && nodes.has(a.parent)) { a = nodes.get(a.parent); path.push(a); }
+      n.depth = path.length - 1; const top = path[path.length - 2];
+      n.color = n.depth === 0 ? "#E6E6E6" : COLORS[Math.max(0, a.kids.indexOf(top)) % COLORS.length];
+      n.inDone = path.slice(1).some(p => /^(\d+\.\s*)?done$/i.test(String(p.name).trim()));
+    }
     mapNodes = nodes; mapLoading = null; return nodes;
   })();
   return mapLoading;
@@ -639,32 +722,83 @@ function findRoot(nodes, t) {
   const hits = [...nodes.values()].filter(n => clean(n.name) === clean(key));
   return hits.sort((a, b) => countAll(b) - countAll(a))[0] || null;
 }
+const portal = {zoom: null, sel: null};
+const mapView = JSON.parse(localStorage.getItem("fw.mapView") || "{}");
+const isAnimN = n => /animation/i.test(n.links[0]?.label || "");
+const isDocN = n => !isAnimN(n) && !!n.links[0] && (/docs\.google\.com\/document/i.test(n.links[0].url || "") || /\bdoc(ument)?s?\b/i.test(n.links[0].label || ""));
+const isClN = n => n.links.some(l => /claude\.ai\/(artifact|public\/artifacts)/.test(l.url || ""));
+const animCnt = n => n.kids.reduce((k, c) => k + (isAnimN(c) ? 1 : 0) + animCnt(c), 0);
+const firstUrl = n => (n.links.find(l => /^https?:\/\//i.test(l.url || "")) || {}).url || null;
+const mctx = document.createElement("canvas").getContext("2d");
+const tw = (t, bold) => { mctx.font = (bold ? "bold " : "") + '13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif'; return Math.ceil(mctx.measureText(t).width); };
 async function showMap() {
-  const tree = $("mapTree"), t = current; $("mapPicker").hidden = true;
+  const box = $("mapTree"), t = current; $("mapPicker").hidden = true; $("mapCard").hidden = true;
   $("mapChange").hidden = t.id === "other";
-  if (!token && !DEMO) { tree.replaceChildren(el("div", "empty", "Connect Google to see the Mind Map.")); return; }
-  if (!mapNodes) tree.replaceChildren(el("div", "empty", "Loading the Mind Map…"));
-  try {
-    const nodes = await getMap(); if (current !== t) return;
-    const root = findRoot(nodes, t), keep = tree.scrollTop;
-    $("mapRootName").textContent = root ? root.name : "none yet";
-    tree.replaceChildren();
-    if (!root) { tree.append(el("div", "empty", "No Mind Map box is linked to this topic yet. Tap Change box.")); return; }
-    const open = new Set(mapOpen[t.id] || [root.id]);
-    const draw = (n, isRoot) => {
-      const wrap = el("div", "mnode" + (isRoot ? " root" : "")), row = el("div", "mrow");
-      const tog = el("button", "mtog" + (n.kids.length ? "" : " leaf"), n.kids.length ? (open.has(n.id) ? "−" : "+") : "•");
-      if (n.kids.length) tog.onclick = () => { open.has(n.id) ? open.delete(n.id) : open.add(n.id); mapOpen[t.id] = [...open]; saveMapOpen(); showMap(); };
-      const name = el("div", "mname", n.name);
-      if (n.kids.length && !open.has(n.id)) name.append(el("span", "meta", " (" + countAll(n) + ")"));
-      try { JSON.parse(n.links || "[]").forEach(l => { if (!l.url) return; const a = el("a", "", /docs\.google|drive\.google/.test(l.url) ? "📄" : /artifact/.test(l.url) ? "▶" : "🔗"); a.href = l.url; a.target = "_blank"; a.title = l.label || l.url; name.append(a); }); } catch (e) {}
-      row.append(tog, name); wrap.append(row);
-      if (open.has(n.id)) { if (n.desc) wrap.append(el("div", "mdesc", n.desc)); n.kids.forEach(k => wrap.append(draw(k, false))); }
-      return wrap;
-    };
-    tree.append(draw(root, true)); tree.scrollTop = keep;
-  } catch (e) { tree.replaceChildren(el("div", "empty", e.message)); }
+  const svgEl = box.querySelector("svg"); d3sel(svgEl).selectAll("*").remove();
+  const msg = text => { const g = d3sel(svgEl); g.append("text").attr("x", 16).attr("y", 30).attr("fill", "#9A9A9A").style("font-size", "13px").text(text); };
+  if (!window.d3) { msg("Loading…"); setTimeout(showMap, 400); return; }
+  if (!token && !DEMO) { msg("Connect Google to see the Mind Map."); return; }
+  if (!mapNodes) msg("Loading the Mind Map…");
+  let nodes; try { nodes = await getMap(); } catch (e) { d3sel(svgEl).selectAll("*").remove(); msg(e.message); return; }
+  if (current !== t) return;
+  d3sel(svgEl).selectAll("*").remove();
+  const root0 = findRoot(nodes, t);
+  $("mapRootName").textContent = root0 ? root0.name : "none yet";
+  if (!root0) { msg("No Mind Map box is linked to this topic yet. Tap Change box."); return; }
+  if (!mapOpen[t.id]) { const ids = [root0.id]; (function walk(n) { n.kids.forEach(k => { if (k.open) ids.push(k.id); walk(k); }); })(root0); mapOpen[t.id] = ids; }
+  const open = new Set(mapOpen[t.id]);
+  const BTN = 18, GAP = 56;
+  const hier = d3.hierarchy(root0, n => open.has(n.id) && n.kids.length ? n.kids.filter(k => !k.free) : null);
+  const lbl = d => { if (d.data.depth < 2 || !d.parent) return d.data.name; const k = d.parent.children.indexOf(d) + 1; return k + ". " + String(d.data.name).replace(/^\d+\.\s+/, ""); };
+  const ext = d => firstUrl(d.data) ? 24 : 0;
+  const acW = d => { const k = isAnimN(d.data) ? 0 : animCnt(d.data); return k ? String(k).length * 8 + 22 : 0; };
+  hier.each(d => { d.label = lbl(d); d.w = tw(d.label, d.depth === 0) + 22 + ((isClN(d.data) || isAnimN(d.data) || isDocN(d.data)) ? 20 : 0) + acW(d); });
+  d3.tree().nodeSize([38, 260])(hier);
+  const maxW = []; hier.each(d => { maxW[d.depth] = Math.max(maxW[d.depth] || 0, d.w + ext(d)); });
+  const colX = [0]; for (let i = 1; i < maxW.length; i++) colX[i] = colX[i - 1] + maxW[i - 1] + BTN + GAP;
+  hier.each(d => { d.y = colX[d.depth]; });
+  const svg = d3sel(svgEl), g = svg.append("g");
+  const diag = d3.linkHorizontal().x(p => p.y).y(p => p.x);
+  g.selectAll("path.link").data(hier.links()).join("path").attr("class", "link").attr("stroke", l => l.target.data.color)
+    .attr("d", l => diag({source: {x: l.source.x, y: l.source.y + l.source.w + BTN + 2 + ext(l.source)}, target: {x: l.target.x, y: l.target.y}}));
+  const node = g.selectAll("g.node").data(hier.descendants()).join("g").attr("class", "node")
+    .classed("isanim", d => isAnimN(d.data)).classed("isdoc", d => isDocN(d.data)).classed("sel", d => d.data.id === portal.sel)
+    .attr("transform", d => "translate(" + d.y + "," + d.x + ")");
+  node.append("rect").attr("class", "box").attr("y", -14).attr("height", 28).attr("rx", 7).attr("width", d => d.w)
+    .attr("stroke", d => d.data.id === portal.sel ? "#FFFFFF" : d.data.color).on("click", (e, d) => showCardFor(d.data));
+  node.append("text").attr("class", d => "lbl" + (d.depth === 0 ? " root" : "") + (d.data.links.length ? " has-link" : "") + (d.data.inDone ? " done" : ""))
+    .attr("x", 11).attr("dy", "0.35em").text(d => d.label).on("click", (e, d) => showCardFor(d.data));
+  node.filter(d => isClN(d.data) || isAnimN(d.data) || isDocN(d.data)).append("text").attr("class", d => "cl" + (isAnimN(d.data) ? " anim" : isDocN(d.data) ? " doc" : ""))
+    .attr("dy", "0.35em").attr("x", d => d.w - 19).text(d => isAnimN(d.data) ? "▶" : isDocN(d.data) ? "📄" : "✻");
+  node.filter(d => acW(d)).append("text").attr("class", "ac").attr("dy", "0.35em")
+    .attr("x", d => d.w - ((isClN(d.data) || isAnimN(d.data) || isDocN(d.data)) ? 20 : 0) - acW(d) + 2).text(d => "▶ " + animCnt(d.data));
+  const lk = node.filter(d => ext(d)).append("a").attr("class", "lnk").attr("target", "_blank").attr("rel", "noopener")
+    .attr("href", d => firstUrl(d.data)).attr("transform", d => "translate(" + (d.w + BTN / 2 + 3) + ",0)");
+  lk.append("circle").attr("r", 9); lk.append("path").attr("d", "M-2.5 -4.5H-4.5V4.5H4.5V2.5M0.5 -4.5H4.5V-0.5M4.5 -4.5L-0.5 0.5");
+  const tg = node.filter(d => d.data.kids.some(k => !k.free)).append("g").attr("class", "tog")
+    .attr("transform", d => "translate(" + (d.w + BTN / 2 + 2 + ext(d)) + ",0)")
+    .on("click", (e, d) => { e.stopPropagation(); open.has(d.data.id) ? open.delete(d.data.id) : open.add(d.data.id); mapOpen[t.id] = [...open]; saveMapOpen(); showMap(); });
+  tg.append("circle").attr("r", 8).attr("stroke", d => d.data.color);
+  tg.append("path").attr("d", d => open.has(d.data.id) ? "M-4 0H4" : "M-4 0H4M0 -4V4");
+  // pan and zoom; the view is remembered per topic
+  portal.zoom = d3.zoom().scaleExtent([0.2, 3]).on("zoom", e => { g.attr("transform", e.transform); })
+    .on("end", e => { mapView[t.id] = {x: e.transform.x, y: e.transform.y, k: e.transform.k}; try { localStorage.setItem("fw.mapView", JSON.stringify(mapView)); } catch (er) {} });
+  svg.call(portal.zoom).on("dblclick.zoom", null);
+  const v = mapView[t.id];
+  svg.call(portal.zoom.transform, v ? d3.zoomIdentity.translate(v.x, v.y).scale(v.k) : d3.zoomIdentity.translate(20, box.clientHeight / 2 - hier.x).scale(1));
 }
+function d3sel(x) { return window.d3 ? d3.select(x) : {selectAll: () => ({remove() {}}), append: () => ({attr() { return this; }, style() { return this; }, text() { return this; }})}; }
+function showCardFor(n) {
+  portal.sel = n.id; const c = $("mapCard"); c.replaceChildren();
+  const x = el("button", "x", "✕"); x.onclick = () => { c.hidden = true; portal.sel = null; d3.select("#mapTree").selectAll("g.node").classed("sel", false).select("rect.box").attr("stroke", d => d.data.color); };
+  c.append(x, el("h4", "", n.name)); if (n.desc) c.append(el("p", "", n.desc));
+  n.links.forEach(l => { if (!l.url) return; const a = el("a", "", l.label || "Open"); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; c.append(a); });
+  c.hidden = false;
+  d3.select("#mapTree").selectAll("g.node").classed("sel", d => d.data.id === n.id).select("rect.box").attr("stroke", d => d.data.id === n.id ? "#FFFFFF" : d.data.color);
+}
+$("mapOpenAll").onclick = async () => { const nodes = await getMap(), r = findRoot(nodes, current); if (!r) return; const ids = []; (function w(n) { ids.push(n.id); n.kids.forEach(w); })(r); mapOpen[current.id] = ids; saveMapOpen(); showMap(); };
+$("mapCloseAll").onclick = async () => { const nodes = await getMap(), r = findRoot(nodes, current); if (!r) return; mapOpen[current.id] = [r.id]; saveMapOpen(); showMap(); };
+$("mapCenter").onclick = () => { delete mapView[current.id]; try { localStorage.setItem("fw.mapView", JSON.stringify(mapView)); } catch (e) {} showMap(); };
 $("mapChange").onclick = () => {
   const pk = $("mapPicker"); pk.hidden = !pk.hidden; if (pk.hidden) return;
   $("mapSearch").value = ""; $("mapResults").replaceChildren(); $("mapSearch").focus();
@@ -705,10 +839,10 @@ function demoRows() {
 
 function demoMap() {
   return [["Id", "Parent", "Name", "Description", "Links", "Off H", "Off V", "Open", "Order"],
-    ["m1", "", "Career", "", "[]"], ["m2", "m1", "Playwright", "Everything I learned and built with Playwright.", "[]"],
+    ["m0", "", "My Google Docs", "", "[]", "", "", "yes", "0"], ["m1", "m0", "Career", "", "[]", "", "", "yes", "1"], ["m2", "m1", "Playwright", "Everything I learned and built with Playwright.", "[]", "", "", "yes", "1"],
     ["m3", "m2", "Fixtures", "Auto fixtures versus normal fixtures.", '[{"label":"Doc","url":"https://docs.google.com/"}]', "", "", "", "1"],
     ["m4", "m3", "Auto fixtures", "", "[]", "", "", "", "1"], ["m5", "m3", "Worker fixtures", "", "[]", "", "", "", "2"],
-    ["m6", "m2", "Login and state.json", "", "[]", "", "", "", "2"], ["m7", "m2", "Agents: planner, generator, healer", "", "[]", "", "", "", "3"],
+    ["m6", "m2", "Login and state.json", "", "[]", "", "", "", "2"], ["m7", "m2", "Agents: planner, generator, healer", "", '[{"label":"Open animation","url":"https://claude.ai/artifact/x"}]', "", "", "", "3"],
     ["m8", "m2", "Waits and timeouts", "", "[]", "", "", "", "4"], ["m9", "m8", "expect.poll and toPass", "", "[]", "", "", "", "1"]];
 }
 
@@ -716,6 +850,7 @@ function demoMap() {
 updateConnect(); renderAll(); requestAnimationFrame(frame); requestAnimationFrame(tlFrame);
 if (DEMO || token) loadData(); else status("Tap Connect Google to load your actions. (Add ?demo to the address to try it with made-up data.)");
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </body>
 </html>
