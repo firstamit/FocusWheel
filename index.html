@@ -8,8 +8,8 @@
 /* ---------- Look: white paper with a light blue grid (same as the family timeline) ---------- */
 *{box-sizing:border-box}
 html{color-scheme:light}
-body{margin:0;color:#111;font:15px system-ui,-apple-system,Segoe UI,sans-serif;background:#fcfdff;
-  background-image:linear-gradient(#8da8c333 1px,transparent 1px),linear-gradient(90deg,#8da8c333 1px,transparent 1px);
+body{margin:0;color:#111;font:15px system-ui,-apple-system,Segoe UI,sans-serif;background:#e4e9ef;
+  background-image:linear-gradient(#8da8c355 1px,transparent 1px),linear-gradient(90deg,#8da8c355 1px,transparent 1px);
   background-size:16px 16px;min-height:100vh}
 main{max-width:1000px;margin:auto;padding:0 10px 30px}
 button{font:inherit;color:#111;background:#fff;border:1px solid #a7b8cc;border-radius:8px;padding:8px 11px;cursor:pointer}
@@ -21,7 +21,7 @@ header h1{font-size:20px;margin:0}
 #status{min-height:20px;margin:0 2px 6px;font-size:13px;color:#2c3e52}
 
 /* ---------- Wheel ---------- */
-#arena{position:relative;width:100%;height:600px;touch-action:none;user-select:none;-webkit-user-select:none}
+#arena{position:relative;width:100%;height:600px;margin-top:6px;touch-action:none;user-select:none;-webkit-user-select:none}
 #ring{position:absolute;border:1px dashed #a7b8cc;border-radius:50%;pointer-events:none}
 .card{position:absolute;transform:translate(-50%,-50%);width:136px;background:#fff;border:1px solid #9fb2c8;border-radius:10px;
   padding:8px 7px;text-align:center;box-shadow:0 3px 10px #2a3d5214;cursor:pointer;z-index:2}
@@ -30,7 +30,7 @@ header h1{font-size:20px;margin:0}
 .card small{display:block;font-size:12px;color:#2c3e52;margin-top:3px}
 .card.big{width:260px;z-index:8;border:2px solid #426f9b;box-shadow:0 10px 30px #2a3d5233;cursor:default}
 .card.big b{font-size:17px}
-.chips{display:flex;flex-direction:column;gap:6px;margin-top:8px;text-align:left;max-height:300px;overflow:auto}
+.chips{display:flex;flex-direction:column;gap:6px;margin-top:8px;text-align:left;max-height:300px;padding-right:4px}
 .chips h4{margin:6px 0 0;font-size:12px}
 .openbtn{margin-top:8px;width:100%;font-size:13px;padding:6px}
 .chip{font-size:13px;line-height:1.3;color:#111;background:#fff8e6;border:1px solid #c9a34a;border-radius:6px;padding:6px 7px;
@@ -43,7 +43,7 @@ header h1{font-size:20px;margin:0}
 #stage.over{outline:4px solid #7fb070;outline-offset:2px}
 #stage h2{margin:0 0 4px;font:22px Georgia,serif;display:flex;justify-content:space-between;align-items:baseline}
 #stage h2 span{font:12px system-ui;color:#2c3e52}
-#todayList{flex:1;overflow:auto;min-height:0}
+#todayList{flex:1;min-height:0;padding-right:4px}
 .empty{color:#2c3e52;font-size:13px;text-align:center;padding:24px 6px}
 .row{display:flex;align-items:flex-start;gap:7px;padding:7px 4px;border-bottom:1px solid #e1e8f0}
 .row .txt{flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere}
@@ -60,6 +60,14 @@ input[type=checkbox]:checked::after{content:"✓";color:#2f6626;font:bold 14px s
 .card.receive{animation:receive 1.4s ease-out}
 @keyframes receive{0%{transform:translate(-50%,-50%) scale(1.18);background:#cfe8c8;box-shadow:0 0 0 10px #5f8f5655}
   100%{transform:translate(-50%,-50%) scale(1);background:#fff;box-shadow:0 3px 10px #2a3d5214}}
+/* Lists that scroll: always-visible thin scroll bar + soft shadow at the edge when there is more */
+.scrolly{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#8da8c3 #eef3f9;
+  background:linear-gradient(#fff 30%,#fff0) center top,linear-gradient(#fff0,#fff 70%) center bottom,
+  radial-gradient(farthest-side at 50% 0,#2a3d5240,#0000) center top,radial-gradient(farthest-side at 50% 100%,#2a3d5240,#0000) center bottom;
+  background-repeat:no-repeat;background-size:100% 36px,100% 36px,100% 12px,100% 12px;background-attachment:local,local,scroll,scroll}
+.scrolly::-webkit-scrollbar{width:7px}.scrolly::-webkit-scrollbar-track{background:#eef3f9;border-radius:4px}
+.scrolly::-webkit-scrollbar-thumb{background:#8da8c3;border-radius:4px}
+.chip.lifted{outline:3px solid #426f9b;background:#fff1c9}
 #ghost{position:fixed;z-index:50;pointer-events:none;max-width:200px;background:#fff8e6;border:1px solid #c9a34a;border-radius:6px;
   padding:6px 8px;font-size:12px;box-shadow:0 8px 20px #0003;transform:translate(-50%,-120%)}
 
@@ -67,14 +75,50 @@ input[type=checkbox]:checked::after{content:"✓";color:#2f6626;font:bold 14px s
 #topic[hidden],#wheel[hidden]{display:none}
 .tophead{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
 .tophead h2{margin:0;font-size:23px;flex:1}
-.boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:780px;margin-left:auto}
+.topgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.boxes .box{display:flex;flex-direction:column}
+.box .list{max-height:none;height:500px}
+/* Mind Map window: dark like the main Mind Map, light text */
+.box.mapwin{background:#111418;border-color:#2c3542;color:#e8edf3}
+.mapwin h3 b{color:#fff}
+.mapwin button{background:#1f2630;color:#e8edf3;border-color:#3c4a5c}
+.mapwin .mtog.leaf{background:transparent;border-color:transparent;color:#6b7c90}
+.mapwin .mnode{border-left-color:#3c4a5c}
+.mapwin .mname{background:#1c232c;border:1px solid #33404f;border-radius:7px;padding:4px 8px}
+.mapwin .mnode.root>.mrow .mname{background:#24496f;border-color:#3d6a96;font-weight:700}
+.mapwin .mdesc{color:#a9b6c6}
+.mapwin .meta{color:#a9b6c6;display:inline}
+.mapwin .empty{color:#a9b6c6}
+.mapwin #mapSearch{background:#1c232c;color:#e8edf3;border-color:#3c4a5c}
+.mapwin #mapResults div{border-bottom-color:#2c3542}.mapwin #mapResults div:hover{background:#1f2630}
+.mapwin .scrolly{background:none;scrollbar-color:#4a5a6e #161b22}
+.mapwin .scrolly::-webkit-scrollbar-track{background:#161b22}.mapwin .scrolly::-webkit-scrollbar-thumb{background:#4a5a6e}
+.mapwin h3{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mapwin h3 span{flex:1;min-width:0}
+.mapwin h3 button{font-size:11px;padding:4px 7px}
+#mapTree{height:500px;overflow:auto;font-size:13px}
+#mapSearch{width:100%;font:inherit;font-size:13px;padding:6px;border:1px solid #a7b8cc;border-radius:6px;margin-bottom:6px}
+#mapResults{max-height:200px;margin-bottom:8px}
+#mapResults div{padding:6px;border-bottom:1px solid #e1e8f0;cursor:pointer}
+#mapResults div:hover{background:#eef3f9}
+.mnode{margin-left:14px;border-left:1px solid #c3d0de;padding-left:6px}
+.mnode.root{margin-left:0;border-left:0;padding-left:0}
+.mrow{display:flex;align-items:flex-start;gap:5px;padding:3px 0}
+.mtog{flex:0 0 22px;height:22px;margin-top:2px;padding:0;font-size:13px;line-height:1;border-radius:5px}
+.mtog.leaf{border-color:transparent;background:transparent;color:#8da8c3;cursor:default}
+.mname{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+.mname a{text-decoration:none;margin-left:4px}
+.mdesc{font-size:11px;color:#2c3e52;margin:2px 0 4px 30px}
+.sendback{flex:0 0 auto;border:0;background:transparent;padding:2px;border-radius:50%;color:#426f9b;display:grid;place-items:center}
+.sendback:hover{background:#e3ecf6}.sendback svg{width:22px;height:22px;display:block}
 .box{background:#fff;border:1px solid #9fb2c8;border-radius:10px;padding:10px;min-width:0}
 .box h3{margin:0 0 6px;font-size:15px}
 .box .list{max-height:330px;overflow:auto}
 .ctl{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .ctl button{font-size:11px;padding:4px 7px}
 .ctl input[type=date]{font:inherit;font-size:12px;color:#111;background:#fff;border:1px solid #a7b8cc;border-radius:6px;padding:3px 4px;max-width:100%}
-.tlhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:22px 0 6px}
+.tlhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:26px 0 6px}
 .tlhead strong{margin-right:auto;font-size:16px}
 #zoomLabel{font-size:12px;color:#2c3e52}
 .note{font-size:12px;color:#2c3e52;margin-bottom:4px}
@@ -82,10 +126,11 @@ input[type=checkbox]:checked::after{content:"✓";color:#2f6626;font:bold 14px s
 #tl:active{cursor:grabbing}
 footer{font-size:12px;color:#2c3e52;padding:14px 2px}
 @media(max-width:560px){
-  #arena{height:660px}
-  .card{width:108px;padding:7px 5px}.card b{font-size:14px}.card.big{width:230px}
-  #stage{width:46%;height:200px;padding:8px}#stage h2{font-size:18px}
-  .boxes{grid-template-columns:1fr}
+  .card{width:82px;padding:6px 4px}.card b{font-size:13px}.card small{font-size:11px}.card.big{width:232px}
+  #stage{width:140px;height:140px;padding:7px}#stage h2{font-size:16px}#stage h2 span{font-size:10px}
+  #stage .row{padding:5px 2px;gap:5px}#stage .row .txt{font-size:12px}
+  .chips{max-height:230px}
+  .boxes{grid-template-columns:1fr}.topgrid{grid-template-columns:1fr}#mapTree{height:420px}.box .list{height:auto;max-height:340px}
   header h1{font-size:18px}
 }
 </style>
@@ -107,17 +152,23 @@ footer{font-size:12px;color:#2c3e52;padding:14px 2px}
   <div id="arena">
     <div id="ring"></div>
     <div id="cards"></div>
-    <div id="stage"><h2>Today <span id="todayCount"></span></h2><div id="todayList"></div></div>
+    <div id="stage"><h2>Today <span id="todayCount"></span></h2><div id="todayList" class="scrolly"></div></div>
   </div>
-  <footer>Drag anywhere on the wheel to turn it. Tap a topic name to open it on the wheel, then drag an action into Today. Tap the name again to close it. In Today, ↩ sends an action back to its topic.</footer>
 </section>
 
 <!-- Topic screen: two priority boxes and the topic's own timeline -->
 <section id="topic" hidden>
   <div class="tophead"><button id="back">← Back</button><h2 id="topicName"></h2></div>
-  <div class="boxes">
-    <div class="box"><h3>★ High priority</h3><div id="highList" class="list"></div></div>
-    <div class="box"><h3>Normal</h3><div id="normalList" class="list"></div></div>
+  <div class="topgrid">
+    <div class="box mapwin">
+      <h3><span>Mind Map: <b id="mapRootName">…</b></span><button id="mapChange">Change box</button></h3>
+      <div id="mapPicker" hidden><input id="mapSearch" placeholder="Search a Mind Map box…"><div id="mapResults" class="scrolly"></div></div>
+      <div id="mapTree" class="scrolly"></div>
+    </div>
+    <div class="boxes">
+      <div class="box"><h3>★ High priority</h3><div id="highList" class="list scrolly"></div></div>
+      <div class="box"><h3>Normal</h3><div id="normalList" class="list scrolly"></div></div>
+    </div>
   </div>
   <div class="tlhead">
     <strong>Timeline</strong>
@@ -169,11 +220,11 @@ const niceDate = iso => iso ? new Date(iso + "T12:00:00Z").toLocaleDateString("e
 function parse() {
   items = rows.slice(1).map((r, i) => ({
     row: i + 2, id: r[0] || "", parent: r[1] || "", name: r[2] || "", type: r[3] || "", status: r[4] || "",
-    doneDate: r[5] || "", order: Number(r[7]) || 0, box: r[8] || "", plan: r[9] || "", prio: r[15] || ""
+    doneDate: r[5] || "", order: Number(r[7]) || 0, box: r[8] || "", plan: r[9] || "", prio: r[15] || "", mapNode: r[16] || ""
   })).filter(x => x.id);
   const byId = new Map(items.map(x => [x.id, x]));
   topics = items.filter(x => x.type === "category" && x.status === "open" && !x.parent)
-    .sort((a, b) => a.order - b.order).map(t => ({id: t.id, name: t.name, actions: []}));
+    .sort((a, b) => a.order - b.order).map(t => ({id: t.id, name: t.name, mapNode: t.mapNode, actions: []}));
   const other = {id: "other", name: "Not sorted", actions: []};
   for (const a of items) {
     const isTask = a.type === "action" || (a.type === "category" && a.status === "done");
@@ -219,8 +270,8 @@ async function api(path, opts = {}) {
 async function loadData() {
   try {
     status("Loading…");
-    rows = DEMO ? (rows.length ? rows : demoRows()) : ((await api("/values/" + encodeURIComponent("Actions!A:P"))).values || []);
-    parse(); updateConnect(); renderAll();
+    rows = DEMO ? (rows.length ? rows : demoRows()) : ((await api("/values/" + encodeURIComponent("Actions!A:Q"))).values || []);
+    parse(); mapNodes = null; updateConnect(); renderAll();
     status(DEMO ? "Demo data (made up). Nothing is saved." : "Loaded from your sheet at " + new Date().toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"}) + ".");
   } catch (e) { status(e.message); updateConnect(); }
 }
@@ -228,7 +279,7 @@ async function loadData() {
 async function write(id, changes) {
   try {
     if (DEMO) {
-      const r = rows.find(r => r[0] === id), col = {E: 4, F: 5, I: 8, J: 9, P: 15};
+      const r = rows.find(r => r[0] === id), col = {E: 4, F: 5, I: 8, J: 9, P: 15, Q: 16};
       for (const k in changes) r[col[k]] = changes[k];
     } else {
       status("Saving…");
@@ -275,7 +326,7 @@ function renderWheel() {
     const c = el("div", "card" + (big ? " big" : "") + (glowTopic === t.id ? " receive" : "")); c.dataset.topic = t.id;
     c.append(el("b", "", t.name), el("small", "", high.length + " high · " + open.length + " open"));
     if (big) {
-      const box = el("div", "chips");
+      const box = el("div", "chips scrolly");
       const addChips = (list, cls) => list.forEach(a => {
         const ch = el("div", "chip " + cls + (isToday(a) ? " ontoday" : ""), (isToday(a) ? "✓ " : "") + a.name);
         ch.onpointerdown = e => startChipDrag(e, a); box.append(ch);
@@ -292,8 +343,10 @@ function renderWheel() {
   layout();
 }
 function layout() {
-  const w = arena.clientWidth, h = arena.clientHeight, small = w < 560;
-  const rx = w / 2 - (small ? 58 : 80), ry = h / 2 - (small ? 50 : 56);
+  const w = arena.clientWidth, small = w < 560;
+  const h = small ? w + 30 : Math.min(760, Math.max(620, w * 0.72));
+  if (Math.abs(arena.clientHeight - h) > 1) arena.style.height = h + "px";
+  const R = Math.min(w, h) / 2 - (small ? 44 : 72), rx = R, ry = R;
   Object.assign($("ring").style, {left: w / 2 - rx + "px", top: h / 2 - ry + "px", width: 2 * rx + "px", height: 2 * ry + "px"});
   cardEls.forEach((c, i) => {
     const a = view.angle + i * 2 * Math.PI / cardEls.length;
@@ -311,7 +364,7 @@ function renderToday() {
   for (const a of all) {
     const r = el("div", "row" + (a.status === "done" ? " done" : "")), t = el("div", "txt", a.name);
     t.append(el("span", "meta", topicOf(a)?.name || ""));
-    const x = el("button", "", "↩"); x.title = "Send back to its topic"; x.setAttribute("aria-label", "Send back to its topic"); x.onclick = () => flyHome(a, r);
+    const x = el("button", "sendback"); x.innerHTML = SEND_BACK_ICON; x.title = "Send back to its topic"; x.setAttribute("aria-label", "Send back to its topic"); x.onclick = () => flyHome(a, r);
     r.append(checkbox(a), t); if (a.status === "open") r.append(x); list.append(r);
   }
 }
@@ -356,22 +409,44 @@ function frame(t) {
   requestAnimationFrame(frame);
 }
 
-/* Dragging a priority chip into Today (works with finger and mouse) */
+/* Actions in an open topic: hold a moment (or move sideways) to pick one up and drag it into Today.
+   A quick up/down drag scrolls the list instead. */
 function startChipDrag(e, a) {
   e.preventDefault(); e.stopPropagation();
-  const g = $("ghost"), sx = e.clientX, sy = e.clientY; let moved = false;
+  const chip = e.currentTarget, list = chip.closest(".chips"), g = $("ghost"), sx = e.clientX, sy = e.clientY, top0 = list.scrollTop;
+  const canScroll = list.scrollHeight > list.clientHeight + 2;
+  let mode = canScroll ? "wait" : "ready";
+  const lift = () => { if (mode === "wait") { mode = "ready"; chip.classList.add("lifted"); navigator.vibrate?.(15); } };
+  const timer = setTimeout(lift, 260);
   const move = ev => {
-    if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
-    moved = true; g.hidden = false; g.textContent = a.name; g.style.left = ev.clientX + "px"; g.style.top = ev.clientY + "px";
+    const dx = ev.clientX - sx, dy = ev.clientY - sy;
+    if (mode === "wait" && Math.hypot(dx, dy) > 6) { clearTimeout(timer); mode = Math.abs(dx) > Math.abs(dy) * 1.3 ? "drag" : "scroll"; }
+    if (mode === "ready" && Math.hypot(dx, dy) > 6) mode = "drag";
+    if (mode === "scroll") { list.scrollTop = top0 - dy; return; }
+    if (mode !== "drag") return;
+    g.hidden = false; g.textContent = a.name; g.style.left = ev.clientX + "px"; g.style.top = ev.clientY + "px";
     stage.classList.toggle("over", overStage(ev));
   };
   const up = ev => {
+    clearTimeout(timer); chip.classList.remove("lifted");
     removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
     g.hidden = true; stage.classList.remove("over");
-    if (moved && overStage(ev) && !isToday(a)) addToday(a);
+    if (mode === "drag" && overStage(ev) && !isToday(a)) addToday(a);
   };
   addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
 }
+/* Click-and-drag to scroll with a mouse in the other lists (fingers scroll by themselves) */
+function dragScroll(list) {
+  list.addEventListener("pointerdown", e => {
+    if (e.pointerType !== "mouse" || e.target.closest("button,input")) return;
+    const sy = e.clientY, top0 = list.scrollTop;
+    const mv = ev => { list.scrollTop = top0 - (ev.clientY - sy); };
+    const upf = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", upf); };
+    addEventListener("pointermove", mv); addEventListener("pointerup", upf);
+  });
+}
+["todayList", "highList", "normalList", "mapTree"].forEach(id => dragScroll($(id)));
+const SEND_BACK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="6" r="3.2" fill="#e3ecf6"/><path d="M5 19c1-6 5-10 10-11.5"/><path d="M11.5 6.2l3.6 1.3-1.6 3.4"/><circle cx="5" cy="19" r="1.3" fill="currentColor" stroke="none"/></svg>';
 /* Send an action back from Today: it flies to its topic and melts into it, and the topic glows */
 let glowTopic = null;
 function flyHome(a, rowEl) {
@@ -414,7 +489,7 @@ function openTopic(id, keepPlace) {
     $(isHigh(a) ? "highList" : "normalList").append(r);
   }
   for (const k of ["highList", "normalList"]) if (!$(k).children.length) $(k).append(el("div", "empty", "No open actions"));
-  drawTimeline();
+  drawTimeline(); showMap();
 }
 $("back").onclick = () => { view.topic = null; saveView(); $("topic").hidden = true; $("wheel").hidden = false; $("play").hidden = false; layout(); };
 
@@ -526,11 +601,78 @@ function drawTimeline() {
   if (!ev.length) { ctx.fillStyle = "#2c3e52"; ctx.font = "13px system-ui"; ctx.fillText("No planned or done actions yet. Pick a date for an action above.", W / 2, base / 2); }
 }
 
+/* ---------- Mind Map window: one branch of the big Mind Map (sheet tab "Map") ----------
+   The box for a topic is in column Q of the topic's row in Actions (a Map Id or a box name).
+   Empty = a box with the same name as the topic. Open/closed boxes are remembered here. */
+let mapNodes = null, mapLoading = null;
+const mapOpen = JSON.parse(localStorage.getItem("fw.mapOpen") || "{}");
+const saveMapOpen = () => { try { localStorage.setItem("fw.mapOpen", JSON.stringify(mapOpen)); } catch (e) {} };
+async function getMap() {
+  if (mapNodes) return mapNodes;
+  if (!mapLoading) mapLoading = (async () => {
+    const r = DEMO ? demoMap() : ((await api("/values/" + encodeURIComponent("Map!A:I"))).values || []);
+    const nodes = new Map();
+    r.slice(1).forEach(x => { if (x[0]) nodes.set(x[0], {id: x[0], parent: x[1] || "", name: x[2] || "", desc: x[3] || "", links: x[4] || "", order: Number(x[8]) || 0, kids: []}); });
+    for (const n of nodes.values()) nodes.get(n.parent)?.kids.push(n);
+    for (const n of nodes.values()) n.kids.sort((a, b) => a.order - b.order);
+    mapNodes = nodes; mapLoading = null; return nodes;
+  })();
+  return mapLoading;
+}
+const countAll = n => n.kids.reduce((s, k) => s + 1 + countAll(k), 0);
+const clean = t => String(t).toLowerCase().replace(/^[\d.\s]+/, "").trim();
+function findRoot(nodes, t) {
+  const key = t.mapNode || t.name;
+  if (nodes.has(key)) return nodes.get(key);
+  const hits = [...nodes.values()].filter(n => clean(n.name) === clean(key));
+  return hits.sort((a, b) => countAll(b) - countAll(a))[0] || null;
+}
+async function showMap() {
+  const tree = $("mapTree"), t = current; $("mapPicker").hidden = true;
+  $("mapChange").hidden = t.id === "other";
+  if (!token && !DEMO) { tree.replaceChildren(el("div", "empty", "Connect Google to see the Mind Map.")); return; }
+  if (!mapNodes) tree.replaceChildren(el("div", "empty", "Loading the Mind Map…"));
+  try {
+    const nodes = await getMap(); if (current !== t) return;
+    const root = findRoot(nodes, t), keep = tree.scrollTop;
+    $("mapRootName").textContent = root ? root.name : "none yet";
+    tree.replaceChildren();
+    if (!root) { tree.append(el("div", "empty", "No Mind Map box is linked to this topic yet. Tap Change box.")); return; }
+    const open = new Set(mapOpen[t.id] || [root.id]);
+    const draw = (n, isRoot) => {
+      const wrap = el("div", "mnode" + (isRoot ? " root" : "")), row = el("div", "mrow");
+      const tog = el("button", "mtog" + (n.kids.length ? "" : " leaf"), n.kids.length ? (open.has(n.id) ? "−" : "+") : "•");
+      if (n.kids.length) tog.onclick = () => { open.has(n.id) ? open.delete(n.id) : open.add(n.id); mapOpen[t.id] = [...open]; saveMapOpen(); showMap(); };
+      const name = el("div", "mname", n.name);
+      if (n.kids.length && !open.has(n.id)) name.append(el("span", "meta", " (" + countAll(n) + ")"));
+      try { JSON.parse(n.links || "[]").forEach(l => { if (!l.url) return; const a = el("a", "", /docs\.google|drive\.google/.test(l.url) ? "📄" : /artifact/.test(l.url) ? "▶" : "🔗"); a.href = l.url; a.target = "_blank"; a.title = l.label || l.url; name.append(a); }); } catch (e) {}
+      row.append(tog, name); wrap.append(row);
+      if (open.has(n.id)) { if (n.desc) wrap.append(el("div", "mdesc", n.desc)); n.kids.forEach(k => wrap.append(draw(k, false))); }
+      return wrap;
+    };
+    tree.append(draw(root, true)); tree.scrollTop = keep;
+  } catch (e) { tree.replaceChildren(el("div", "empty", e.message)); }
+}
+$("mapChange").onclick = () => {
+  const pk = $("mapPicker"); pk.hidden = !pk.hidden; if (pk.hidden) return;
+  $("mapSearch").value = ""; $("mapResults").replaceChildren(); $("mapSearch").focus();
+};
+$("mapSearch").oninput = async () => {
+  const q = clean($("mapSearch").value), res = $("mapResults"); res.replaceChildren(); if (q.length < 2) return;
+  const nodes = await getMap();
+  [...nodes.values()].filter(n => clean(n.name).includes(q)).slice(0, 40).forEach(n => {
+    const parent = nodes.get(n.parent);
+    const d = el("div", "", n.name + (parent ? "  ·  in " + parent.name : "") + "  (" + countAll(n) + ")");
+    d.onclick = () => { const id = current.id; mapOpen[id] = [n.id]; saveMapOpen(); write(id, {Q: n.id}); };
+    res.append(d);
+  });
+};
+
 /* ---------- Demo data (made up, only used with ?demo) ---------- */
 function demoRows() {
   const t = todayISO(), add = n => { const d = new Date(t + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return toSheet(d.toISOString().slice(0, 10)); };
   return [["Id", "Parent", "Name", "Type", "Status", "Done date", "Created", "Order", "Box", "Planned day", "", "", "", "", "", "Focus Wheel Priority"],
-    ["c.health", "", "Health", "category", "open", "", "", "1"], ["c.career", "", "Career", "category", "open", "", "", "2"],
+    ["c.health", "", "Health", "category", "open", "", "", "1"], ["c.career", "", "Career", "category", "open", "", "", "2", "", "", "", "", "", "", "", "", "Playwright"],
     ["c.home", "", "Home", "category", "open", "", "", "3"], ["c.learn", "", "Learning", "category", "open", "", "", "4"],
     ["c.money", "", "Money", "category", "open", "", "", "5"], ["c.family", "", "Family", "category", "open", "", "", "6"],
     ["c.apps", "", "My apps", "category", "open", "", "", "7"], ["c.buy", "", "Buy", "category", "open", "", "", "8"],
@@ -547,6 +689,15 @@ function demoRows() {
     ["d12", "c.family", "Video call with parents", "action", "open", "", "", "1", "", add(5), "", "", "", "", "", "high"],
     ["d13", "c.apps", "Finish the Focus Wheel", "action", "open", "", "", "1", "today", toSheet(t), "", "", "", "", "", "high"],
     ["d14", "c.buy", "Fruit", "action", "open", "", "", "1"], ["d15", "c.buy", "Olive oil", "action", "open", "", "", "2"]];
+}
+
+function demoMap() {
+  return [["Id", "Parent", "Name", "Description", "Links", "Off H", "Off V", "Open", "Order"],
+    ["m1", "", "Career", "", "[]"], ["m2", "m1", "Playwright", "Everything I learned and built with Playwright.", "[]"],
+    ["m3", "m2", "Fixtures", "Auto fixtures versus normal fixtures.", '[{"label":"Doc","url":"https://docs.google.com/"}]', "", "", "", "1"],
+    ["m4", "m3", "Auto fixtures", "", "[]", "", "", "", "1"], ["m5", "m3", "Worker fixtures", "", "[]", "", "", "", "2"],
+    ["m6", "m2", "Login and state.json", "", "[]", "", "", "", "2"], ["m7", "m2", "Agents: planner, generator, healer", "", "[]", "", "", "", "3"],
+    ["m8", "m2", "Waits and timeouts", "", "[]", "", "", "", "4"], ["m9", "m8", "expect.poll and toPass", "", "[]", "", "", "", "1"]];
 }
 
 /* ---------- Start ---------- */
