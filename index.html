@@ -7,54 +7,54 @@
 <style>
 /* ---------- Look: white paper with a light blue grid (same as the family timeline) ---------- */
 *{box-sizing:border-box}
-html{color-scheme:dark}
-body{margin:0;color:#e8edf3;font:15px system-ui,-apple-system,Segoe UI,sans-serif;background:#0f1216;
-  background-image:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);
+html{color-scheme:light}
+body{margin:0;color:#111;font:15px system-ui,-apple-system,Segoe UI,sans-serif;background:#fcfdff;
+  background-image:linear-gradient(#8da8c333 1px,transparent 1px),linear-gradient(90deg,#8da8c333 1px,transparent 1px);
   background-size:16px 16px;min-height:100vh}
 main{max-width:1000px;margin:auto;padding:0 10px 30px}
-button{font:inherit;color:#e8edf3;background:#1c2229;border:1px solid #3c4a5c;border-radius:8px;padding:8px 11px;cursor:pointer}
-button:active{background:#2a3440}
-button.on{background:#3d6a96;color:#fff;border-color:#3d6a96}
+button{font:inherit;color:#111;background:#fff;border:1px solid #a7b8cc;border-radius:8px;padding:8px 11px;cursor:pointer}
+button:active{background:#eef3f9}
+button.on{background:#426f9b;color:#fff;border-color:#426f9b}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px 2px}
 header h1{font-size:20px;margin:0}
 .bar{display:flex;flex-wrap:wrap;gap:6px}
-#status{min-height:20px;margin:0 2px 6px;font-size:13px;color:#a9b6c6}
+#status{min-height:20px;margin:0 2px 6px;font-size:13px;color:#2c3e52}
 
 /* ---------- Wheel ---------- */
 #arena{position:relative;width:100%;height:600px;touch-action:none;user-select:none;-webkit-user-select:none}
-#ring{position:absolute;border:1px dashed #3c4a5c;border-radius:50%;pointer-events:none}
-.card{position:absolute;transform:translate(-50%,-50%);width:136px;background:#1a2028;border:1px solid #3c4a5c;border-radius:10px;
-  padding:8px 7px;text-align:center;box-shadow:0 3px 10px #0006;cursor:pointer;z-index:2}
+#ring{position:absolute;border:1px dashed #a7b8cc;border-radius:50%;pointer-events:none}
+.card{position:absolute;transform:translate(-50%,-50%);width:136px;background:#fff;border:1px solid #9fb2c8;border-radius:10px;
+  padding:8px 7px;text-align:center;box-shadow:0 3px 10px #2a3d5214;cursor:pointer;z-index:2}
 .card:hover{z-index:5}
 .card b{display:block;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
-.card small{display:block;font-size:12px;color:#a9b6c6;margin-top:3px}
-.card.big{width:260px;z-index:8;border:2px solid #6a9bd1;box-shadow:0 10px 30px #000a;cursor:default}
+.card small{display:block;font-size:12px;color:#2c3e52;margin-top:3px}
+.card.big{width:260px;z-index:8;border:2px solid #426f9b;box-shadow:0 10px 30px #2a3d5233;cursor:default}
 .card.big b{font-size:17px}
 .chips{display:flex;flex-direction:column;gap:6px;margin-top:8px;text-align:left;max-height:300px;overflow:auto}
 .chips h4{margin:6px 0 0;font-size:12px}
 .openbtn{margin-top:8px;width:100%;font-size:13px;padding:6px}
-.chip{font-size:13px;line-height:1.3;background:#2e2712;color:#f5e7c2;border:1px solid #b08d3c;border-radius:6px;padding:6px 7px;
+.chip{font-size:13px;line-height:1.3;color:#111;background:#fff8e6;border:1px solid #c9a34a;border-radius:6px;padding:6px 7px;
   cursor:grab;touch-action:none}
-.chip.normal{background:#222a33;color:#e8edf3;border-color:#3c4a5c}
-.chip.ontoday{background:#1d3a1a;color:#d6efcf;border-color:#5f8f56}
-.more{font-size:10px;color:#a9b6c6;text-align:center}
-#stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:300px;height:300px;background:#161b22;
-  border:2px solid #6a9bd1;border-radius:6px;box-shadow:0 8px 26px #000a;padding:12px;display:flex;flex-direction:column;z-index:1}
+.chip.normal{background:#fff;border-color:#a7b8cc}
+.chip.ontoday{background:#e6f1e3;border-color:#5f8f56}
+.more{font-size:10px;color:#2c3e52;text-align:center}
+#stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:300px;height:300px;background:#fff;
+  border:2px solid #426f9b;border-radius:6px;box-shadow:0 8px 26px #2a3d5222;padding:12px;display:flex;flex-direction:column;z-index:1}
 #stage.over{outline:4px solid #7fb070;outline-offset:2px}
 #stage h2{margin:0 0 4px;font:22px Georgia,serif;display:flex;justify-content:space-between;align-items:baseline}
-#stage h2 span{font:12px system-ui;color:#a9b6c6}
+#stage h2 span{font:12px system-ui;color:#2c3e52}
 #todayList{flex:1;overflow:auto;min-height:0}
-.empty{color:#a9b6c6;font-size:13px;text-align:center;padding:24px 6px}
-.row{display:flex;align-items:flex-start;gap:7px;padding:7px 4px;border-bottom:1px solid #2a3440}
+.empty{color:#2c3e52;font-size:13px;text-align:center;padding:24px 6px}
+.row{display:flex;align-items:flex-start;gap:7px;padding:7px 4px;border-bottom:1px solid #e1e8f0}
 .row .txt{flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere}
-.row .meta{display:block;font-size:11px;color:#a9b6c6;margin-top:2px}
-.row.done .txt{text-decoration:line-through;color:#8a96a4}
+.row .meta{display:block;font-size:11px;color:#2c3e52;margin-top:2px}
+.row.done .txt{text-decoration:line-through;color:#555}
 .row button{padding:2px 7px;font-size:12px}
-input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:0 0 18px;width:18px;height:18px;margin:1px 0 0;border:1.6px solid #6a9bd1;
-  border-radius:3px;background:transparent;display:grid;place-content:center;cursor:pointer}
-input[type=checkbox]:checked{background:#1d3a1a;border-color:#6fae60}
-input[type=checkbox]:checked::after{content:"✓";color:#8fd67e;font:bold 14px system-ui;line-height:1}
-#ghost{position:fixed;z-index:50;pointer-events:none;max-width:200px;background:#2e2712;color:#f5e7c2;border:1px solid #b08d3c;border-radius:6px;
+input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:0 0 18px;width:18px;height:18px;margin:1px 0 0;border:1.6px solid #426f9b;
+  border-radius:3px;background:#fff;display:grid;place-content:center;cursor:pointer}
+input[type=checkbox]:checked{background:#e6f1e3;border-color:#3f7a35}
+input[type=checkbox]:checked::after{content:"✓";color:#2f6626;font:bold 14px system-ui;line-height:1}
+#ghost{position:fixed;z-index:50;pointer-events:none;max-width:200px;background:#fff8e6;border:1px solid #c9a34a;border-radius:6px;
   padding:6px 8px;font-size:12px;box-shadow:0 8px 20px #0003;transform:translate(-50%,-120%)}
 
 /* ---------- Topic screen ---------- */
@@ -62,19 +62,19 @@ input[type=checkbox]:checked::after{content:"✓";color:#8fd67e;font:bold 14px s
 .tophead{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
 .tophead h2{margin:0;font-size:23px;flex:1}
 .boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:780px;margin-left:auto}
-.box{background:#1a2028;border:1px solid #3c4a5c;border-radius:10px;padding:10px;min-width:0}
+.box{background:#fff;border:1px solid #9fb2c8;border-radius:10px;padding:10px;min-width:0}
 .box h3{margin:0 0 6px;font-size:15px}
 .box .list{max-height:330px;overflow:auto}
 .ctl{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .ctl button{font-size:11px;padding:4px 7px}
-.ctl input[type=date]{font:inherit;font-size:12px;color:#e8edf3;background:#222a33;border:1px solid #3c4a5c;border-radius:6px;padding:3px 4px;color-scheme:dark;max-width:100%}
+.ctl input[type=date]{font:inherit;font-size:12px;color:#111;background:#fff;border:1px solid #a7b8cc;border-radius:6px;padding:3px 4px;max-width:100%}
 .tlhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:22px 0 6px}
 .tlhead strong{margin-right:auto;font-size:16px}
-#zoomLabel{font-size:12px;color:#a9b6c6}
-.note{font-size:12px;color:#a9b6c6;margin-bottom:4px}
-#tl{display:block;width:100%;height:320px;background:#141920;border:1px solid #3c4a5c;border-radius:8px;touch-action:none;cursor:grab}
+#zoomLabel{font-size:12px;color:#2c3e52}
+.note{font-size:12px;color:#2c3e52;margin-bottom:4px}
+#tl{display:block;width:100%;height:320px;background:#ffffffb0;border:1px solid #9fb2c8;border-radius:8px;touch-action:none;cursor:grab}
 #tl:active{cursor:grabbing}
-footer{font-size:12px;color:#a9b6c6;padding:14px 2px}
+footer{font-size:12px;color:#2c3e52;padding:14px 2px}
 @media(max-width:560px){
   #arena{height:660px}
   .card{width:108px;padding:7px 5px}.card b{font-size:14px}.card.big{width:230px}
@@ -454,13 +454,13 @@ function drawTimeline() {
   // today marker
   const tx = xOf(Date.parse(todayISO() + "T00:00:00Z") + DAY / 2, W);
   if (tx > -20 && tx < W + 20) {
-    ctx.strokeStyle = "#6a9bd1aa"; ctx.setLineDash([4, 5]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tx, 22); ctx.lineTo(tx, base); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = "#8fb8e6"; ctx.font = "bold 12px system-ui"; ctx.textAlign = "center"; ctx.fillText("Today", Math.max(24, Math.min(W - 24, tx)), 16);
+    ctx.strokeStyle = "#426f9b99"; ctx.setLineDash([4, 5]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tx, 22); ctx.lineTo(tx, base); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#426f9b"; ctx.font = "bold 12px system-ui"; ctx.textAlign = "center"; ctx.fillText("Today", Math.max(24, Math.min(W - 24, tx)), 16);
   }
   // scale line and markings (days → months → years, like the family timeline)
-  ctx.strokeStyle = "#c8d3e0"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, base); ctx.lineTo(W, base); ctx.stroke();
-  ctx.fillStyle = "#e8edf3"; ctx.textAlign = "center";
-  const tick = (ms, len, label, bold) => { const x = xOf(ms, W); ctx.strokeStyle = "#c8d3e0"; ctx.lineWidth = bold ? 1.5 : .8; ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, base + len); ctx.stroke();
+  ctx.strokeStyle = "#40546c"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, base); ctx.lineTo(W, base); ctx.stroke();
+  ctx.fillStyle = "#111"; ctx.textAlign = "center";
+  const tick = (ms, len, label, bold) => { const x = xOf(ms, W); ctx.strokeStyle = "#40546c"; ctx.lineWidth = bold ? 1.5 : .8; ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, base + len); ctx.stroke();
     if (label) { ctx.font = (bold ? "bold " : "") + "12px system-ui"; ctx.fillText(label, x, base + len + 14); } };
   let level;
   if (s >= 14) {
@@ -490,16 +490,16 @@ function drawTimeline() {
     const bw = Math.min(220, ctx.measureText(label).width + 16);
     let lane = 0; while (lanes[lane] != null && x - bw / 2 < lanes[lane] + gap) lane++; lanes[lane] = x + bw / 2;
     const y = base - 22 - bh - lane * (bh + gap); if (y < 24) continue;
-    ctx.strokeStyle = e.done ? "#7fbf6f" : "#c8d3e0"; ctx.lineWidth = 1.2;
+    ctx.strokeStyle = e.done ? "#3f7a35" : "#40546c"; ctx.lineWidth = 1.2;
     ctx.setLineDash(e.done ? [] : [4, 3]);
     ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, y + bh); ctx.stroke();
-    ctx.fillStyle = e.done ? "#24421f" : "#1a2028"; ctx.fillRect(x - bw / 2, y, bw, bh); ctx.strokeRect(x - bw / 2, y, bw, bh); ctx.setLineDash([]);
-    ctx.fillStyle = "#e8edf3"; let t = label; while (t.length > 2 && ctx.measureText(t).width > bw - 10) t = t.slice(0, -2) + "…";
+    ctx.fillStyle = e.done ? "#cfe8c8" : "#ffffff"; ctx.fillRect(x - bw / 2, y, bw, bh); ctx.strokeRect(x - bw / 2, y, bw, bh); ctx.setLineDash([]);
+    ctx.fillStyle = "#111"; let t = label; while (t.length > 2 && ctx.measureText(t).width > bw - 10) t = t.slice(0, -2) + "…";
     ctx.fillText(t, x, y + bh / 2);
-    ctx.fillStyle = e.done ? "#7fbf6f" : "#c8d3e0"; ctx.beginPath(); ctx.arc(x, base, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = e.done ? "#3f7a35" : "#40546c"; ctx.beginPath(); ctx.arc(x, base, 3.5, 0, Math.PI * 2); ctx.fill();
   }
   ctx.textBaseline = "alphabetic";
-  if (!ev.length) { ctx.fillStyle = "#a9b6c6"; ctx.font = "13px system-ui"; ctx.fillText("No planned or done actions yet. Pick a date for an action above.", W / 2, base / 2); }
+  if (!ev.length) { ctx.fillStyle = "#2c3e52"; ctx.font = "13px system-ui"; ctx.fillText("No planned or done actions yet. Pick a date for an action above.", W / 2, base / 2); }
 }
 
 /* ---------- Demo data (made up, only used with ?demo) ---------- */
