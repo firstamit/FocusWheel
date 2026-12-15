@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>My Day Planner</title>
+<meta name="claude:search" content="A personal daily planner drawn as two analog clock faces, AM and PM, with each time block as a coloured arc and a loop of its steps. Pick a date to see the plan, what really happened, or both. Dark, watch-like look.">
+<style>
+/* Copy of the Claude page "My Day Planner" (https://claude.ai/artifact/A6nMSy3sbZCReZgYs7zmAS), so it also opens from the Focus Wheel website.
+   VOICE calm personal plan, Amit's black style
+   IDEA two analog watch faces: AM (0:00 to 12:00) and PM (12:00 to 24:00)
+   PICTURE coloured arcs on the dial for each block, a box at the block, and a small loop of steps that comes back to the box
+   COLOUR black ground, white ink; purple sleep, green morning, orange meals, blue night routine
+   TYPE system sans
+   LAYOUT tabs Plan / Actual / Plan + Actual; with both, the plan clocks sit on top and the actual clocks below */
+:root{color-scheme:dark;--bg:#0b0b0c;--ink:#f2f2f2;--mut:#a3a3a3;--line:#2e2e32;--card:#141416}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.band{max-width:2700px;margin:0 auto;padding:16px max(3vw,14px)}
+.top{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.b{font:600 14px inherit;font-family:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.tab{font:600 15px inherit;font-family:inherit;background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer}
+.tab.on{color:#0b0b0c;background:#FAC775;border-color:#FAC775}
+#datePills .tab.on{background:#79c0ff;border-color:#79c0ff}
+h1{font-size:clamp(24px,3.2vw,34px);margin:10px 0 2px}
+.sub{color:var(--mut);margin:0 0 10px}
+.sec{font-size:22px;margin:22px 0 0;display:flex;align-items:center;gap:10px}
+.sec .tag{font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px}
+.sec .tp{background:#2a2410;color:#FAC775}.sec .ta{background:#10261a;color:#7EE787}
+.note{color:var(--mut);font-size:14px;margin:4px 0 0}
+.views{display:flex;align-items:stretch}.view{overflow:hidden}.vL{flex:0 0 50%}.vR{flex:1 1 0}.divider{flex:0 0 26px;width:26px;background:none;cursor:col-resize;position:relative;touch-action:none}.divider::before{content:"";position:absolute;left:12px;top:0;bottom:0;width:2px;background:#3a3a40;border-radius:2px}.divider span{position:absolute;left:3px;top:50%;width:20px;height:56px;margin-top:-28px;border-radius:10px;background:#26262b;border:1px solid #4a4a52;display:flex;align-items:center;justify-content:center;color:#a3a3a3;font-size:12px}.divider:hover span,.divider:focus span{border-color:#8a8a93;color:#f2f2f2}[hidden]{display:none!important}
+svg.clk{display:block;width:100%;height:auto;touch-action:pan-x pan-y;cursor:grab;border:1px solid #1f1f23;border-radius:14px}
+#secAct svg.clk{border-color:#1d3a27}
+.vhr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.zb{display:flex;gap:6px}.z{min-width:44px;justify-content:center}
+.vh{font-size:20px;margin:14px 0 6px;white-space:nowrap}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
+.it{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px;border-top:4px solid var(--c)}
+.it b{display:block}.it .t{color:var(--mut);font-size:14px}
+.it ol{margin:6px 0 0;padding-left:20px;font-size:15px}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:18px;color:var(--mut);margin-top:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.datel{display:inline-flex;align-items:center;gap:6px}
+.datel select{font:inherit;font-size:16px;background:transparent;color:inherit;border:0;padding:2px}
+.datel select option{color:#111}
+</style>
+</head>
+<body>
+<div class="band">
+  <div class="top">
+    <label class="b datel" for="dateSel">Date <select id="dateSel" aria-label="Pick the day to show"></select></label>
+    <a class="b" href="./">◎ Focus Wheel</a>
+    <a class="b" href="https://claude.ai/artifact/F2zsK5eecqDhPJTo33TXjY">◎ Mind Map</a>
+    <a class="b" href="https://claude.ai/artifact/USEu5EDgP5miE3fkA6LYdF">⏱ Topic Timers</a>
+    <a class="b" href="https://claude.ai/artifact/8PJFnKokb5ftFkXva4kndc">My Day Timeline</a>
+    <a class="b" href="https://claude.ai/artifact/Fu9rJihaHneVDKPpFCXXLw">What worked for soft stool</a>
+    <button class="b" type="button" id="helpB" aria-expanded="false" aria-label="What is this page?">?</button>
+    <button class="b" type="button" id="detB" aria-expanded="false">Details</button>
+    <button class="b" type="button" onclick="location.reload()">↻ Reload</button>
+  </div>
+  <h1>My day planner</h1>
+  <h2 id="dayTitle" hidden></h2>
+  <div class="hrow" style="display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center">
+  <div class="tabs" id="datePills" role="tablist" aria-label="Pick the day"></div>
+  <div class="tabs" role="tablist" aria-label="What to show">
+    <button class="tab" type="button" data-mode="plan" role="tab">Plan</button>
+    <button class="tab" type="button" data-mode="actual" role="tab">Actual</button>
+    <button class="tab" type="button" data-mode="both" role="tab">Plan + Actual</button>
+  </div>
+  </div>
+  <p class="sub" id="help" hidden>Plan = what I planned. Actual = what I really did, from my activity log (Inbox tab). With Plan + Actual, the plan clocks stay on top and the actual clocks come below. AM watch: 0:00 to 12:00. PM watch: 12:00 to 24:00. Left side: each block is a box on the clock line, with a thin pipe from its start time to its end time. Right side: each block as a curved band. Nothing is drawn inside the watch. Dashed boxes with ? have guessed times. Slide the middle handle to see more of one view; double-click it for half and half. Zoom: pinch, or + and −.</p>
+
+  <section id="secPlan">
+    <div class="views">
+      <div class="view vL"><div class="vhr"><h3 class="vh">Plan <span class="tag tp">what I planned</span></h3><span class="zb"><button class="b z" data-t="clkPbox" data-z="in" aria-label="Zoom in">+</button><button class="b z" data-t="clkPbox" data-z="out" aria-label="Zoom out">−</button><button class="b z" data-t="clkPbox" data-z="reset">Reset</button></span></div><svg class="clk" id="clkPbox" viewBox="0 -150 2960 2080" role="img" aria-label="Plan, box clock"></svg></div>
+      <div class="divider" role="separator" aria-orientation="vertical" aria-label="Slide to show more of one view" tabindex="0"><span>⇔</span></div>
+      <div class="view vR"><div class="vhr"><h3 class="vh">Curved clock</h3><span class="zb"><button class="b z" data-t="clkPcur" data-z="in" aria-label="Zoom in">+</button><button class="b z" data-t="clkPcur" data-z="out" aria-label="Zoom out">−</button><button class="b z" data-t="clkPcur" data-z="reset">Reset</button></span></div><svg class="clk" id="clkPcur" viewBox="0 0 2600 1640" role="img" aria-label="Plan, curved clock"></svg></div>
+    </div>
+    <div class="empty" id="planEmpty" hidden>No plan was made for this day.</div>
+    <div class="list" id="listP" hidden></div>
+  </section>
+
+  <section id="secAct">
+    <p class="note" id="actNote"></p>
+    <div id="actBody">
+    <div class="views">
+      <div class="view vL"><div class="vhr"><h3 class="vh">Actual <span class="tag ta">what I really did</span></h3><span class="zb"><button class="b z" data-t="clkAbox" data-z="in" aria-label="Zoom in">+</button><button class="b z" data-t="clkAbox" data-z="out" aria-label="Zoom out">−</button><button class="b z" data-t="clkAbox" data-z="reset">Reset</button></span></div><svg class="clk" id="clkAbox" viewBox="0 -150 2960 2080" role="img" aria-label="Actual, box clock"></svg></div>
+      <div class="divider" role="separator" aria-orientation="vertical" aria-label="Slide to show more of one view" tabindex="0"><span>⇔</span></div>
+      <div class="view vR"><div class="vhr"><h3 class="vh">Curved clock</h3><span class="zb"><button class="b z" data-t="clkAcur" data-z="in" aria-label="Zoom in">+</button><button class="b z" data-t="clkAcur" data-z="out" aria-label="Zoom out">−</button><button class="b z" data-t="clkAcur" data-z="reset">Reset</button></span></div><svg class="clk" id="clkAcur" viewBox="0 0 2600 1640" role="img" aria-label="Actual, curved clock"></svg></div>
+    </div>
+    <div class="list" id="listA" hidden></div>
+    </div>
+    <div class="empty" id="actEmpty" hidden>Nothing logged yet for this day. Tell Claude what you did and when, and it will be added here.</div>
+  </section>
+</div>
+<script>
+{
+const C={sleep:'#a58bff',morning:'#3fb950',meal:'#ffa657',night:'#79c0ff',guess:'#8b8b94'};
+const AMk='AM', PMk='PM';
+// g:1 = guessed time (dashed, with ?)
+const PLANS={
+'2026-12-06':[
+ {k:AMk,from:8.5,to:10,name:'Morning routine',c:C.morning,pipe:1,steps:['Toilet / sitz bath','Psyllium husk + 2 glasses of water','Pear + soaked flax, chia, prunes'],sub:{2:['Soak prunes, figs, chia, flax for next day']}},
+ {k:PMk,from:12.5,to:14,name:'Lunch',c:C.meal,steps:['Kidney beans ~100 g','Chickpeas ~100 g','Parsnip + sweet potato, mashed','Olive oil 1 tsp + ghee']},
+ {k:PMk,from:14,to:14.5,name:'Walk',c:'#56d4bc',steps:['Walk','Drink a glass of water']},
+ {k:PMk,from:15.75,to:16,name:'Book bank appointment',c:'#e3b341',steps:[]},
+ {k:PMk,from:14.5,to:15,name:'Sitz bath',c:C.night,steps:[]},
+ {k:PMk,from:17,to:17.5,name:'Cloth rack down',c:'#56d4dd',steps:['Bring the cloth rack down']},
+ {k:PMk,from:18,to:18.5,name:'Alexa lights-off routine',c:'#f778ba',steps:['Alexa app: Routines, +, Location','Pick home address, choose Leaves','Add action: lights off','Alexa app location access: Always']},
+ {k:PMk,from:19,to:20,name:'Dinner',c:C.meal,steps:['Okra 100 g','Sweet potato 100 g','Sambar powder','Olive oil 1 tsp + ghee']},
+ {k:PMk,from:19.5,to:20,name:'Fix phone Wi-Fi',c:'#d2a8ff',steps:['Check the Wi-Fi auto on/off setting on the Android phone']},
+ {k:PMk,from:20.5,to:22,name:'Night routine',c:C.night,steps:['Brushing teeth','Sitz bath']}
+],
+'2026-12-07':[
+ {k:AMk,from:8.5,to:10,name:'Morning routine',c:C.morning,pipe:1,steps:['Toilet / sitz bath','Psyllium husk + 2 glasses of water','Pear + soaked flax, chia, prunes'],sub:{2:['Soak prunes, figs, chia, flax for next day']}},
+ {k:PMk,from:12.5,to:14,name:'Lunch',c:C.meal,steps:['Sweet potato ~100 g','Parsnip 50 g','Okra 100 g','Brussels sprouts 50 g','Kidney beans ~100 g (about 8 heaped tbsp)','Chickpeas 80 g','Avocado half, ~70 g','Oil or ghee 1 tsp + pinch turmeric, salt','A glass of water']},
+ {k:PMk,from:14,to:14.5,name:'Walk',c:'#56d4bc',steps:['Walk','Drink a glass of water']},
+ {k:PMk,from:14.5,to:15,name:'Sitz bath',c:C.night,steps:[]},
+ {k:PMk,from:18,to:18.5,name:'Dinner',c:C.meal,steps:['Okra 100 g','Sweet potato 100 g','Oat bran 1 tsp + extra glass of water (2 tsp from 9 Dec)','Olive oil 1 tsp + ghee']},
+ {k:PMk,from:18.5,to:19,name:'Evening walk',c:'#56d4bc',steps:['Walk straight after dinner','Take the trash out on the way']},
+ {k:PMk,from:22.5,to:23,name:'Night routine',c:C.night,steps:['Brushing teeth','Sitz bath (on non-bath days)','Earphones and tablet on charge']},
+ {k:PMk,from:23.5,to:24,name:'Sleep',c:C.sleep,steps:['Asleep by 23:30','Loose clothes, no tight pants']},
+ {k:AMk,from:0,to:7.5,name:'Sleep',c:C.sleep,steps:['Wake up 7:30']}
+],
+'2026-12-08':[
+ {k:AMk,from:8.5,to:10,name:'Morning routine',c:C.morning,pipe:1,steps:['Toilet / sitz bath','Psyllium husk + 2 glasses of water','Pear + soaked flax, chia, prunes'],sub:{2:['Soak prunes, figs, chia, flax for next day']}},
+ {k:PMk,from:12.5,to:14,name:'Lunch',c:C.meal,steps:['Kidney beans 40 g only (bulk)','No Brussels sprouts today','Sweet potato 100 g (softener)','Parsnip 50 g (softener)','Okra 100 g (glide)','Avocado half, ~70 g (glide)','Oil or ghee 1 tsp + pinch turmeric, salt (glide)','2 glasses of water']},
+ {k:PMk,from:14,to:14.5,name:'Walk',c:'#56d4bc',steps:['Walk','Drink a glass of water']},
+ {k:PMk,from:14.5,to:15,name:'Sitz bath',c:C.night,steps:[]},
+ {k:PMk,from:18,to:18.5,name:'Dinner',c:C.meal,steps:['Okra 100 g','Sweet potato 100 g','Oat bran 1 tsp + an extra glass of water (softener)','Olive oil 1 tsp + ghee','A glass of water']},
+ {k:PMk,from:18.5,to:19,name:'Evening walk',c:'#56d4bc',steps:['Walk straight after dinner','Water: well above 2.5 litres today']},
+ {k:PMk,from:22.5,to:23,name:'Night routine',c:C.night,steps:['Brushing teeth','Sitz bath (on non-bath days)','Cream at 23:00','Earphones and tablet on charge']},
+ {k:PMk,from:23.5,to:24,name:'Sleep',c:C.sleep,steps:['Asleep by 23:30','Loose clothes, no tight pants']},
+ {k:AMk,from:0,to:7.5,name:'Sleep',c:C.sleep,steps:['Wake up 7:30']}
+],
+'2026-12-09':[
+ {k:AMk,from:10,to:12,name:'Morning routine',c:C.morning,pipe:1,steps:['Toilet / sitz bath','Psyllium husk + 2 glasses of water']},
+ {k:PMk,from:12,to:14,name:'Focus block 1',c:'#e3b341',steps:['Playwright: Chapter 6','No cooking until 14:00']},
+ {k:PMk,from:14,to:16,name:'Lunch',c:C.meal,steps:['14:00 cook fresh','15:00 eat:','Sweet potato 100 g (softener)','Okra 100 g (glide)','Parsnip 50 g (softener)','Kidney beans 40 g (bulk)','Avocado half (glide)','Oil 1 tsp (glide)','2 glasses of water','15:30 walk outside']},
+ {k:PMk,from:16.5,to:17,name:'Sitz bath',c:C.night,steps:['Pat dry gently']},
+ {k:PMk,from:17,to:19,name:'Focus block 2',c:'#e3b341',steps:['Deep work, 2 hours']},
+ {k:PMk,from:19,to:20.5,name:'Dinner',c:C.meal,steps:['18:15 cooked fresh','19:00 soak chia 1 tsp + ground flax 1 tsp in a small glass of water','19:30 eat:','Okra 100 g (glide)','Sweet potato 100 g (softener)','Wakame ½ tsp dried, new tonight (glide)','Soaked chia + flax (glide)','Oat bran 1 tsp (softener)','Olive oil 1 tsp + ghee (glide)','1 extra glass of water','Methi seeds ½ tsp: starts tomorrow (soak at 10:00, eat with dinner)','20:00 walk outside']},
+ {k:PMk,from:22.5,to:24,name:'Night routine',c:C.night,steps:['Brushing teeth','Cream at 23:00','Asleep by 23:30']},
+ {k:AMk,from:0,to:7.5,name:'Sleep',c:C.sleep,steps:['Wake up 7:30']}
+]};
+// full bath every three days, at night, straight after the evening walk (counting from BATH_FROM)
+// evening order decided on 16 Oct 2026: dinner 18:00-18:30, walk 18:30-19:00, bath 19:00-19:30, asleep by 23:30, wake 7:30
+// from 8 Dec 2026 on, the morning routine has two loops (two circles) coming out of its box
+const MORNING_FROM='2026-12-08';
+const MORNING_LOOPS=[['Toilet / sitz bath\nCream / Recto6 / Deuma1','Psyllium husk + 2 glasses of water','Fill 2 water bottles'],['Pear + soaked flax, chia, prunes','Soak prunes, chia, flax for next day (no figs from 9 Dec)']];
+Object.keys(PLANS).forEach(k=>{if(k<MORNING_FROM)return;PLANS[k].forEach(B=>{if(B.name==='Morning routine'){B.loops=MORNING_LOOPS;B.steps=MORNING_LOOPS.flat();delete B.sub;}});});
+// 9 Dec 2026: figs dropped; avocado and okra added to breakfast so the start of the stool glides
+if(PLANS['2026-12-09'])PLANS['2026-12-09'].forEach(B=>{if(B.name==='Morning routine'){B.loops=[MORNING_LOOPS[0],['Ground flaxseed + chia, soaked (glide)','Avocado half (glide)','Okra 50 g (glide)','Olive oil 1 tsp on top (glide)','Walk inside 15 min','Soak prunes, chia, flax for next day (no figs)']];B.steps=B.loops.flat();}});
+// 10 Dec 2026: from today on, every lunch and every dinner has 2 soaked prunes (softener)
+PLANS['2026-12-10']=[
+ {k:AMk,from:8.5,to:10,name:'Morning routine',c:C.morning,pipe:1,loops:[MORNING_LOOPS[0],['Ground flaxseed + chia, soaked (glide)','Avocado half (glide)','Okra 50 g (glide)','Olive oil 1 tsp on top (glide)','Walk inside 15 min','Soak prunes for next day: 4 extra for lunch + dinner']]},
+ {k:PMk,from:14,to:15,name:'Cooking lunch',c:'#e3b341',steps:['Sweet potato and okra first','Chickpeas + kidney beans + parsnip','for the last 15 min']},
+ {k:PMk,from:15,to:15.5,name:'Lunch',c:C.meal,steps:['Sweet potato 100 g (softener)','Okra 100 g (glide)','Chickpeas 40 g (bulk)','Kidney beans 40 g (bulk)','Parsnip 80 g (softener)','Wakame ½ tsp, soaked (glide)','Ground flax 1 tsp (glide)','Olive oil 2 tsp (1 tsp if avocado)']},
+ {k:PMk,from:15.5,to:16,name:'Walk',c:'#56d4bc',steps:['Extra glass of water first','Walk']},
+ {k:PMk,from:17.5,to:18,name:'Snack',c:C.meal,steps:['Kiwi','Extra glass of water at 18:00']},
+ {k:PMk,from:19,to:19.5,name:'Dinner',c:C.meal,steps:['Okra 100 g (glide)','Sweet potato 100 g (softener)','Oat bran 1 tsp (softener)','Sauerkraut 4 tsp + yogurt 4 tsp','Olive oil 1 tsp + ghee (glide)']},
+ {k:PMk,from:19.5,to:20,name:'Evening walk',c:'#56d4bc',steps:['Walk straight after dinner']},
+ {k:PMk,from:22.5,to:24,name:'Night routine',c:C.night,steps:['Brushing teeth','Cream at 23:00','Asleep by 23:30']},
+ {k:AMk,from:0,to:7.5,name:'Sleep',c:C.sleep,steps:['Wake up 7:30']}
+];
+PLANS['2026-12-10'][0].steps=PLANS['2026-12-10'][0].loops.flat();
+// 11 Dec 2026: from today on, macrogol every morning (1 sachet in 125 ml water = half a glass), with or without food
+const MACROGOL_FROM='2026-12-11';
+PLANS['2026-12-11']=JSON.parse(JSON.stringify(PLANS['2026-12-10']));
+// 11 Dec 2026: the daily plan is the DEFAULT for every day from now on, with no end date (breakfast: macrogol first, avocado half, olive oil 1 tsp).
+// Each time the page opens, every day from 12 Dec 2026 up to 30 days after the real today gets it, unless that day has its own plan.
+{const now=new Date();const end=new Date(now.getFullYear(),now.getMonth(),now.getDate()+30);
+ for(let d=new Date(2026,11,12);d<=end;d.setDate(d.getDate()+1)){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!PLANS[k])PLANS[k]=JSON.parse(JSON.stringify(PLANS['2026-12-10']));}}
+Object.keys(PLANS).forEach(k=>{if(k<MACROGOL_FROM)return;PLANS[k].forEach(B=>{if(B.name==='Morning routine'&&B.loops&&!B.steps.some(s=>/macrogol/i.test(s))){B.loops[1]=['Macrogol: 1 sachet in half a glass of water (softener)'].concat(B.loops[1]);B.loops[0]=B.loops[0].filter(s=>!/husk/i.test(s));B.steps=B.loops.flat();}});
+  // husk moves from the morning to snack time, 16:30, so it is not taken together with macrogol
+  PLANS[k]=PLANS[k].filter(B=>B.name!=='Snack');
+  // 3 soaked prunes with every meal (breakfast, lunch, dinner) = 9 a day; macrogol first thing on an empty stomach, with the methi seeds
+  PLANS[k].forEach(B=>{if(B.name==='Lunch'||B.name==='Dinner'){B.steps=B.steps.filter(x=>!/prune/i.test(x));B.steps.push('3 soaked prunes (softener)');}
+    if(B.name==='Morning routine'&&B.loops){B.loops[1]=['Macrogol first, empty stomach: 1 sachet in half a glass of water (softener)','Soaked methi seeds','3 soaked prunes (softener)'].concat(B.loops[1].filter(x=>!/macrogol|prune|methi/i.test(x)),['Soak 9 prunes for next day (3 per meal) + methi seeds']);B.steps=B.loops.flat();}});
+  if(!PLANS[k].some(B=>B.name==='Snack + husk'))PLANS[k].push({k:PMk,from:16.5,to:17,name:'Snack + husk',c:C.meal,steps:['Psyllium husk + 2 glasses of water','Kiwi']});});
+Object.keys(PLANS).forEach(k=>{if(k<'2026-12-10')return;PLANS[k].forEach(B=>{if(B.name==='Lunch'||B.name==='Dinner'){if(!B.steps.some(s=>/wakame/i.test(s)))B.steps.push('Wakame ½ tsp dried, in the cooking water last 5 min (glide)');if(!B.steps.some(s=>/prune/i.test(s)))B.steps.push('2 soaked prunes (softener)');}});});
+// 11 Dec 2026, 11:40: cooking lunch and the sitz bath go together, 14:00 - 15:00: put the food on to cook, sit in the sitz bath, then eat at 15:00 and walk
+Object.keys(PLANS).forEach(k=>{if(k<'2026-12-11')return;PLANS[k].forEach(B=>{if(B.name==='Cooking lunch'){B.name='Cooking lunch / Sitz bath';B.from=14;B.to=15;B.steps=['14:00 put sweet potato and okra on to cook','Sitz bath while it cooks','Last 15 min: chickpeas, kidney beans, parsnip','15:00 eat lunch, then walk'];}});});
+const BATH_FROM='2026-12-07';
+Object.keys(PLANS).forEach(k=>{const d=Math.round((new Date(k+'T12:00:00')-new Date(BATH_FROM+'T12:00:00'))/864e5);
+  if(d>=0&&d%3===0&&!PLANS[k].some(B=>B.name==='Bath'))PLANS[k].push({k:PMk,from:19,to:19.5,name:'Bath',c:'#39c5cf',steps:['Clothes and bath things ready before dinner','Full bath straight after the walk','Next bath in 3 days']});});
+// 12 Dec 2026: errands (Decathlon, prunes, cake before 15:00) 13:00-14:30, lunch moves later, party 19:00-22:00 replaces dinner and evening walk
+{const P=PLANS['2026-12-12'];if(P){const get=n=>P.find(B=>B.name===n),C=get('Cooking lunch / Sitz bath'),L=get('Lunch'),S=get('Snack + husk');
+ if(C){C.from=14.5;C.to=15.5;C.name='Cooking lunch';C.steps=['14:30 put sweet potato and okra on to cook','Last 15 min: chickpeas, kidney beans, parsnip','15:30 eat lunch'];}
+ if(L){L.from=15.5;L.to=16;}
+ if(S){S.from=17;S.to=17.5;}
+ PLANS['2026-12-12']=P.filter(B=>!['Walk','Dinner','Evening walk'].includes(B.name)).concat([
+  {k:PMk,from:12.5,to:14.5,name:'Errands (walk)',c:'#56d4bc',steps:['12:55 sitz bath + Deumavan','13:45 leave: cake only','Back about 14:30']},
+  {k:PMk,from:16,to:17,name:'Work',c:'#d2a8ff',steps:['Work block']},
+  {k:PMk,from:17.5,to:18.5,name:'Work + get ready',c:'#d2a8ff',steps:['Work','Get ready for the party']},
+  {k:PMk,from:19,to:22,name:'Party',c:'#f778ba',steps:['Party with the cake','No food there? Eat dinner 18:30 first']}]);}}
+// 12 Dec 2026: every sitz bath is followed by Deumavan (the cream), so the area does not dry out
+Object.keys(PLANS).forEach(k=>{if(k<'2026-12-12')return;PLANS[k].forEach(B=>{const add=a=>{const i=a.findIndex(s=>/sitz bath/i.test(s));if(i>=0&&!a.some(s=>/deuma/i.test(s)))a[i]=a[i].replace(/sitz bath[^\n]*/i,m=>m)+'\nthen Deumavan';};
+  if(B.loops){B.loops.forEach(add);B.steps=B.loops.flat();}else{add(B.steps);if(/sitz bath/i.test(B.name)&&!B.steps.some(s=>/deuma/i.test(s)))B.steps.push('Deumavan right after');}});});
+// 13 Dec 2026: buy prunes at the supermarket on the after-lunch walk (none bought on 12 Dec)
+{const P=PLANS['2026-12-13'];if(P){const W=P.find(B=>B.name==='Walk');if(W)W.steps=W.steps.map(x=>x==='Walk'?'Walk to the supermarket:\nbuy prunes + milk':x);}}
+// 12 Dec 2026, 15:44: back late from the cake trip (15:43); the afternoon moves later, only for today
+{const P=PLANS['2026-12-12'];if(P){const g=n=>P.find(B=>B.name===n);
+ const E=g('Errands (walk)');if(E){E.to=16;E.steps=['12:55 sitz bath + Deumavan','13:30 left: cake only','15:43 back, 1 glass of water'];}
+ const C=g('Cooking lunch');if(C){C.from=16;C.to=16.5;C.steps=['16:00 cook a quick lunch','Sweet potato and okra','16:30 eat'];}
+ const L=g('Lunch');if(L){L.from=16.5;L.to=17;}
+ const S=g('Snack + husk');if(S){S.name='Husk + walk';S.from=17;S.to=17.5;S.steps=['Psyllium husk + 2 glasses of water','Slow walk in the flat'];}
+ PLANS['2026-12-12']=P.filter(B=>B.name!=='Work').map(B=>B.name==='Work + get ready'?Object.assign(B,{name:'Work',from:17.5,to:19,steps:['New token into settings.env','Restart start.py','18:30 get ready']}):B);}}
+// 12 Dec 2026: from today on, every lunch has 80 g kidney beans and no chickpeas (kidney beans have more soft, soluble fibre)
+Object.keys(PLANS).forEach(k=>{if(k<'2026-12-12')return;PLANS[k].forEach(B=>{
+ if(B.name==='Lunch'&&B.steps.some(x=>/chickpea/i.test(x))){B.steps=B.steps.filter(x=>!/chickpea/i.test(x)).map(x=>/kidney/i.test(x)?'Kidney beans 80 g (softener)':x);}
+ if(/^Cooking lunch/.test(B.name))B.steps=B.steps.map(x=>x.replace(/chickpeas, /i,''));});});
+// 12 Dec 2026, 21:32: eating dinner at home now; party ends 21:30, dinner and a slow walk come back
+{const P=PLANS['2026-12-12'],R=(PLANS['2026-12-14']||[]).find(B=>B.name==='Dinner');if(P&&R){const Y=P.find(B=>B.name==='Party');if(Y){Y.to=21.5;Y.steps=['Party with the cake'];}
+ P.push(Object.assign({},R,{from:21.5,to:22,steps:R.steps.slice()}),{k:PMk,from:22,to:22.5,name:'Evening walk',c:'#56d4bc',steps:['Slow walk in the flat']});}}
+// what really happened, from the Inbox tab of the Topic Timers Log sheet and what I told Claude
+const ACTUAL={
+'2026-12-06':{note:'From my activity log (Inbox tab) and what I told Claude on 7 Dec. Lunch started at 14:51; the evening is from the log. The morning is still missing. Dashed boxes with ? have guessed times.',blocks:[
+ {k:PMk,from:14+51/60,to:15+20/60,name:'Lunch (late)',c:C.meal,steps:['Started 14:51','End time not logged','Planned 12:30 – 14:00']},
+ {k:PMk,from:20+19/60,to:20+50/60,name:'Dinner (late)',c:C.meal,steps:['Started 20:19','End time not logged','Planned 19:00 – 20:00']},
+ {k:PMk,from:20+50/60,to:21+50/60,name:'Walk (late)',c:'#56d4bc',g:1,steps:['Back home at 21:50','Planned 14:00 – 14:30']},
+ {k:PMk,from:21+50/60,to:22+18/60,name:'Trash out',c:'#e3b341',g:1,steps:['Took the trash out after the walk','Exact time not known']},
+ {k:PMk,from:22+18/60,to:22+48/60,name:'Brushing teeth',c:C.night,steps:['Started 22:18','Nothing to eat until 22:48']},
+ {k:PMk,from:23+5/60,to:23.5,name:'Sitz bath (late)',c:C.night,g:1,steps:['Started 23:05, water about 44.5 °C','Two jars: 47 °C and 45 °C','Next time: 46 °C and 44 °C','Planned 20:30 – 22:00']}
+]},
+'2026-12-07':{note:'From my activity log (Inbox tab) and what I told Claude. Woke up at 10:00. Cooking 13:52 to 14:49, lunch 14:49 to 15:22. Back home from the walk and supermarket at about 17:00.',blocks:[
+ {k:AMk,from:10,to:12,name:'Morning routine',c:C.morning,steps:['Toilet / sitz bath','Psyllium husk + 2 glasses of water (11:45), 1 more glass','Breakfast 12:20: chia, flax, prunes, figs in ~300–400 ml water']},
+ {k:PMk,from:12+20/60,to:12.5,name:'Breakfast (late)',c:C.meal,steps:['Chia, flax, prunes, figs','~300–400 ml water','Planned 8:30 – 10:00']},
+ {k:PMk,from:13+50/60,to:13+52/60,name:'Pear',c:'#7ee787',steps:[]},
+ {k:PMk,from:13+52/60,to:14+49/60,name:'Cooking lunch',c:'#e3b341',steps:['Started about 13:52','Chickpeas, okra, parsnip','Sweet potato, kidney beans','Brussels sprouts washed 14:02','Ended 14:49']},
+ {k:PMk,from:14+49/60,to:15+22/60,name:'Lunch (late)',c:C.meal,steps:['Started about 14:49','Ended 15:22','Planned 12:30 – 14:00']},
+ {k:PMk,from:15+22/60,to:15+25/60,name:'Dishes',c:'#8b949e',steps:[]},
+ {k:PMk,from:15.75,to:17,name:'Walk + supermarket',c:'#56d4bc',steps:['Left about 15:45','Shop: sweet potato, parsnip, avocado, psyllium husk','Back home about 17:00','Glass of water after coming back','Planned walk 14:00 – 14:30']}
+]},
+'2026-12-08':{note:'From my activity log (Inbox tab) and what I told Claude. Woke up at about 8:30. Missed the morning cream, applied it at 14:24. Small pain after lunch. Dashed boxes with ? have guessed times.',blocks:[
+ {k:AMk,from:8.5,to:9.5,name:'Toilet',c:C.morning,steps:['Woke up about 8:30','Bowel movement 8:30 to 9:30','Soft paste, a bit bulky, no bleeding']},
+ {k:AMk,from:9.5,to:11,name:'Morning routine',c:C.morning,g:1,steps:['Sitz bath','Warm water','Psyllium husk with water','Breakfast (time not told)']},
+ {k:PMk,from:14+4/60,to:14+34/60,name:'Sitz bath',c:C.night,steps:['14:04 to 14:34','Cream at 14:24 (missed morning dose)']},
+ {k:PMk,from:15.75,to:16+8/60,name:'Lunch (late)',c:C.meal,steps:['Started maybe 15:45, ended 16:08','Kidney beans 40 g, sweet potato, parsnip, okra, avocado','Added: 2 kiwis','Added: yogurt with carrot salad','Small pain still there','Planned 12:30 – 14:00']},
+ {k:PMk,from:17,to:17.5,name:'Walk',c:'#56d4bc',g:1,steps:['About 17:00 to 17:30','Exact time not known','Planned 14:00 – 14:30']},
+ {k:PMk,from:19+52/60,to:20.25,name:'Dinner (late)',c:C.meal,steps:['Started about 19:52, ended 20:15','Sweet potato 100 g, okra 100 g','Ghee 1 tsp + olive oil 1 tsp','Stomach very full, skipped the flax water','Planned 18:00 – 18:30']},
+ {k:PMk,from:20+37/60,to:21+14/60,name:'Evening walk',c:'#56d4bc',steps:['Left 20:37','Back home 21:14']},
+ {k:PMk,from:21+14/60,to:21+25/60,name:'Rest',c:C.sleep,steps:['Resting 21:14 to 21:25']}
+]}};
+const DATES=[...new Set([...Object.keys(PLANS),...Object.keys(ACTUAL)])].sort();
+const todayKey=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})();
+const hashKey=decodeURIComponent((location.hash||'').slice(1));
+let DAY=DATES.includes(hashKey)?hashKey:(PLANS[todayKey]?todayKey:DATES[DATES.length-1]);
+const dayLabel=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+(k===todayKey?' (today)':'');};
+{const sel=document.getElementById('dateSel');
+ sel.innerHTML=DATES.map(k=>`<option value="${k}">${dayLabel(k)}${ACTUAL[k]?' · actual':''}</option>`).join('');
+ sel.addEventListener('change',()=>showDay(sel.value));}
+const fmt=h=>{if(h===24)return '24:00';let H=Math.floor(h),m=Math.round((h-H)*60);if(m===60){H++;m=0;}return H+':'+String(m).padStart(2,'0');};
+const A=h=>((h%12)/12*360-90)*Math.PI/180;
+const P=(k,h,r)=>[k.cx+r*Math.cos(A(h)),k.cy+r*Math.sin(A(h))];
+const f=n=>n.toFixed(1);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const big=(a,b)=>(b-a)>6?1:0;
+const arc=(k,a,b,r,rev)=>{const [x1,y1]=P(k,rev?b:a,r),[x2,y2]=P(k,rev?a:b,r);return `M${f(x1)} ${f(y1)}A${r} ${r} 0 ${big(a,b)} ${rev?0:1} ${f(x2)} ${f(y2)}`;};
+const band=(k,a,b,r1,r2)=>{const lb=big(a,b);const [ax,ay]=P(k,a,r2),[bx,by]=P(k,b,r2),[cx,cy]=P(k,b,r1),[dx,dy]=P(k,a,r1);
+  return `M${f(ax)} ${f(ay)}A${r2} ${r2} 0 ${lb} 1 ${f(bx)} ${f(by)}L${f(cx)} ${f(cy)}A${r1} ${r1} 0 ${lb} 0 ${f(dx)} ${f(dy)}Z`;};
+const marker=id=>`<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d0d0d0"/></marker></defs>`;
+// ---------- NO-OVERLAP RULE (Day Planner Rules doc): no box, line or circle may overlap or touch another ----------
+const wrapStep=st=>{if(st.includes('\n'))return st.split('\n');const out=[];let cur='';st.split(' ').forEach(w=>{if(cur&&(cur+' '+w).length>22){out.push(cur);cur=w;}else cur=cur?cur+' '+w:w;});if(cur)out.push(cur);return out;};
+const stepSize=st=>{const p=wrapStep(st);return [Math.max(...p.map(q=>q.length))*8.6+26,p.length*21+16];};
+// loop radius: big enough that neighbouring step boxes on the circle never touch
+const loopR=(steps,cnt)=>{const n=(cnt||steps.length)+1,sz=steps.map(stepSize),mw=Math.max(...sz.map(q=>q[0])),mh=Math.max(...sz.map(q=>q[1])),sn=Math.sin(Math.PI/n);
+  return Math.max(130,30*n+30,(mw+30)/(2*sn),(mh+30)/(2*sn),mw/2+mh/2+40);};
+const loopRects=(steps,cnt,ox,oy,vx,vy,lr)=>{const lx=ox+vx*lr,ly=oy+vy*lr,base=Math.atan2(oy-ly,ox-lx),n=(cnt||steps.length)+1;
+  return steps.map((st,i)=>{const a=base+(i+1)*2*Math.PI/n,[w,h]=stepSize(st);return [lx+lr*Math.cos(a),ly+lr*Math.sin(a),w,h];});};
+const hitRR=(a,b,p)=>Math.abs(a[0]-b[0])<(a[2]+b[2])/2+p&&Math.abs(a[1]-b[1])<(a[3]+b[3])/2+p;
+const hitRD=(a,d,p)=>{const dx=Math.max(Math.abs(a[0]-d[0])-a[2]/2,0),dy=Math.max(Math.abs(a[1]-d[1])-a[3]/2,0);return Math.hypot(dx,dy)<d[2]+p;};
+const hitSD=(s,d,p)=>{const [x1,y1,x2,y2]=s,dx=x2-x1,dy=y2-y1,L=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((d[0]-x1)*dx+(d[1]-y1)*dy)/L));return Math.hypot(x1+t*dx-d[0],y1+t*dy-d[1])<d[2]+p;};
+const hitSR=(s,r,p)=>{const [x1,y1,x2,y2]=s,a=r[0]-r[2]/2-p,b=r[0]+r[2]/2+p,c=r[1]-r[3]/2-p,d=r[1]+r[3]/2+p,dx=x2-x1,dy=y2-y1;let t0=0,t1=1;
+  for(const [pp,q] of [[-dx,x1-a],[dx,b-x1],[-dy,y1-c],[dy,d-y1]]){if(pp===0){if(q<0)return false;}else{const t=q/pp;if(pp<0){if(t>t1)return false;if(t>t0)t0=t;}else{if(t<t0)return false;if(t<t1)t1=t;}}}return true;};
+const hitSS=(a,b)=>{const o=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])),A1=[a[0],a[1]],A2=[a[2],a[3]],B1=[b[0],b[1]],B2=[b[2],b[3]];
+  if([A1,A2].some(p=>[B1,B2].some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<4)))return false;return o(A1,A2,B1)*o(A1,A2,B2)<0&&o(B1,B2,A1)*o(B1,B2,A2)<0;};
+// a new loop is allowed only if its stem, circle and step boxes are clear of every clock, box, line and circle already drawn
+var LOOPFAIL=false,HALOS=[];
+// 11 Dec 2026: every loop also gets its own dotted circle around it (loop + its step boxes), so the space it needs is visible
+const haloSvg=()=>HALOS.map(h=>`<circle cx="${h[0].toFixed(1)}" cy="${h[1].toFixed(1)}" r="${h[2].toFixed(1)}" fill="none" stroke="#6b6b73" stroke-width="1.5" stroke-dasharray="3 8" stroke-linecap="round" opacity=".75"/>`).join('');
+// 11 Dec 2026: each clock has an invisible outer circle around everything of its side (its size set by its farthest loop);
+// the AM outer circle and the PM outer circle never overlap, so the clocks move apart until they fit
+// 11 Dec 2026 (changed): the outer circles MAY intersect; the clocks come as close as possible, as long as nothing collides
+// back to the outer-circle rule (11 Dec 2026, 11:33): the AM and PM outer circles never overlap
+// 11 Dec 2026, 11:37: only the INNER circles count: AM's circle reaches its farthest thing on its right half, PM's circle its farthest thing on its left half.
+// Both are drawn dotted, and the clocks come as close as possible while a gap stays between these two circles.
+const EXS=[];for(let e=-700;e<=1000;e+=50)EXS.push(e);EXS.push(1200,1500,1800,2200,2600,3000,3500,4000);
+const RGAP=40;
+function innerRadii(occ,A,B){const mid=(A.cx+B.cx)/2;let ra=A.r,rb=B.r;occ.forEach(q=>{if(q[0]<mid){if(q[0]+q[2]>A.cx)ra=Math.max(ra,Math.hypot(q[0]-A.cx,q[1]-A.cy)+q[2]);}else{if(q[0]-q[2]<B.cx)rb=Math.max(rb,Math.hypot(q[0]-B.cx,q[1]-B.cy)+q[2]);}});return [ra,rb];}
+function ringRadii(occ,A,B){const mid=(A.cx+B.cx)/2;let ra=A.r,rb=B.r;occ.forEach(q=>{if(q[0]<mid)ra=Math.max(ra,Math.hypot(q[0]-A.cx,q[1]-A.cy)+q[2]);else rb=Math.max(rb,Math.hypot(q[0]-B.cx,q[1]-B.cy)+q[2]);});return [ra,rb];}
+const ringSvg=(k,r)=>`<circle cx="${k.cx}" cy="${k.cy}" r="${r.toFixed(1)}" fill="none" stroke="#8a8a93" stroke-width="2" stroke-dasharray="4 10" stroke-linecap="round" opacity=".7"/>`;
+// 11 Dec 2026, 11:35: the imaginary circles are no longer drawn; the rule still uses them
+// 11 Dec 2026, 11:38: the inner-circle rule stays, but the circles are not drawn
+function showRings(id,occ,A,B,clocks){const rr=innerRadii(occ,A,B);setBounds(id,occ.concat([[A.cx,A.cy,rr[0]+12],[B.cx,B.cy,rr[1]+12]]),clocks);}
+function ringsApart(occ,A,B){const rr=innerRadii(occ,A,B);return Math.hypot(A.cx-B.cx,A.cy-B.cy)>=rr[0]+rr[1]+RGAP;}
+function loopFree(W,stem,disc,rects,own){
+  // rule 5 (changed 11 Dec 2026, 11:33): every loop has its own dotted circle (loop + step boxes). The loops on the right of AM and on the left of PM
+  // may come together until their dotted circles would touch; no two dotted circles may overlap. The big outer circles no longer decide anything.
+  // back to (11 Dec 2026, 11:33): a loop stays fully on its own side of the line between AM and PM
+  {const mid=(W.clocks[0].cx+W.clocks[1].cx)/2,left=stem[0]<mid,ok=x=>left?x<mid-24:x>mid+24;
+   if(!ok(left?disc[0]+disc[2]:disc[0]-disc[2])||!ok(stem[2]))return false;
+   if(rects.some(r=>!ok(left?r[0]+r[2]/2:r[0]-r[2]/2)))return false;}
+  if(W.clocks.some(k=>Math.hypot(disc[0]-k.cx,disc[1]-k.cy)<k.r+disc[2]+40))return false;
+  if(rects.some(r=>W.clocks.some(k=>hitRD(r,[k.cx,k.cy,k.r],30))))return false;
+  if(W.clocks.some(k=>Math.hypot(stem[0]-k.cx,stem[1]-k.cy)>k.r+70&&hitSD(stem,[k.cx,k.cy,k.r],20)))return false;
+  if(W.discs.some(d=>Math.hypot(disc[0]-d[0],disc[1]-d[1])<disc[2]+d[2]+30))return false;
+  if(rects.some(r=>W.rects.some(q=>hitRR(r,q,14))||W.discs.some(d=>hitRD(r,d,14))))return false;
+  if(W.rects.some(q=>hitRD(q,disc,q===own?24:14)))return false;
+  if(W.rects.some(q=>q!==own&&hitSR(stem,q,8))||W.discs.some(d=>hitSD(stem,d,12))||W.segs.some(g=>hitSS(stem,g)))return false;
+  if(W.segs.some(g=>rects.some(r=>hitSR(g,r,8))||hitSD(g,disc,12)))return false;
+  return true;}
+function placeLoop(W,x,y,ux,uy,start,base,steps,cnt,own){
+  const lr=loopR(steps,cnt),a0=Math.atan2(uy,ux);let best=null;
+  // 11 Dec 2026: a loop goes OUTWARD in the same direction as its box (at most about 45 degrees to the side), never back the other way
+  for(const off of [0,0.25,-0.25,0.5,-0.5,0.8,-0.8]){const vx=Math.cos(a0+off),vy=Math.sin(a0+off);
+    for(let d=base;d<base+2000;d+=15){const ox=x+vx*d,oy=y+vy*d,rects=loopRects(steps,cnt,ox,oy,vx,vy,lr),disc=[ox+vx*lr,oy+vy*lr,lr],stem=[x+vx*start,y+vy*start,ox,oy];
+      if(loopFree(W,stem,disc,rects,own)){const sc=d+Math.abs(off)*260;if(!best||sc<best.sc)best={sc,ox,oy,vx,vy,lr,rects,disc,stem};break;}}}
+  if(!best)LOOPFAIL=true;
+  if(!best){const ox=x+ux*(base+2000),oy=y+uy*(base+2000);best={ox,oy,vx:ux,vy:uy,lr,rects:loopRects(steps,cnt,ox,oy,ux,uy,lr),disc:[ox+ux*lr,oy+uy*lr,lr],stem:[x+ux*start,y+uy*start,ox,oy]};}
+  {const d=best.disc;let hr=d[2];best.rects.forEach(r=>{hr=Math.max(hr,Math.hypot(r[0]-d[0],r[1]-d[1])+Math.hypot(r[2],r[3])/2);});HALOS.push([d[0],d[1],hr+10]);}
+  W.rects.push(...best.rects);W.discs.push(best.disc);W.segs.push(best.stem);return best;}
+const occOf=W=>W.rects.map(r=>[r[0],r[1],Math.hypot(r[2],r[3])/2]).concat(W.discs.map(d=>[d[0],d[1],d[2]]));
+const drawLoop=(out,B,ox,oy,ux,uy,lr,mk,placed)=>{
+  const lx=ox+ux*lr, ly=oy+uy*lr, base=Math.atan2(oy-ly,ox-lx), n=(B.total||B.steps.length)+1;
+  const Q=i=>[lx+lr*Math.cos(base+i*2*Math.PI/n),ly+lr*Math.sin(base+i*2*Math.PI/n)];
+  // an open loop (B.total set) draws arrows only up to the last step done, so the circle stays half-finished
+  const nArc=B.total?B.steps.length:n;
+  for(let i=0;i<nArc;i++){const [x1,y1]=Q(i+0.22),[x2,y2]=Q(i+0.78);out.s+=`<path d="M${f(x1)} ${f(y1)}A${lr} ${lr} 0 0 1 ${f(x2)} ${f(y2)}" fill="none" stroke="#d0d0d0" stroke-width="2" marker-end="url(#${mk})"/>`;}
+  B.steps.forEach((st,i)=>{const [sx,sy]=Q(i+1);const parts=wrapStep(st);
+    const [w,h]=stepSize(st);
+    if(placed)placed.push([sx,sy,w,h]);
+    out.s+=`<rect x="${f(sx-w/2)}" y="${f(sy-h/2)}" width="${f(w)}" height="${h}" rx="10" fill="#1c1c20" stroke="${B.c}" stroke-opacity=".8"/>`;
+    parts.forEach((q,j)=>out.s+=`<text x="${f(sx)}" y="${f(sy-h/2+25+j*21)}" text-anchor="middle" fill="#f2f2f2" font-size="16">${esc(q)}</text>`);
+    if(B.sub&&B.sub[i]){let vx=sx-lx,vy=sy-ly;const vl=Math.hypot(vx,vy)||1;vx/=vl;vy/=vl;
+      const ex=sx+vx*(h/2+4),ey=sy+vy*(h/2+4),ax=sx+vx*(h/2+30),ay=sy+vy*(h/2+30);
+      out.s+=`<line x1="${f(ex)}" y1="${f(ey)}" x2="${f(ax)}" y2="${f(ay)}" stroke="${B.c}" stroke-width="2"/><circle cx="${f(ax)}" cy="${f(ay)}" r="5" fill="${B.c}"/>`;
+      drawLoop(out,{steps:B.sub[i],c:B.c},ax,ay,vx,vy,85,mk,placed);}});
+  return [lx,ly,lr];
+};
+const hourLabel=(k,isPM,i)=>String(isPM?12+i:i);
+
+// no overlaps: a loop's stem grows longer until the loop (with its step boxes) is clear of both clocks, every box and every other loop
+function fitStem(x,y,ux,uy,base,lr,occ,clocks){const R=lr+115,a0=Math.atan2(uy,ux);let best=null;
+  const segHit=(cx,cy)=>clocks.some(k=>{if(Math.hypot(x-k.cx,y-k.cy)<k.r+60)return false;const dx=cx-x,dy=cy-y,L=dx*dx+dy*dy,t=Math.max(0,Math.min(1,((k.cx-x)*dx+(k.cy-y)*dy)/L));return Math.hypot(x+t*dx-k.cx,y+t*dy-k.cy)<k.r+20;});
+  for(const off of [0,0.35,-0.35,0.7,-0.7,1.05,-1.05]){const vx=Math.cos(a0+off),vy=Math.sin(a0+off);
+    for(let d=base;d<base+1400;d+=15){const cx=x+vx*(d+lr),cy=y+vy*(d+lr);
+      if(clocks.every(k=>Math.hypot(cx-k.cx,cy-k.cy)>k.r+R+25)&&occ.every(c=>Math.hypot(cx-c[0],cy-c[1])>R+c[2]+20)&&!segHit(cx,cy)){if(!best||d<best[0]-120)best=[d,vx,vy];break;}}
+    if(best&&best[0]<base+260)break;}
+  return best||[base+1400,ux,uy];}
+function setBounds(id,occ,clocks){let a=1e9,b=1e9,c=-1e9,d=-1e9;occ.concat(clocks.map(k=>[k.cx,k.cy,k.r+40])).forEach(q=>{a=Math.min(a,q[0]-q[2]);b=Math.min(b,q[1]-q[2]);c=Math.max(c,q[0]+q[2]);d=Math.max(d,q[1]+q[2]);});
+  const v=[a-30,b-30,c-a+60,d-b+60].map(x=>Math.round(x)),el=document.getElementById(id);if(el._setBase)el._setBase(v);else el.setAttribute('viewBox',v.join(' '));}
+// draw one day's blocks into a curved clock and a box clock
+function drawDay(blocks,curId,boxId,sx){
+// ---------- curved clock ----------
+// 11 Dec 2026: the AM and PM clocks may move as far apart as needed, so every loop fits in its own direction
+for(const EX of EXS){LOOPFAIL=false;HALOS=[];
+{
+const RAD=330, BW=60, L={cx:760,cy:840,r:RAD}, R={cx:1920+EX,cy:840,r:RAD};
+const K=b=>b.k===AMk?L:R;
+const mk='ar'+sx;
+const o={s:marker(mk)}; let id=0; const CL=[{cx:L.cx,cy:L.cy,r:RAD+BW/2+10},{cx:R.cx,cy:R.cy,r:RAD+BW/2+10}], W2={clocks:CL,rects:[],discs:[],segs:[]};
+[[L,false],[R,true]].forEach(([k,pm])=>{
+  o.s+=`<circle cx="${k.cx}" cy="${k.cy}" r="${k.r}" fill="none" stroke="#4a4a52" stroke-width="2"/>`;
+  for(let i=0;i<12;i++){const [tx,ty]=P(k,i,k.r-BW/2-28);o.s+=`<text x="${f(tx)}" y="${f(ty+6)}" text-anchor="middle" fill="#a3a3a3" font-size="19">${hourLabel(k,pm,i)}</text>`;}
+  o.s+=`<text x="${k.cx}" y="${k.cy-6}" text-anchor="middle" fill="#f2f2f2" font-size="34" font-weight="700">${pm?'PM':'AM'}</text><text x="${k.cx}" y="${k.cy+26}" text-anchor="middle" fill="#a3a3a3" font-size="19">${pm?'12:00 – 24:00':'0:00 – 12:00'}</text>`;
+});
+blocks.forEach(B=>{
+  const k=K(B),r1=k.r-BW/2,r2=k.r+BW/2;
+  o.s+=`<path d="${band(k,B.from,B.to,r1,r2)}" fill="#141416" stroke="${B.c}" stroke-width="2.5" ${B.g?'stroke-dasharray="7 5"':''}/>`;
+  const mid=(B.from+B.to)/2, low=Math.sin(A(mid))>0.15, short=(B.to-B.from)<=0.5;
+  const nm=`p${sx}${id++}`,tm=`p${sx}${id++}`;
+  o.s+=`<path id="${nm}" d="${arc(k,B.from,B.to,low?k.r-1:k.r+7,low)}" fill="none"/><path id="${tm}" d="${arc(k,B.from,B.to,low?k.r+17:k.r-13,low)}" fill="none"/>`;
+  o.s+=`<text fill="${B.g?'#c8c8cf':'#f2f2f2'}" font-size="${short?14:17}" font-weight="700"><textPath href="#${nm}" startOffset="50%" text-anchor="middle">${esc(B.name)}${B.g?' ?':''}</textPath></text>`;
+  if(!short) o.s+=`<text fill="#a3a3a3" font-size="13"><textPath href="#${tm}" startOffset="50%" text-anchor="middle">${fmt(B.from)} – ${fmt(B.to)}</textPath></text>`;
+  if(B.loops){const a0=A(mid);const [ex0,ey0]=P(k,mid,r2);B.loops.forEach((st,j)=>{const ang=a0+(j?0.75:-0.75),S={steps:st,c:B.c},q=placeLoop(W2,ex0,ey0,Math.cos(ang),Math.sin(ang),0,70,st);
+    o.s+=`<line x1="${f(ex0)}" y1="${f(ey0)}" x2="${f(q.ox)}" y2="${f(q.oy)}" stroke="${B.c}" stroke-width="2"/><circle cx="${f(q.ox)}" cy="${f(q.oy)}" r="6" fill="${B.c}"/>`;drawLoop(o,S,q.ox,q.oy,q.vx,q.vy,q.lr,mk);});return;}
+  if(!B.steps.length) return;
+  const a=A(mid),[ex,ey]=P(k,mid,r2),q=placeLoop(W2,ex,ey,Math.cos(a),Math.sin(a),0,40,B.steps,B.total);
+  o.s+=`<line x1="${f(ex)}" y1="${f(ey)}" x2="${f(q.ox)}" y2="${f(q.oy)}" stroke="${B.c}" stroke-width="2"/><circle cx="${f(q.ox)}" cy="${f(q.oy)}" r="6" fill="${B.c}"/>`;
+  drawLoop(o,B,q.ox,q.oy,q.vx,q.vy,q.lr,mk);
+});
+document.getElementById(curId).innerHTML=o.s;
+setBounds(curId,occOf(W2),CL);
+showRings(curId,occOf(W2),L,R,CL);if(!LOOPFAIL&&!ringsApart(occOf(W2),L,R))LOOPFAIL=true;
+
+}
+if(!LOOPFAIL)break;}
+// ---------- box clock with pipes ----------
+for(const EX of EXS){LOOPFAIL=false;HALOS=[];
+{
+const R2=340, LC={cx:760,cy:840,r:R2}, RC={cx:2160+EX,cy:840,r:R2};
+const K=b=>b.k===AMk?LC:RC;
+const mk='ar2'+sx;
+const o={s:marker(mk)};
+const PIPE=16, BWd=168, BH=62;
+[[LC,false],[RC,true]].forEach(([k,pm])=>{
+  o.s+=`<circle cx="${k.cx}" cy="${k.cy}" r="${k.r}" fill="none" stroke="#8a8a93" stroke-width="2.5"/>`;
+  for(let i=0;i<144;i++){if(i%3===0)continue;const [dx,dy]=P(k,i/12,k.r-6);o.s+=`<circle cx="${f(dx)}" cy="${f(dy)}" r="2" fill="#6b6b73"/>`;}
+  for(let i=0;i<48;i++){const h=i/4,major=i%4===0,half=i%4===2;const len=major?26:half?18:11;const [x1,y1]=P(k,h,k.r-len),[x2,y2]=P(k,h,k.r);
+    o.s+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${major?'#c8c8cf':half?'#8a8a93':'#5a5a62'}" stroke-width="${major?2.5:half?1.8:1.2}"/>`;
+    if(major){const [tx,ty]=P(k,h,k.r-56);o.s+=`<text x="${f(tx)}" y="${f(ty+7)}" text-anchor="middle" fill="#a3a3a3" font-size="20">${hourLabel(k,pm,h)}</text>`;}}
+  o.s+=`<text x="${k.cx}" y="${k.cy-6}" text-anchor="middle" fill="#f2f2f2" font-size="36" font-weight="700">${pm?'PM':'AM'}</text><text x="${k.cx}" y="${k.cy+28}" text-anchor="middle" fill="#a3a3a3" font-size="20">${pm?'12:00 – 24:00':'0:00 – 12:00'}</text>`;
+});
+blocks.forEach(B=>{const k=K(B),gap=0;
+  o.s+=`<path d="${band(k,B.from+gap,B.to-gap,k.r-PIPE/2,k.r+PIPE/2)}" fill="#141416" stroke="${B.c}" stroke-width="2.6" stroke-linejoin="round" ${B.g?'stroke-dasharray="7 5"':''}/>`;});
+// no gap and no white lines: each block closes its own pipe with a radial line in its own colour, so two neighbours meet as two coloured edges side by side
+// each pipe's own closed end is the border; the box patch below stops short of the pipe ends so it never hides them
+let capS='';
+const placed=[[LC.cx,LC.cy,230,90],[RC.cx,RC.cy,230,90]];
+const later=[], CLK=[LC,RC], W={clocks:[{cx:LC.cx,cy:LC.cy,r:LC.r+PIPE/2+6},{cx:RC.cx,cy:RC.cy,r:RC.r+PIPE/2+6}],rects:[],discs:[],segs:[]};
+const bl=blocks.map(B=>B.steps.length?B:Object.assign({},B,{steps:[B.name]}));
+const lrOf=B=>{const s=B.total||B.steps.length;return Math.max(130,30*(s+1)+30);};
+const groups=[];
+['AM','PM'].forEach(kk=>{let cur=null;[...bl].filter(B=>B.k===kk).sort((a,b)=>a.from-b.from).forEach(B=>{
+  const hit=cur&&(()=>{const k=kk==='AM'?LC:RC,L=cur.items[cur.items.length-1],[ax,ay]=P(k,(L.from+L.to)/2,k.r),[bx,by]=P(k,(B.from+B.to)/2,k.r);return Math.abs(ax-bx)<BWd+12&&Math.abs(ay-by)<BH+34;})();
+  if(cur&&(B.from<cur.to||hit)){cur.items.push(B);cur.to=Math.max(cur.to,B.to);}else{cur={k:kk,from:B.from,to:B.to,items:[B]};groups.push(cur);}});});
+let bs='';
+const boxSvg=(x,y,w,B,name,from,to,onLine,k,tm)=>{
+  bs+=`<rect x="${f(x-w/2)}" y="${f(y-BH/2)}" width="${f(w)}" height="${BH}" rx="12" fill="#141416" stroke="${B.c}" stroke-width="2.5" ${B.g?'stroke-dasharray="7 5"':''}/>`;
+  if(onLine) bs+=`<path d="${band(k,Math.max(from+0.06,tm-1.2),Math.min(to-0.06,tm+1.2),k.r-PIPE/2+1.6,k.r+PIPE/2-1.6)}" fill="#141416"/>`;
+  bs+=`<text x="${f(x)}" y="${f(y-6)}" text-anchor="middle" fill="#f2f2f2" font-size="18" font-weight="700" paint-order="stroke" stroke="#141416" stroke-width="5">${esc(name)}${B.g&&name===B.name?' ?':''}</text><text x="${f(x)}" y="${f(y+18)}" text-anchor="middle" fill="#a3a3a3" font-size="15" paint-order="stroke" stroke="#141416" stroke-width="5">${fmt(from)} – ${fmt(to)}</text>`;
+};
+const loopFrom=(B,x,y,ux,uy,half,own)=>{const one=(S,vx0,vy0,base)=>{const q=placeLoop(W,x,y,vx0,vy0,half,base,S.steps,S.total,own);
+    o.s+=`<line x1="${f(q.stem[0])}" y1="${f(q.stem[1])}" x2="${f(q.ox)}" y2="${f(q.oy)}" stroke="${S.c}" stroke-width="2"/><circle cx="${f(q.ox)}" cy="${f(q.oy)}" r="6" fill="${S.c}"/>`;drawLoop(o,S,q.ox,q.oy,q.vx,q.vy,q.lr,mk);};
+  if(B.loops){B.loops.forEach((st,j)=>{const an=Math.atan2(uy,ux)+(j?0.75:-0.75);one({steps:st,c:B.c},Math.cos(an),Math.sin(an),half+70);});return;}
+  one(B,ux,uy,half+30);};
+// pass 1: every box that sits on or just outside the clock line is known before anything else is placed
+const geo=new Map();
+groups.forEach(G=>{const k=G.k==='AM'?LC:RC,tm=(G.from+G.to)/2,an=A(tm),nx=Math.cos(an),ny=Math.sin(an),[x,y]=P(k,tm,k.r);
+  if(G.items.length===1&&G.items[0].to-G.items[0].from<1){let d=Math.hypot(BWd/2,BH/2)+PIPE/2+14,r;for(let e=0;e<600;e+=12){r=[x+nx*(d+e),y+ny*(d+e),BWd,BH];if(!W.rects.some(q=>hitRR(r,q,16)))break;}
+    W.rects.push(r);W.segs.push([x+nx*PIPE/2,y+ny*PIPE/2,r[0]-nx*BH/2,r[1]-ny*BH/2]);geo.set(G,r);return;}
+  const w=G.items.length===1?BWd:Math.max(BWd,G.items.map(B=>B.name).join(' / ').length*9.6+34),r=[x,y,w,BH];W.rects.push(r);geo.set(G,r);});
+groups.forEach(G=>{const k=G.k==='AM'?LC:RC,tm=(G.from+G.to)/2,an=A(tm),nx=Math.cos(an),ny=Math.sin(an),tx=-ny,ty=nx;
+  const [x,y]=P(k,tm,k.r);
+  // a short block (under 1 hour) gets its box just outside the clock, so its whole coloured pipe with both ends stays visible
+  const gr=geo.get(G);
+  if(G.items.length===1&&G.items[0].to-G.items[0].from<1){const B=G.items[0],bx=gr[0],by=gr[1];
+    o.s+=`<line x1="${f(x+nx*PIPE/2)}" y1="${f(y+ny*PIPE/2)}" x2="${f(bx-nx*BH/2)}" y2="${f(by-ny*BH/2)}" stroke="${B.c}" stroke-width="2"/>`;
+    later.push(()=>loopFrom(B,bx,by,nx,ny,BH/2,gr));boxSvg(bx,by,BWd,B,B.name,B.from,B.to,false,k,tm);return;}
+  if(G.items.length===1){const B=G.items[0];later.push(()=>loopFrom(B,x,y,nx,ny,BH/2,gr));boxSvg(x,y,BWd,B,B.name,B.from,B.to,true,k,tm);return;}
+  const name=G.items.map(B=>B.name).join(' / '),w=gr[2],lead=G.items[0];
+  const fx=x+nx*(BH/2+45),fy=y+ny*(BH/2+45),fseg=[x+nx*BH/2,y+ny*BH/2,fx,fy];W.segs.push(fseg);
+  o.s+=`<line x1="${f(fseg[0])}" y1="${f(fseg[1])}" x2="${f(fx)}" y2="${f(fy)}" stroke="${lead.c}" stroke-width="2.2"/><circle cx="${f(fx)}" cy="${f(fy)}" r="5" fill="${lead.c}"/>`;
+  const n=G.items.length;
+  G.items.forEach((B,i)=>{const side=n===1?0:(i/(n-1))*2-1;const spread=(BWd/2+15)*Math.max(1,(n-1)/1.5);
+    let cx,cy,ex,ey,r,sg;
+    for(let e=0;e<900;e+=15){cx=fx+nx*(BH/2+170+e)+tx*side*spread;cy=fy+ny*(BH/2+170+e)+ty*side*spread;r=[cx,cy,BWd,BH];ex=cx-nx*(BH/2+4);ey=cy-ny*(BH/2+4);sg=[fx,fy,ex,ey];
+      if(!W.rects.some(q=>hitRR(r,q,16))&&!W.rects.some(q=>q!==gr&&hitSR(sg,q,8))&&!W.segs.some(g=>g!==fseg&&(hitSS(sg,g)||hitSR(g,r,8)))&&!W.clocks.some(k2=>hitRD(r,[k2.cx,k2.cy,k2.r],30)))break;}
+    W.rects.push(r);W.segs.push(sg);
+    o.s+=`<line x1="${f(fx)}" y1="${f(fy)}" x2="${f(ex)}" y2="${f(ey)}" stroke="${B.c}" stroke-width="2"/><circle cx="${f(ex)}" cy="${f(ey)}" r="5" fill="${B.c}"/>`;
+    let ux=nx+tx*side*0.25,uy=ny+ty*side*0.25;const l=Math.hypot(ux,uy);ux/=l;uy/=l;
+    later.push(()=>loopFrom(B,cx,cy,ux,uy,BH/2,r));
+    boxSvg(cx,cy,BWd,B,B.name,B.from,B.to,false,k,tm);});
+  boxSvg(x,y,w,lead,name,G.from,G.to,true,k,tm);
+});
+later.forEach(fn=>fn());
+o.s+=bs+capS;
+document.getElementById(boxId).innerHTML=o.s;
+setBounds(boxId,occOf(W),CLK);
+showRings(boxId,occOf(W),LC,RC,CLK);if(!LOOPFAIL&&!ringsApart(occOf(W),LC,RC))LOOPFAIL=true;
+
+}
+if(!LOOPFAIL)break;}
+}
+const listHtml=bl=>bl.map(B=>`<div class="it" style="--c:${B.c}"><b>${esc(B.name)}${B.g?' <span class="t">(guessed time)</span>':''}</b><span class="t">${B.k} · ${fmt(B.from)} – ${fmt(B.to)}</span>${B.steps.length?'<ol>'+B.steps.map((t,i)=>'<li>'+esc(t)+(B.sub&&B.sub[i]?' <span class="t">→ '+esc(B.sub[i].join(', '))+'</span>':'')+'</li>').join('')+'</ol>':''}</div>`).join('');
+
+// ---------- show one day; the date pills and the dropdown switch days without reloading ----------
+function showDay(k){DAY=k;try{history.replaceState(null,'','#'+k);}catch(e){}
+ const plan=PLANS[k]||[], act=ACTUAL[k];
+ document.getElementById('dateSel').value=k;
+ document.querySelectorAll('.dp').forEach(b=>{const on=b.dataset.d===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));});
+ document.getElementById('dayTitle').textContent=dayLabel(k);
+ if(plan.length){drawDay(plan,'clkPcur','clkPbox','P');}else{['clkPcur','clkPbox'].forEach(i=>document.getElementById(i).innerHTML='');}
+ document.getElementById('listP').innerHTML=listHtml(plan);
+ document.getElementById('planEmpty').hidden=!!plan.length;
+ if(act){drawDay(act.blocks,'clkAcur','clkAbox','A');document.getElementById('listA').innerHTML=listHtml(act.blocks);document.getElementById('actNote').textContent=act.note;document.getElementById('actBody').hidden=false;document.getElementById('actEmpty').hidden=true;}
+ else{document.getElementById('actBody').hidden=true;document.getElementById('actEmpty').hidden=false;document.getElementById('actNote').textContent='';}
+}
+document.getElementById('datePills').innerHTML=`<button class="tab dnav" type="button" data-step="-1" aria-label="Previous day">◀</button>`+DATES.map(k=>`<button class="tab dp" type="button" data-d="${k}" role="tab">${dayLabel(k)}${ACTUAL[k]?' ✓':''}</button>`).join('')+`<button class="tab dnav" type="button" data-step="1" aria-label="Next day">▶</button>`;
+document.querySelectorAll('.dp').forEach(b=>b.addEventListener('click',()=>showDay(b.dataset.d)));
+document.querySelectorAll('.dnav').forEach(b=>b.addEventListener('click',()=>{const i=DATES.indexOf(DAY)+ +b.dataset.step;if(i>=0&&i<DATES.length)showDay(DATES[i]);}));
+showDay(DAY);
+// 11 Dec 2026: only ONE place to pick a day: the Date selector at the top. The row of day buttons is not shown.
+document.getElementById('datePills').hidden=true;
+const act=ACTUAL[DAY];
+
+// ---------- tabs: Plan, Actual, Plan + Actual ----------
+let MODE='plan';try{MODE=localStorage.getItem('dayplanner-mode')||(act?'both':'plan');}catch(e){MODE=act?'both':'plan';}
+function setMode(m){MODE=m;try{localStorage.setItem('dayplanner-mode',m);}catch(e){}
+  document.getElementById('secPlan').hidden=(m==='actual');document.getElementById('secAct').hidden=(m==='plan');
+  document.querySelectorAll('.tab[data-mode]').forEach(t=>{const on=t.dataset.mode===m;t.classList.toggle('on',on);t.setAttribute('aria-selected',String(on));});}
+document.querySelectorAll('.tab[data-mode]').forEach(t=>t.addEventListener('click',()=>setMode(t.dataset.mode)));
+setMode(MODE);
+
+// ---------- zoom: pinch, ctrl/trackpad pinch, + − buttons, drag to move ----------
+document.querySelectorAll('svg.clk').forEach(svg=>{
+  let vb0=svg.getAttribute('viewBox').split(' ').map(Number); let vb=[...vb0];
+  const set=()=>{svg.setAttribute('viewBox',vb.map(v=>v.toFixed(1)).join(' '));svg.style.touchAction=vb[2]<vb0[2]-0.5?'none':'pan-x pan-y';};
+  const toSvg=(cx,cy)=>{const r=svg.getBoundingClientRect();return [vb[0]+(cx-r.left)/r.width*vb[2],vb[1]+(cy-r.top)/r.height*vb[3]];};
+  const clamp=()=>{if(vb[2]>=vb0[2]){vb[0]=vb0[0]+(vb0[2]-vb[2])/2;vb[1]=vb0[1]+(vb0[3]-vb[3])/2;return}vb[0]=Math.min(Math.max(vb[0],vb0[0]),vb0[0]+vb0[2]-vb[2]);vb[1]=Math.min(Math.max(vb[1],vb0[1]),vb0[1]+vb0[3]-vb[3]);};
+  const zoom=(fac,cx,cy)=>{const nw=Math.min(vb0[2]*3,Math.max(vb0[2]/8,vb[2]/fac)),k=nw/vb[2];const [px,py]=cx==null?[vb[0]+vb[2]/2,vb[1]+vb[3]/2]:toSvg(cx,cy);
+    vb=[px-(px-vb[0])*k,py-(py-vb[1])*k,nw,vb[3]*k];clamp();set();};
+  svg._zoom=zoom; svg._reset=()=>{vb=[...vb0];set();}; svg._setBase=a=>{vb0=a;vb=[...a];set();};
+  svg.addEventListener('wheel',e=>{if(!e.ctrlKey&&vb[2]>=vb0[2])return;e.preventDefault();if(e.ctrlKey)zoom(Math.exp(-e.deltaY*0.01),e.clientX,e.clientY);else{const r=svg.getBoundingClientRect();vb[0]+=e.deltaX/r.width*vb[2];vb[1]+=e.deltaY/r.height*vb[3];clamp();set();}},{passive:false});
+  let gs=null; svg.addEventListener('gesturestart',e=>{e.preventDefault();gs=1;});
+  svg.addEventListener('gesturechange',e=>{e.preventDefault();zoom(e.scale/gs,e.clientX,e.clientY);gs=e.scale;});
+  const pts=new Map(); let last=null;
+  const mid=()=>{const v=[...pts.values()];return [(v[0].x+v[1].x)/2,(v[0].y+v[1].y)/2,Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)];};
+  svg.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});svg.setPointerCapture(e.pointerId);last=pts.size===2?mid():[e.clientX,e.clientY,0];});
+  svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const r=svg.getBoundingClientRect();
+    if(pts.size===2){const m=mid();if(last&&last[2])zoom(m[2]/last[2],m[0],m[1]);vb[0]-=(m[0]-last[0])/r.width*vb[2];vb[1]-=(m[1]-last[1])/r.height*vb[3];clamp();set();last=m;}
+    else if(pts.size===1&&vb[2]<vb0[2]){vb[0]-=(e.clientX-last[0])/r.width*vb[2];vb[1]-=(e.clientY-last[1])/r.height*vb[3];clamp();set();last=[e.clientX,e.clientY,0];}});
+  const up=e=>{pts.delete(e.pointerId);last=pts.size===1?(v=>[v.x,v.y,0])([...pts.values()][0]):null;};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+});
+document.querySelectorAll('.z').forEach(b=>b.addEventListener('click',()=>{const svg=document.getElementById(b.dataset.t);if(b.dataset.z==='in')svg._zoom(1.4);else if(b.dataset.z==='out')svg._zoom(1/1.4);else svg._reset();}));
+
+// ---------- ? and Details buttons ----------
+document.getElementById('helpB').addEventListener('click',e=>{const el=document.getElementById('help');el.hidden=!el.hidden;e.currentTarget.setAttribute('aria-expanded',String(!el.hidden));});
+document.getElementById('detB').addEventListener('click',e=>{const L=[document.getElementById('listP'),document.getElementById('listA')];const show=L[0].hidden;L.forEach(x=>x.hidden=!show);e.currentTarget.setAttribute('aria-expanded',String(show));});
+
+// ---------- slider between the two views, one per section ----------
+document.querySelectorAll('.views').forEach(box=>{const sp=box.querySelector('.divider'),vL=box.querySelector('.vL'),vR=box.querySelector('.vR');
+ const setP=x=>{x=Math.max(0,Math.min(100,x));vL.style.flexBasis=x+'%';vL.style.visibility=x<3?'hidden':'';vR.style.visibility=x>97?'hidden':'';sp.setAttribute('aria-valuenow',Math.round(x));};
+ let drag=false;
+ sp.addEventListener('pointerdown',e=>{drag=true;sp.setPointerCapture(e.pointerId);e.preventDefault();});
+ sp.addEventListener('pointermove',e=>{if(!drag)return;const r=box.getBoundingClientRect();setP((e.clientX-r.left)/r.width*100);});
+ const end=()=>drag=false; sp.addEventListener('pointerup',end); sp.addEventListener('pointercancel',end);
+ sp.addEventListener('dblclick',()=>setP(50));
+ sp.addEventListener('keydown',e=>{const cur=parseFloat(vL.style.flexBasis)||50;if(e.key==='ArrowRight')setP(cur+5);else if(e.key==='ArrowLeft')setP(cur-5);});
+ setP(100);
+});
+}
+</script>
+</body>
+</html>
