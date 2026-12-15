@@ -179,6 +179,52 @@ header h1,.tophead h2,.tlhead strong{color:#f1f4f8}
   radial-gradient(farthest-side at 50% 0,#2a3d5240,#0000) center top,radial-gradient(farthest-side at 50% 100%,#2a3d5240,#0000) center bottom;
   background-repeat:no-repeat;background-size:100% 36px,100% 36px,100% 12px,100% 12px;background-attachment:local,local,scroll,scroll}
 .mapwin .scrolly{background:none}
+
+/* ===== Second look: "Calm" (chosen from dark-mode research: dark grey not black, off-white text,
+   soft pale colours, lighter surfaces for things that sit higher, no grid noise) ===== */
+body.calm{background:#121417;background-image:radial-gradient(ellipse at 50% 35%,#1b2026 0%,#121417 65%);color:#E3E6EA}
+body.calm header h1,body.calm .tophead h2,body.calm .tlhead strong{color:#E3E6EA;font-weight:600;letter-spacing:.2px}
+body.calm #status,body.calm .note,body.calm #zoomLabel{color:#A3ACB8}
+body.calm button{background:#1E2228;color:#E3E6EA;border-color:#2E343D;border-radius:10px}
+body.calm button:active{background:#262B33}
+body.calm button.on{background:#2E4652;border-color:#8FB8C9;color:#E3E6EA}
+body.calm #ring{border:1px solid #262B33}
+body.calm .card{background:#1E2228;border:1px solid #2E343D;border-radius:14px;box-shadow:0 6px 18px #0006;color:#E3E6EA}
+body.calm .card b{font-weight:600}
+body.calm .card small{color:#A3ACB8}
+body.calm .card::before{content:"";display:block;width:6px;height:6px;border-radius:50%;background:var(--tc,#8FB8C9);margin:0 auto 5px}
+body.calm .card.big{background:#232830;border:1px solid #8FB8C9;box-shadow:0 14px 36px #000a}
+body.calm .card.receive{animation:receiveCalm 1.4s ease-out}
+@keyframes receiveCalm{0%{transform:translate(-50%,-50%) scale(1.15);box-shadow:0 0 0 10px #A8D5A240}100%{transform:translate(-50%,-50%) scale(1)}}
+body.calm .chips h4{color:#A3ACB8;font-weight:600}
+body.calm .chip{background:#2C2719;color:#F0DDAF;border:1px solid #5C4E2C;border-radius:9px}
+body.calm .chip.normal{background:#252A31;color:#E3E6EA;border-color:#353C46}
+body.calm .chip.ontoday{background:#1F2B21;color:#C9E6C4;border-color:#4A6B47}
+body.calm .chip.lifted{outline:2px solid #8FB8C9}
+body.calm #stage{background:#252A31;border:1px solid #8FB8C9;border-radius:16px;box-shadow:0 18px 40px #000b}
+body.calm #stage h2{font:600 20px system-ui,-apple-system,sans-serif;color:#E3E6EA}
+body.calm #stage h2 span,body.calm .row .meta,body.calm .empty,body.calm .more{color:#A3ACB8}
+body.calm .row{border-bottom-color:#2E343D}
+body.calm .row.done .txt{color:#7D8693}
+body.calm input[type=checkbox]{background:transparent;border-color:#8FB8C9;border-radius:5px}
+body.calm input[type=checkbox]:checked{background:#1F2B21;border-color:#A8D5A2}
+body.calm input[type=checkbox]:checked::after{color:#A8D5A2}
+body.calm .sendback{color:#8FB8C9;background:transparent}body.calm .sendback:hover{background:#2E4652}
+body.calm .flyer{background:#1F2B21;color:#C9E6C4;border-color:#4A6B47}
+body.calm #ghost{background:#2C2719;color:#F0DDAF;border-color:#5C4E2C}
+body.calm .scrolly{background:none;scrollbar-color:#3A424D #1E2228}
+body.calm .scrolly::-webkit-scrollbar-track{background:#1E2228}body.calm .scrolly::-webkit-scrollbar-thumb{background:#3A424D}
+body.calm .box:not(.mapwin){background:#1E2228;border-color:#2E343D;border-radius:14px;color:#E3E6EA}
+body.calm .box h3{color:#E3E6EA;font-weight:600}
+body.calm .ctl input[type=date]{background:#252A31;color:#E3E6EA;border-color:#353C46;color-scheme:dark}
+body.calm #tl{background:#1A1E23;border-color:#2E343D;border-radius:14px}
+body.calm #cal{background:#1A1E23;border-color:#2E343D;border-radius:14px}
+body.calm .calhd{color:#A3ACB8}
+body.calm .calday{background:#1E2228;border-color:#2E343D}body.calm .calday.out{background:#16191d}
+body.calm .calday.today{border:1px solid #8FB8C9}body.calm .calday .dn{color:#A3ACB8}
+body.calm .calev{background:#252A31;color:#E3E6EA;border-color:#7D8693}
+body.calm .calev.done{background:#1F2B21;color:#C9E6C4;border-color:#4A6B47}
+body.calm #calCtl b{color:#E3E6EA}
 </style>
 </head>
 <body>
@@ -187,6 +233,7 @@ header h1,.tophead h2,.tlhead strong{color:#f1f4f8}
   <h1>My Focus Wheel</h1>
   <div class="bar">
     <button id="connect">Connect Google</button>
+    <button id="theme" title="Switch between the two looks">View</button>
     <button id="play">▶ Play</button>
     <button id="reload" title="Load the newest version">↻</button>
   </div>
@@ -366,6 +413,20 @@ function checkbox(a) {
 }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
+/* ---------- The two looks ---------- */
+const SOFT = ["#8FB8C9", "#C3B1E1", "#A8D5A2", "#E8C989", "#E8A59E", "#9FD3C7", "#E5B3C8", "#B7C4D6", "#D4C3A3", "#A9C7E8"];
+const PALS = {
+  classic: {todayLine: "#426f9b99", today: "#426f9b", line: "#40546c", text: "#111", done: "#3f7a35", doneFill: "#cfe8c8", planFill: "#ffffff", muted: "#2c3e52"},
+  calm: {todayLine: "#8FB8C9aa", today: "#8FB8C9", line: "#7D8693", text: "#E3E6EA", done: "#A8D5A2", doneFill: "#1F2B21", planFill: "#252A31", muted: "#A3ACB8"}
+};
+const pal = () => PALS[view.theme === "calm" ? "calm" : "classic"];
+function applyTheme() {
+  document.body.classList.toggle("calm", view.theme === "calm");
+  $("theme").textContent = view.theme === "calm" ? "View: Calm" : "View: Classic";
+  if (!$("topic").hidden) drawTimeline();
+}
+$("theme").onclick = () => { view.theme = view.theme === "calm" ? "classic" : "calm"; saveView(); applyTheme(); };
+
 /* ---------- Main screen ---------- */
 const arena = $("arena"), stage = $("stage");
 let cardEls = [];
@@ -376,6 +437,7 @@ function renderWheel() {
     const open = t.actions.filter(a => a.status === "open"), high = open.filter(isHigh), normal = open.filter(a => !isHigh(a));
     const big = view.expanded === t.id;
     const c = el("div", "card" + (big ? " big" : "") + (glowTopic === t.id ? " receive" : "")); c.dataset.topic = t.id;
+    c.style.setProperty("--tc", SOFT[topics.indexOf(t) % SOFT.length]);
     c.append(el("b", "", t.name), el("small", "", high.length + " high · " + open.length + " open"));
     if (big) {
       const box = el("div", "chips scrolly");
@@ -631,7 +693,7 @@ function tlFrame() {
 new ResizeObserver(() => { if (!$("topic").hidden) drawTimeline(); }).observe(cv);
 
 function drawTimeline() {
-  if (!current) return;
+  if (!current) return; const P = pal();
   const W = cv.clientWidth, H = cv.clientHeight, r = devicePixelRatio || 1; if (!W) return;
   if (cv.width !== Math.round(W * r) || cv.height !== Math.round(H * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); }
   ctx.setTransform(r, 0, 0, r, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -639,13 +701,13 @@ function drawTimeline() {
   // today marker
   const tx = xOf(Date.parse(todayISO() + "T00:00:00Z") + DAY / 2, W);
   if (tx > -20 && tx < W + 20) {
-    ctx.strokeStyle = "#426f9b99"; ctx.setLineDash([4, 5]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tx, 22); ctx.lineTo(tx, base); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = "#426f9b"; ctx.font = "bold 12px system-ui"; ctx.textAlign = "center"; ctx.fillText("Today", Math.max(24, Math.min(W - 24, tx)), 16);
+    ctx.strokeStyle = P.todayLine; ctx.setLineDash([4, 5]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tx, 22); ctx.lineTo(tx, base); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = P.today; ctx.font = "bold 12px system-ui"; ctx.textAlign = "center"; ctx.fillText("Today", Math.max(24, Math.min(W - 24, tx)), 16);
   }
   // scale line and markings (days → months → years, like the family timeline)
-  ctx.strokeStyle = "#40546c"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, base); ctx.lineTo(W, base); ctx.stroke();
-  ctx.fillStyle = "#111"; ctx.textAlign = "center";
-  const tick = (ms, len, label, bold) => { const x = xOf(ms, W); ctx.strokeStyle = "#40546c"; ctx.lineWidth = bold ? 1.5 : .8; ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, base + len); ctx.stroke();
+  ctx.strokeStyle = P.line; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, base); ctx.lineTo(W, base); ctx.stroke();
+  ctx.fillStyle = P.text; ctx.textAlign = "center";
+  const tick = (ms, len, label, bold) => { const x = xOf(ms, W); ctx.strokeStyle = P.line; ctx.lineWidth = bold ? 1.5 : .8; ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, base + len); ctx.stroke();
     if (label) { ctx.font = (bold ? "bold " : "") + "12px system-ui"; ctx.fillText(label, x, base + len + 14); } };
   let level;
   if (s >= 14) {
@@ -675,16 +737,16 @@ function drawTimeline() {
     const bw = Math.min(220, ctx.measureText(label).width + 16);
     let lane = 0; while (lanes[lane] != null && x - bw / 2 < lanes[lane] + gap) lane++; lanes[lane] = x + bw / 2;
     const y = base - 22 - bh - lane * (bh + gap); if (y < 24) continue;
-    ctx.strokeStyle = e.done ? "#3f7a35" : "#40546c"; ctx.lineWidth = 1.2;
+    ctx.strokeStyle = e.done ? P.done : P.line; ctx.lineWidth = 1.2;
     ctx.setLineDash(e.done ? [] : [4, 3]);
     ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, y + bh); ctx.stroke();
-    ctx.fillStyle = e.done ? "#cfe8c8" : "#ffffff"; ctx.fillRect(x - bw / 2, y, bw, bh); ctx.strokeRect(x - bw / 2, y, bw, bh); ctx.setLineDash([]);
-    ctx.fillStyle = "#111"; let t = label; while (t.length > 2 && ctx.measureText(t).width > bw - 10) t = t.slice(0, -2) + "…";
+    ctx.fillStyle = e.done ? P.doneFill : P.planFill; ctx.fillRect(x - bw / 2, y, bw, bh); ctx.strokeRect(x - bw / 2, y, bw, bh); ctx.setLineDash([]);
+    ctx.fillStyle = P.text; let t = label; while (t.length > 2 && ctx.measureText(t).width > bw - 10) t = t.slice(0, -2) + "…";
     ctx.fillText(t, x, y + bh / 2);
-    ctx.fillStyle = e.done ? "#3f7a35" : "#40546c"; ctx.beginPath(); ctx.arc(x, base, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = e.done ? P.done : P.line; ctx.beginPath(); ctx.arc(x, base, 3.5, 0, Math.PI * 2); ctx.fill();
   }
   ctx.textBaseline = "alphabetic";
-  if (!ev.length) { ctx.fillStyle = "#2c3e52"; ctx.font = "13px system-ui"; ctx.fillText("No planned or done actions yet. Pick a date for an action above.", W / 2, base / 2); }
+  if (!ev.length) { ctx.fillStyle = P.muted; ctx.font = "13px system-ui"; ctx.fillText("No planned or done actions yet. Pick a date for an action above.", W / 2, base / 2); }
 }
 
 /* ---------- Mind Map window: one branch of the big Mind Map (sheet tab "Map") ----------
@@ -847,7 +909,7 @@ function demoMap() {
 }
 
 /* ---------- Start ---------- */
-updateConnect(); renderAll(); requestAnimationFrame(frame); requestAnimationFrame(tlFrame);
+applyTheme(); updateConnect(); renderAll(); requestAnimationFrame(frame); requestAnimationFrame(tlFrame);
 if (DEMO || token) loadData(); else status("Tap Connect Google to load your actions. (Add ?demo to the address to try it with made-up data.)");
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
