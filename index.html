@@ -54,6 +54,12 @@ input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:0 0 18px;width
   border-radius:3px;background:#fff;display:grid;place-content:center;cursor:pointer}
 input[type=checkbox]:checked{background:#e6f1e3;border-color:#3f7a35}
 input[type=checkbox]:checked::after{content:"✓";color:#2f6626;font:bold 14px system-ui;line-height:1}
+
+.flyer{position:fixed;z-index:60;pointer-events:none;background:#e6f1e3;border:1px solid #5f8f56;border-radius:6px;padding:6px 8px;
+  font-size:13px;color:#111;box-shadow:0 8px 20px #0003;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.card.receive{animation:receive 1.4s ease-out}
+@keyframes receive{0%{transform:translate(-50%,-50%) scale(1.18);background:#cfe8c8;box-shadow:0 0 0 10px #5f8f5655}
+  100%{transform:translate(-50%,-50%) scale(1);background:#fff;box-shadow:0 3px 10px #2a3d5214}}
 #ghost{position:fixed;z-index:50;pointer-events:none;max-width:200px;background:#fff8e6;border:1px solid #c9a34a;border-radius:6px;
   padding:6px 8px;font-size:12px;box-shadow:0 8px 20px #0003;transform:translate(-50%,-120%)}
 
@@ -103,7 +109,7 @@ footer{font-size:12px;color:#2c3e52;padding:14px 2px}
     <div id="cards"></div>
     <div id="stage"><h2>Today <span id="todayCount"></span></h2><div id="todayList"></div></div>
   </div>
-  <footer>Drag anywhere on the wheel to turn it. Tap a topic name to open it on the wheel, then drag an action into Today. Tap the name again to close it.</footer>
+  <footer>Drag anywhere on the wheel to turn it. Tap a topic name to open it on the wheel, then drag an action into Today. Tap the name again to close it. In Today, ↩ sends an action back to its topic.</footer>
 </section>
 
 <!-- Topic screen: two priority boxes and the topic's own timeline -->
@@ -266,7 +272,7 @@ function renderWheel() {
   cardEls = topics.map(t => {
     const open = t.actions.filter(a => a.status === "open"), high = open.filter(isHigh), normal = open.filter(a => !isHigh(a));
     const big = view.expanded === t.id;
-    const c = el("div", "card" + (big ? " big" : "")); c.dataset.topic = t.id;
+    const c = el("div", "card" + (big ? " big" : "") + (glowTopic === t.id ? " receive" : "")); c.dataset.topic = t.id;
     c.append(el("b", "", t.name), el("small", "", high.length + " high · " + open.length + " open"));
     if (big) {
       const box = el("div", "chips");
@@ -282,6 +288,7 @@ function renderWheel() {
     }
     $("cards").append(c); return c;
   });
+  if (glowTopic) setTimeout(() => { glowTopic = null; }, 1500);
   layout();
 }
 function layout() {
@@ -304,7 +311,7 @@ function renderToday() {
   for (const a of all) {
     const r = el("div", "row" + (a.status === "done" ? " done" : "")), t = el("div", "txt", a.name);
     t.append(el("span", "meta", topicOf(a)?.name || ""));
-    const x = el("button", "", "×"); x.title = "Remove from today"; x.onclick = () => removeToday(a);
+    const x = el("button", "", "↩"); x.title = "Send back to its topic"; x.setAttribute("aria-label", "Send back to its topic"); x.onclick = () => flyHome(a, r);
     r.append(checkbox(a), t); if (a.status === "open") r.append(x); list.append(r);
   }
 }
@@ -364,6 +371,23 @@ function startChipDrag(e, a) {
     if (moved && overStage(ev) && !isToday(a)) addToday(a);
   };
   addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+}
+/* Send an action back from Today: it flies to its topic and melts into it, and the topic glows */
+let glowTopic = null;
+function flyHome(a, rowEl) {
+  const t = topicOf(a), card = cardEls.find(c => c.dataset.topic === t?.id);
+  if (!card) { removeToday(a); return; }
+  const from = rowEl.getBoundingClientRect(), to = card.getBoundingClientRect();
+  const g = el("div", "flyer", a.name);
+  Object.assign(g.style, {left: from.left + "px", top: from.top + "px", width: Math.min(from.width, 240) + "px"});
+  document.body.append(g); rowEl.style.opacity = "0.25";
+  const dx = to.left + to.width / 2 - (from.left + Math.min(from.width, 240) / 2), dy = to.top + to.height / 2 - (from.top + from.height / 2);
+  const anim = g.animate([
+    {transform: "translate(0,0) scale(1)", opacity: 1},
+    {transform: `translate(${dx * 0.55}px,${dy * 0.55 - 50}px) scale(0.85)`, opacity: 1, offset: 0.55},
+    {transform: `translate(${dx}px,${dy}px) scale(0.15)`, opacity: 0}
+  ], {duration: 950, easing: "cubic-bezier(.45,.05,.35,1)"});
+  anim.onfinish = () => { g.remove(); glowTopic = t.id; card.classList.remove("receive"); void card.offsetWidth; card.classList.add("receive"); removeToday(a); };
 }
 const overStage = ev => { const b = stage.getBoundingClientRect(); return ev.clientX >= b.left && ev.clientX <= b.right && ev.clientY >= b.top && ev.clientY <= b.bottom; };
 
