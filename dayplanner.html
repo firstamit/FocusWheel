@@ -213,6 +213,13 @@ Object.keys(PLANS).forEach(k=>{if(k<'2026-12-12')return;PLANS[k].forEach(B=>{
 // 12 Dec 2026, 21:32: eating dinner at home now; party ends 21:30, dinner and a slow walk come back
 {const P=PLANS['2026-12-12'],R=(PLANS['2026-12-14']||[]).find(B=>B.name==='Dinner');if(P&&R){const Y=P.find(B=>B.name==='Party');if(Y){Y.to=21.5;Y.steps=['Party with the cake'];}
  P.push(Object.assign({},R,{from:21.5,to:22,steps:R.steps.slice()}),{k:PMk,from:22,to:22.5,name:'Evening walk',c:'#56d4bc',steps:['Slow walk in the flat']});}}
+// 15 Dec 2026, 11:01: doctor at 15:10. Cook 12:00-13:00, lunch 13:00-13:30, get ready, leave 13:50 (that walk is the lunch walk), back about 16:00, then husk
+{const P=PLANS['2026-12-15'];if(P){const g=n=>P.find(B=>B.name===n);
+ const C=g('Cooking lunch / Sitz bath');if(C){C.from=12;C.to=13;C.steps=['12:00 put sweet potato and okra on to cook','Sitz bath while it cooks\nthen Deumavan','Last 15 min: kidney beans, parsnip','13:00 food ready'];}
+ const L=g('Lunch');if(L){L.from=13;L.to=13.5;}
+ const S=g('Snack + husk');if(S){S.from=16;S.to=16.5;S.steps=['Back home: psyllium husk + 2 glasses of water','Kiwi'];}
+ PLANS['2026-12-15']=P.filter(B=>B.name!=='Walk').concat([
+  {k:PMk,from:13.5,to:16,name:'Doctor (walk there)',c:'#56d4bc',steps:['13:30 get ready,\ntake the doctor questions','13:50 leave:\nthis is the lunch walk','15:10 doctor','Back about 16:00']}]);}}
 // what really happened, from the Inbox tab of the Topic Timers Log sheet and what I told Claude
 const ACTUAL={
 '2026-12-06':{note:'From my activity log (Inbox tab) and what I told Claude on 7 Dec. Lunch started at 14:51; the evening is from the log. The morning is still missing. Dashed boxes with ? have guessed times.',blocks:[
@@ -338,6 +345,9 @@ const drawLoop=(out,B,ox,oy,ux,uy,lr,mk,placed)=>{
       drawLoop(out,{steps:B.sub[i],c:B.c},ax,ay,vx,vy,85,mk,placed);}});
   return [lx,ly,lr];
 };
+// 15 Dec 2026, 11:01: a red "now" hand shows the real time on today's clocks; it moves every minute
+const nowHand=(cl,r)=>{if(DAY!==todayKey)return '';const d=new Date(),h=d.getHours()+d.getMinutes()/60,k=(h>=6&&h<18)?cl[0]:cl[1],[x,y]=P(k,h,r+38),[x0,y0]=P(k,h,r*0.42);
+ return `<g class="nowhand"><line x1="${f(x0)}" y1="${f(y0)}" x2="${f(x)}" y2="${f(y)}" stroke="#ff5a5a" stroke-width="6" stroke-linecap="round"/><circle cx="${f(x)}" cy="${f(y)}" r="10" fill="#ff5a5a"/><text x="${f(x)}" y="${f(y-20)}" text-anchor="middle" fill="#ff8a8a" font-size="24" font-weight="700" paint-order="stroke" stroke="#0b0b0c" stroke-width="6">now ${fmt(h)}</text></g>`;};
 // 15 Dec 2026: left watch = DAY 6:00 to 18:00, right watch = NIGHT 18:00 to 6:00 (before: AM 0 to 12, PM 12 to 24)
 const hourLabel=(k,isPM,i)=>{if(i===6)return isPM?'18/6':'6/18';return String(isPM?(i<6?i:12+i):(i<6?12+i:i));};
 // a block that crosses 6:00 or 18:00 is cut in two; the longer part keeps the steps. Night hours after midnight count as 24 to 30.
@@ -387,7 +397,7 @@ blocks.forEach(B=>{
   o.s+=`<line x1="${f(ex)}" y1="${f(ey)}" x2="${f(q.ox)}" y2="${f(q.oy)}" stroke="${B.c}" stroke-width="2"/><circle cx="${f(q.ox)}" cy="${f(q.oy)}" r="6" fill="${B.c}"/>`;
   drawLoop(o,B,q.ox,q.oy,q.vx,q.vy,q.lr,mk);
 });
-document.getElementById(curId).innerHTML=o.s;
+o.s+=nowHand([L,R],RAD);document.getElementById(curId).innerHTML=o.s;document.getElementById(curId)._now=[[L,R],RAD];
 setBounds(curId,occOf(W2),CL);
 showRings(curId,occOf(W2),L,R,CL);if(!LOOPFAIL&&!ringsApart(occOf(W2),L,R))LOOPFAIL=true;
 
@@ -462,8 +472,8 @@ groups.forEach(G=>{const k=G.k==='AM'?LC:RC,tm=(G.from+G.to)/2,an=A(tm),nx=Math.
   boxSvg(x,y,w,lead,name,G.from,G.to,true,k,tm);
 });
 later.forEach(fn=>fn());
-o.s+=bs+capS;
-document.getElementById(boxId).innerHTML=o.s;
+o.s+=bs+capS+nowHand([LC,RC],R2);
+document.getElementById(boxId).innerHTML=o.s;document.getElementById(boxId)._now=[[LC,RC],R2];
 setBounds(boxId,occOf(W),CLK);
 showRings(boxId,occOf(W),LC,RC,CLK);if(!LOOPFAIL&&!ringsApart(occOf(W),LC,RC))LOOPFAIL=true;
 
@@ -490,6 +500,7 @@ document.querySelectorAll('.dnav').forEach(b=>b.addEventListener('click',()=>{co
 showDay(DAY);
 // 11 Dec 2026: only ONE place to pick a day: the Date selector at the top. The row of day buttons is not shown.
 document.getElementById('datePills').hidden=true;
+setInterval(()=>{document.querySelectorAll('svg.clk').forEach(s=>{if(!s._now)return;s.querySelectorAll('.nowhand').forEach(n=>n.remove());s.insertAdjacentHTML('beforeend',nowHand(s._now[0],s._now[1]));});},60000);
 const act=ACTUAL[DAY];
 
 // ---------- tabs: Plan, Actual, Plan + Actual ----------
