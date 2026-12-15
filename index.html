@@ -1,58 +1,526 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Focus Wheel</title><style>
-*{box-sizing:border-box}body{margin:0;background:#eaece5;color:#111;font:15px system-ui}main{max-width:1000px;margin:auto}header{display:flex;justify-content:space-between;align-items:center;padding:16px;gap:8px}h1{font-size:20px;margin:0}button{font:inherit;color:#111;cursor:pointer;background:white;border:1px solid #aeb8a7;border-radius:12px;padding:8px}#arena{position:relative;height:620px;overflow:hidden;background:radial-gradient(ellipse,#f8f9f2,#eaece5 70%)}#guide{position:absolute;border:1px dashed #b5c0ae;border-radius:50%;pointer-events:none}.tile{position:absolute;width:118px;height:96px;transform:translate(-50%,-50%);background:#fff;border:1px solid #b1bdab;border-radius:10px;padding:8px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;overflow:hidden;touch-action:none;user-select:none;z-index:3;box-shadow:0 4px 13px #34412f13}.tile strong{font-size:12px;line-height:1.2;overflow-wrap:anywhere;max-width:100%}.tile small{font-size:11px;white-space:nowrap}.tile.active{background:#d7e5cd;border-color:#58754a}.symbol{color:#294a25;font-size:19px}#paper{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:280px;height:280px;background-color:#fffefa;background-image:linear-gradient(#8d9f8720 1px,transparent 1px),linear-gradient(90deg,#8d9f8720 1px,transparent 1px);background-size:18px 18px;border:1px solid #b4c2ae;box-shadow:0 8px 30px #34412f20;padding:18px;display:flex;flex-direction:column;overflow:hidden}#paper.over{outline:3px solid #618653}#paperhead{display:flex;justify-content:space-between;border-bottom:1px solid #bccab6;padding-bottom:10px;align-items:center;gap:6px}#paperhead strong{font:22px Georgia}#count{font-size:11px;white-space:nowrap}#list{overflow:auto;flex:1;min-height:0}.empty{text-align:center;padding:30px 0;color:#41483d;font-size:13px}#panel{background:#f9faf5;border-top:1px solid #b4c2ae;padding:16px}#panelhead{display:flex;justify-content:space-between;align-items:center;font-weight:700}#tasks{max-height:340px;overflow:auto}.task,.checkrow{display:flex;align-items:center;gap:8px;padding:10px;margin:6px 0;background:white;border:1px solid #cbd4c5;border-radius:7px}.task{cursor:grab}.desc{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}.meta{display:block;color:#354b30;font-size:11px}.done .desc{text-decoration:line-through;color:#666}input{accent-color:#68875d;width:17px;height:17px;flex-shrink:0}.add{background:#e2ebdb;flex-shrink:0}.urgent{border-left:4px solid #9a6b22}footer{padding:14px;font-size:12px;color:#41483d}a{color:#294a25}@media(max-width:500px){#arena{height:570px}.tile{width:84px;height:75px;padding:5px;gap:2px}.tile strong{font-size:11px}.tile small{font-size:10px}#paper{width:48%;height:218px;padding:10px}#paperhead strong{font-size:17px}header{padding:10px}h1{font-size:17px}}
-#panel{min-height:75vh}#panelhead{font-size:23px;margin-bottom:20px}.actioncolumns{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px;margin-left:auto}.actionbox{background:#fffefa;border:1px solid #b6c4ac;border-radius:12px;padding:12px;min-width:0}.actionbox h3{margin:0 0 8px;font-size:15px}.actionlist{max-height:300px;overflow:auto}.taskcontrols{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.taskcontrols input[type=date]{width:auto;height:auto;max-width:100%;font:inherit;font-size:12px;color:#111;background:white;border:1px solid #aeb8a7;border-radius:6px;padding:4px}.taskcontrols button{font-size:11px;padding:5px}.timelinehead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:24px 0 10px}.timelinehead strong{margin-right:auto}.timeline{display:flex;overflow-x:auto;min-height:300px;align-items:stretch;border:1px solid #b4c2ae;background:#faf9ef;background-image:linear-gradient(#77966d20 1px,transparent 1px),linear-gradient(90deg,#77966d20 1px,transparent 1px);background-size:18px 18px;overscroll-behavior-x:contain}.daycell{flex:0 0 150px;border-right:1px solid #b4c2ae;display:flex;flex-direction:column;justify-content:flex-end;min-height:300px;padding:8px;gap:6px}.daycell.today{background:#dfead877}.event{font-size:12px;overflow-wrap:anywhere;padding:9px;border-radius:7px;background:#fffefa;border:1.5px dashed #84927a}.event.done{background:#c9e6c6;border:1px solid #638d5d}.datetick{border-top:2px solid #63795d;padding-top:10px;font-size:12px;min-height:40px}.daycell.today .datetick{font-weight:bold}.timeline-note{font-size:12px;color:#52644b}@media(max-width:600px){.actioncolumns{gap:6px}.actionbox{padding:7px}.taskcontrols{flex-direction:column}.daycell{flex-basis:124px}}html{color-scheme:light}#panel{background:#faf9ed;color:#111;background-image:linear-gradient(#8ba77b20 1px,transparent 1px),linear-gradient(90deg,#8ba77b20 1px,transparent 1px);background-size:20px 20px}.actionbox,.actionbox h3,.actionbox .task,.actionbox .desc,.actionbox .meta,.actionbox button,.actionbox input,.timeline-note{color:#111!important;opacity:1}.actionbox{background:#fffef6;border-color:#8e9f83}input[type=checkbox]{appearance:none;-webkit-appearance:none;display:inline-grid;place-content:center;background:transparent!important;border:1.5px solid #638257;border-radius:2px;width:16px;height:16px;margin:0;cursor:pointer}input[type=checkbox]:checked:after{content:"✓";color:#416c36;font:bold 14px system-ui;line-height:1}input[type=checkbox]:focus-visible{outline:2px solid #416c36;outline-offset:3px}.timeline{display:block;overflow:hidden;background:#faf9ed;min-height:320px}.timeline canvas{display:block;width:100%;height:320px;touch-action:none;cursor:grab}.timeline canvas:active{cursor:grabbing}.timelinehead input{color:#111;background:#fffef6}.timelinehead button{color:#111;background:#fffef6}</style><main><header><h1>My Focus Wheel</h1><div><button id="connect">Connect Google</button> <button id="refresh" disabled>Refresh</button> <button id="play">Ⅱ Pause</button> <button id="reset">Reset</button></div></header><p id="status" role="status" style="padding:0 16px">Connect Google to load your actions.</p><div id="arena"><div id="guide"></div><div id="orbit"></div><div id="paper"><div id="paperhead"><strong>My focus now</strong><span id="count"></span></div><div id="list"></div></div></div><section id="panel" hidden><div id="panelhead"><span id="topic"></span><button id="close">Close ×</button></div><div class="actioncolumns"><section class="actionbox"><h3>★ High priority actions</h3><div id="priority" class="actionlist"></div></section><section class="actionbox"><h3>Normal actions</h3><div id="normal" class="actionlist"></div></section></div><div class="timelinehead"><strong>Topic timeline</strong><button id="earlier">← Earlier</button><button id="minus" aria-label="Zoom out">−</button><button id="today">Today</button><button id="plus" aria-label="Zoom in">+</button><button id="later">Later →</button><span id="level"></span><label>Go to <input id="jump" type="date" style="width:auto;height:auto"></label></div><div class="timeline-note">Dotted = planned · Green = completed · Drag to pan · Pinch or use + / − to zoom</div><div id="timeline" class="timeline"><canvas id="scale" tabindex="0" aria-label="Topic timeline. Arrow keys pan; plus and minus zoom."></canvas></div></section><footer>Hold or drag a topic to turn the wheel. Tap to open or close. Use + or drag an action into the notebook. Data comes from your private Google Sheet. Sign in to load actions.</footer></main><script>
-let topics=[];
-const q=id=>document.getElementById(id),arena=q('arena'),paper=q('paper');let angle=-Math.PI/2,playing=true,held=false,active=-1,drag=null,last=0,focus=[],completed=new Set();
-function save(){}
-let tiles=[]; function buildTiles(){q("orbit").replaceChildren();tiles=topics.map((t,i)=>{const b=document.createElement('button');b.className='tile';b.innerHTML='<span class="symbol"></span><strong></strong><small></small>';b.querySelector('.symbol').textContent=t.s;b.querySelector('strong').textContent=t.n;b.onpointerdown=e=>{held=true;drag={x:e.clientX,y:e.clientY,a:angle,m:false};b.setPointerCapture(e.pointerId)};b.onpointermove=e=>{if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>7)drag.m=true;if(drag.m){angle=drag.a+dx*.009+dy*.004;layout()}};b.onpointerup=()=>{let m=drag?.m;held=false;drag=null;if(!m)select(i)};b.onpointercancel=()=>{held=false;drag=null};b.onclick=e=>{if(e.detail===0)select(i)};q('orbit').append(b);return b});}
-function layout(){let w=arena.clientWidth,h=arena.clientHeight,rx=w/2-(w<500?45:68),ry=h/2-(w<500?44:56);Object.assign(q('guide').style,{width:rx*2+'px',height:ry*2+'px',left:w/2-rx+'px',top:h/2-ry+'px'});tiles.forEach((b,i)=>{let a=angle+i*Math.PI*2/topics.length;b.style.left=w/2+Math.cos(a)*rx+'px';b.style.top=h/2+Math.sin(a)*ry+'px'})}
-function updatePlay(){q('play').textContent=playing?'Ⅱ Pause':'▷ Rotate'}function select(i){active=active===i?-1:i;playing=false;timelineCenter=todayISO();pixelsPerDay=95;centerTime=Date.parse(timelineCenter+"T00:00:00Z");updatePlay();render();if(active>=0)q('panel').scrollIntoView({behavior:'smooth'});else layout()}
-async function toggle(id,checked){const a=lookup(id);if(!a)return;try{const rows=await readRows();const matches=rows.map((r,i)=>({r,i})).filter(x=>x.r[0]===id);if(matches.length!==1)throw Error("Task ID missing or duplicated");const {r,i}=matches[0];if(r[4]!=="open"&&r[4]!=="done")throw Error("Task status changed; refresh");const date=new Intl.DateTimeFormat("de-DE",{timeZone:"Europe/Berlin",day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date());await api("/values/"+encodeURIComponent("Actions!E"+(i+1)+":F"+(i+1))+"?valueInputOption=RAW",{method:"PUT",body:JSON.stringify({values:[[checked?"done":"open",checked?date:""]]})});await load();}catch(e){q("status").textContent=e.message;render()}}
-function lookup(id){return topics.flatMap(t=>t.a).find(a=>a[2]===id)}function add(id){if(!lookup(id)||focus.includes(id))return;focus.push(id);render()}
-function makeRow(id,a,inFocus){let row=document.createElement('div');row.className=(inFocus?'checkrow':'task')+(completed.has(id)?' done':'')+(Boolean(a[3])?' urgent':'');let ch=document.createElement('input');ch.type='checkbox';ch.checked=completed.has(id);ch.setAttribute('aria-label','Complete '+a[0]);ch.onchange=()=>toggle(id,ch.checked);let d=document.createElement('div');d.className='desc';d.textContent=a[0];if(!inFocus){let m=document.createElement('span');m.className='meta';m.textContent=completed.has(id)?'Completed':a[1];d.append(m)}let b=document.createElement('button');b.className='add';b.textContent=inFocus?'×':focus.includes(id)?'✓':'+';b.setAttribute('aria-label',inFocus?'Remove from focus':'Add to focus');b.onclick=()=>{if(inFocus){focus=focus.filter(x=>x!==id);save();render()}else add(id)};row.append(ch,d,b);if(!inFocus){row.draggable=true;row.ondragstart=e=>e.dataTransfer.setData('text/plain',id)}return row}
-function render(){tiles.forEach((b,i)=>{b.classList.toggle('active',i===active);b.querySelector('small').textContent=topics[i].a.filter(a=>!completed.has(a[2])).length+' actions'});q('panel').hidden=active<0;arena.hidden=active>=0;if(active>=0){let t=topics[active];q('topic').textContent=t.n+' · '+t.a.filter(a=>!completed.has(a[2])).length+' remaining';renderTopic(t)}q('list').replaceChildren();q('count').textContent=focus.filter(id=>completed.has(id)).length+' / '+focus.length;if(!focus.length)q('list').innerHTML='<div class="empty">☐<br>Choose a topic.<br>Bring an action here.</div>';focus.forEach(id=>{let a=lookup(id);if(a)q('list').append(makeRow(id,a,true))})}
-paper.ondragover=e=>{e.preventDefault();paper.classList.add('over')};paper.ondragleave=()=>paper.classList.remove('over');paper.ondrop=e=>{e.preventDefault();paper.classList.remove('over');add(e.dataTransfer.getData('text/plain'))};q('play').onclick=()=>{playing=!playing;updatePlay()};q('close').onclick=()=>{active=-1;render();layout()};q('reset').onclick=()=>{angle=-Math.PI/2;playing=true;active=-1;updatePlay();render();layout()};function tick(t){let dt=Math.min(40,t-(last||t));last=t;if(playing&&!held){angle+=dt*.00012;layout()}requestAnimationFrame(tick)}const spreadsheet="1A5SK022xNWLdiZCvPYzypmNj08DdwxDrlRY_y39XVeE";let token="",client;
-async function api(path,options={}){if(!token)throw Error("Connect Google first");const res=await fetch("https://sheets.googleapis.com/v4/spreadsheets/"+spreadsheet+path,{...options,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"}});if(!res.ok){if(res.status===401){token="";q("refresh").disabled=true;}throw Error("Google Sheets request failed ("+res.status+"). Reconnect if needed.");}return res.json()}
-async function readRows(){return (await api("/values/"+encodeURIComponent("Actions!A:P"))).values||[]}
-async function load(){const rows=await readRows();const data=rows.slice(1);const byId=new Map(data.map(r=>[r[0],r]));const categories=data.filter(r=>r[3]==="category"&&r[4]==="open"&&!r[1]);const next=categories.map(r=>({id:r[0],n:r[2],s:"◇",a:[]}));let other={id:"unassigned",n:"Other",s:"◇",a:[]};const health={id:"view.health",n:"Health",s:"♡",a:[]};next.push(health);completed=new Set();for(const r of data){if((r[3]!=="action"&&r[0]!=="a.hair")||!["open","done"].includes(r[4]))continue;let parent=r[1],seen=new Set();while(parent&&!next.some(t=>t.id===parent)&&!seen.has(parent)){seen.add(parent);parent=byId.get(parent)?.[1];}const healthIds=["a.macrogol1215","a.bloodreport1215","a.bloodtest","a.cgmself","a.dentist1121","a.tetanus"];const familyIds=["a.icici","a.cgmpapa","a.tmt","a.mumwealth","a.gemini","a.mumwalk","a.treadmill"];let group=healthIds.includes(r[0])?health:next.find(t=>t.id===(familyIds.includes(r[0])?"c.family":r[0]==="a.pios1"?"c.office":parent))||other;group.a.push([r[2],r[4]+(r[9]?" · "+r[9]:"")+(r[8]?" · "+r[8]:""),r[0],r[9],r[5],r[15]||"",r[8]||""]);if(r[4]==="done")completed.add(r[0]);}if(other.a.length)next.push(other);let selected=topics[active]?.id;topics=next;active=topics.findIndex(t=>t.id===selected);focus=focus.filter(id=>lookup(id));buildTiles();render();layout();q("status").textContent="Loaded from Google Sheets";q("refresh").disabled=false;}
-q("refresh").onclick=()=>load().catch(e=>q("status").textContent=e.message);
-q("connect").onclick=()=>{if(!globalThis.google?.accounts?.oauth2){q("status").textContent="Google sign-in library not loaded";return;}const id="611350966468-n52apdcultjs1ej0tf5c625p8tmj8gd8.apps.googleusercontent.com";client=google.accounts.oauth2.initTokenClient({client_id:id,scope:"https://www.googleapis.com/auth/spreadsheets",callback:async r=>{if(r.error){q("status").textContent=r.error;return;}token=r.access_token;try{await load()}catch(e){q("status").textContent=e.message}}});client.requestAccessToken({prompt:"consent"});};
-function todayISO(){const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day}
-function iso(v){let s=String(v||"");let m=s.match(/^(\d{2})\.(\d{2})\.(\d{4})/);return m?m[3]+"-"+m[2]+"-"+m[1]:/^\d{4}-\d{2}-\d{2}/.test(s)?s.slice(0,10):""}
-function shift(d,n){let x=new Date(d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}
-let timelineCenter=todayISO(), pixelsPerDay=95, centerTime=Date.parse(timelineCenter+"T00:00:00Z"), drawnCenter=timelineCenter;
-function planned(a){return iso(a[3])||(a[6]==="today"?todayISO():"")}
-function high(a){return a[5]==="high"||(a[5]!=="normal"&&(Boolean(a[3])||a[6]==="today"))}
-async function setPlanning(id,priority,date){try{let rows=await readRows();if(rows[0]?.[15]&&rows[0][15]!=="Focus Wheel Priority")throw Error("Column P already used");let matches=rows.map((r,i)=>({r,i})).filter(x=>x.r[0]===id);if(matches.length!==1||matches[0].r[4]!=="open")throw Error("Action changed; refresh");let n=matches[0].i+1;let data=[];if(priority!==undefined){data.push({range:"Actions!P1",values:[["Focus Wheel Priority"]]},{range:"Actions!P"+n,values:[[priority]]})}if(date!==undefined){data.push({range:"Actions!J"+n,values:[[date?date.split("-").reverse().join("."):""]]});if(matches[0].r[8]==="today"&&date)data.push({range:"Actions!I"+n,values:[["day"]]})}await api("/values:batchUpdate",{method:"POST",body:JSON.stringify({valueInputOption:"RAW",data})});if(date)timelineCenter=date;await load()}catch(e){q("status").textContent=e.message;render()}}
-function renderTopic(t){for(let k of ["priority","normal"])q(k).replaceChildren();for(let a of t.a.filter(a=>!completed.has(a[2]))){let row=makeRow(a[2],a,false);let controls=document.createElement("div");controls.className="taskcontrols";let p=document.createElement("button");p.textContent=high(a)?"★ High → normal":"☆ Set high priority";p.onclick=()=>setPlanning(a[2],high(a)?"normal":"high");let d=document.createElement("input");d.type="date";d.value=planned(a);d.setAttribute("aria-label","Planned date for "+a[0]);d.onchange=()=>setPlanning(a[2],undefined,d.value);controls.append(p,d);row.querySelector(".desc").append(controls);q(high(a)?"priority":"normal").append(row)}for(let k of ["priority","normal"])if(!q(k).children.length)q(k).textContent="No open actions";drawTimeline(t)}
-const DAY=86400000, canvas=q("scale"), ctx=canvas.getContext("2d"), pointers=new Map();
-function dateMs(d){return Date.parse(d+"T00:00:00Z")}
-function syncCenter(){timelineCenter=new Date(centerTime).toISOString().slice(0,10);drawnCenter=timelineCenter;q("jump").value=timelineCenter}
-function drawTimeline(t){
-if(timelineCenter!==drawnCenter){centerTime=dateMs(timelineCenter);drawnCenter=timelineCenter}
-const W=canvas.clientWidth,H=320;if(!W)return;const ratio=devicePixelRatio||1;canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);
-ctx.clearRect(0,0,W,H);const y=266,s=pixelsPerDay,x=ms=>W/2+(ms-centerTime)/DAY*s;
-ctx.strokeStyle="#9ab48b88";ctx.lineWidth=.6;for(let i=10;i<W;i+=20)for(let j=10;j<H;j+=20)ctx.strokeRect(i,j,7,7);
-const today=dateMs(todayISO()),tx=x(today);if(tx>=0&&tx<=W){ctx.fillStyle="#dcebd577";ctx.fillRect(tx-8,0,16,y);ctx.strokeStyle="#4d7a43";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(tx,30);ctx.lineTo(tx,y);ctx.stroke();ctx.fillStyle="#d8ecd1";ctx.fillRect(Math.max(0,Math.min(W-50,tx-25)),8,50,21);ctx.fillStyle="#111";ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.fillText("Today",Math.max(25,Math.min(W-25,tx)),22)}
-ctx.strokeStyle="#354a31";ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
-const left=centerTime-W/2/s*DAY,right=centerTime+W/2/s*DAY;ctx.font="11px system-ui";ctx.textAlign="center";ctx.fillStyle="#111";
-function tick(ms,label,major){const px=x(ms);ctx.strokeStyle="#536b4a";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px,y);ctx.lineTo(px,y-(major?18:8));ctx.stroke();if(label)ctx.fillText(label,px,y+20)}
-if(s>=23){for(let ms=Math.floor(left/DAY)*DAY;ms<=right+DAY;ms+=DAY){let d=new Date(ms);tick(ms,s>=65||d.getUTCDate()%3===1?d.toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"}):"",true)}}else{let d=new Date(left);d.setUTCDate(1);d.setUTCHours(0,0,0,0);while(+d<=right+32*DAY){let major=d.getUTCMonth()===0;tick(+d,s>=2.2?d.toLocaleDateString("en-GB",{month:"short",year:"2-digit",timeZone:"UTC"}):major&&(s>=.2||d.getUTCFullYear()%5===0)?String(d.getUTCFullYear()):"",major||s>=2.2);d.setUTCMonth(d.getUTCMonth()+1)}}
-let events=t.a.map(a=>({a,done:completed.has(a[2]),at:dateMs(completed.has(a[2])?iso(a[4]):planned(a))})).filter(e=>Number.isFinite(e.at)&&x(e.at)>-220&&x(e.at)<W+220).sort((a,b)=>a.at-b.at);
-let f=Math.min(1.25,s/95),lanes=[],placed=[];
-for(let attempt=0;attempt<12;attempt++){lanes=[];placed=[];let size=12*f,bh=Math.max(2,36*f),gap=Math.max(1,6*f);for(const e of events){let label=(e.done?"✓ ":high(e.a)?"★ ":"")+e.a[0],px=x(e.at);ctx.font="600 "+Math.max(.5,size)+"px system-ui";let bw=Math.max(2,Math.min(210*f,ctx.measureText(label).width+18*f));let lane=0;while(lanes[lane]!==undefined&&px-bw/2<lanes[lane]+gap)lane++;lanes[lane]=px+bw/2;placed.push({e,label,px,bw,bh,yy:y-20*f-bh-lane*(bh+gap),size})}if(!placed.some(p=>p.yy<34))break;f*=.75}
-for(const p of placed){let {e,label,px,bw,bh,yy,size}=p;ctx.strokeStyle=e.done?"#416b37":"#526348";ctx.lineWidth=Math.max(.65,1.3*f);ctx.setLineDash(e.done?[]:[Math.max(1,4*f),Math.max(1,3*f)]);ctx.beginPath();ctx.moveTo(px,y-2);ctx.lineTo(px,yy+bh);ctx.stroke();ctx.fillStyle=e.done?"#b8dda9":"#fffef6";ctx.fillRect(px-bw/2,yy,bw,bh);ctx.strokeRect(px-bw/2,yy,bw,bh);ctx.setLineDash([]);if(size>=4){ctx.fillStyle="#111";ctx.font="600 "+size+"px system-ui";ctx.textBaseline="middle";let text=label;while(text.length>1&&ctx.measureText(text).width>bw-8*f)text=text.slice(0,-2)+"…";ctx.fillText(text,px,yy+bh/2);ctx.textBaseline="alphabetic"}}
-q("level").textContent=(s>=23?"Days":s>=2?"Months":"Years")+" · "+Math.round(s/95*100)+"%";q("jump").value=timelineCenter;
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Focus Wheel</title>
+<style>
+/* ---------- Look: white paper with a light blue grid (same as the family timeline) ---------- */
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;color:#111;font:15px system-ui,-apple-system,Segoe UI,sans-serif;background:#fcfdff;
+  background-image:linear-gradient(#8da8c333 1px,transparent 1px),linear-gradient(90deg,#8da8c333 1px,transparent 1px);
+  background-size:16px 16px;min-height:100vh}
+main{max-width:1000px;margin:auto;padding:0 10px 30px}
+button{font:inherit;color:#111;background:#fff;border:1px solid #a7b8cc;border-radius:8px;padding:8px 11px;cursor:pointer}
+button:active{background:#eef3f9}
+button.on{background:#426f9b;color:#fff;border-color:#426f9b}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px 2px}
+header h1{font-size:20px;margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:6px}
+#status{min-height:20px;margin:0 2px 6px;font-size:13px;color:#2c3e52}
+
+/* ---------- Wheel ---------- */
+#arena{position:relative;width:100%;height:600px;touch-action:none;user-select:none;-webkit-user-select:none}
+#arena.prio{height:760px}
+#ring{position:absolute;border:1px dashed #a7b8cc;border-radius:50%;pointer-events:none}
+.card{position:absolute;transform:translate(-50%,-50%);width:118px;background:#fff;border:1px solid #9fb2c8;border-radius:10px;
+  padding:8px 7px;text-align:center;box-shadow:0 3px 10px #2a3d5214;cursor:pointer;z-index:2}
+.card:hover{z-index:5}
+.card b{display:block;font-size:13px;line-height:1.2;overflow-wrap:anywhere}
+.card small{display:block;font-size:11px;color:#2c3e52;margin-top:3px}
+.chips{display:flex;flex-direction:column;gap:4px;margin-top:6px;text-align:left}
+.chip{font-size:11px;line-height:1.25;background:#fff8e6;border:1px solid #c9a34a;border-radius:6px;padding:4px 5px;
+  cursor:grab;touch-action:none;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-height:calc(2.5em + 10px)}
+.chip.ontoday{background:#e6f1e3;border-color:#5f8f56}
+.more{font-size:10px;color:#2c3e52;text-align:center}
+#stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:300px;height:300px;background:#fff;
+  border:2px solid #426f9b;border-radius:6px;box-shadow:0 8px 26px #2a3d5222;padding:12px;display:flex;flex-direction:column;z-index:1}
+#stage.over{outline:4px solid #7fb070;outline-offset:2px}
+#stage h2{margin:0 0 4px;font:22px Georgia,serif;display:flex;justify-content:space-between;align-items:baseline}
+#stage h2 span{font:12px system-ui;color:#2c3e52}
+#todayList{flex:1;overflow:auto;min-height:0}
+.empty{color:#2c3e52;font-size:13px;text-align:center;padding:24px 6px}
+.row{display:flex;align-items:flex-start;gap:7px;padding:7px 4px;border-bottom:1px solid #e1e8f0}
+.row .txt{flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere}
+.row .meta{display:block;font-size:11px;color:#2c3e52;margin-top:2px}
+.row.done .txt{text-decoration:line-through;color:#555}
+.row button{padding:2px 7px;font-size:12px}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:0 0 18px;width:18px;height:18px;margin:1px 0 0;border:1.6px solid #426f9b;
+  border-radius:3px;background:#fff;display:grid;place-content:center;cursor:pointer}
+input[type=checkbox]:checked{background:#e6f1e3;border-color:#3f7a35}
+input[type=checkbox]:checked::after{content:"✓";color:#2f6626;font:bold 14px system-ui;line-height:1}
+#ghost{position:fixed;z-index:50;pointer-events:none;max-width:200px;background:#fff8e6;border:1px solid #c9a34a;border-radius:6px;
+  padding:6px 8px;font-size:12px;box-shadow:0 8px 20px #0003;transform:translate(-50%,-120%)}
+
+/* ---------- Topic screen ---------- */
+#topic[hidden],#wheel[hidden]{display:none}
+.tophead{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+.tophead h2{margin:0;font-size:23px;flex:1}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:780px;margin-left:auto}
+.box{background:#fff;border:1px solid #9fb2c8;border-radius:10px;padding:10px;min-width:0}
+.box h3{margin:0 0 6px;font-size:15px}
+.box .list{max-height:330px;overflow:auto}
+.ctl{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.ctl button{font-size:11px;padding:4px 7px}
+.ctl input[type=date]{font:inherit;font-size:12px;color:#111;background:#fff;border:1px solid #a7b8cc;border-radius:6px;padding:3px 4px;max-width:100%}
+.tlhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:22px 0 6px}
+.tlhead strong{margin-right:auto;font-size:16px}
+#zoomLabel{font-size:12px;color:#2c3e52}
+.note{font-size:12px;color:#2c3e52;margin-bottom:4px}
+#tl{display:block;width:100%;height:320px;background:#ffffffb0;border:1px solid #9fb2c8;border-radius:8px;touch-action:none;cursor:grab}
+#tl:active{cursor:grabbing}
+footer{font-size:12px;color:#2c3e52;padding:14px 2px}
+@media(max-width:560px){
+  #arena{height:620px}#arena.prio{height:860px}
+  .card{width:92px;padding:6px 5px}.card b{font-size:12px}
+  #stage{width:46%;height:200px;padding:8px}#stage h2{font-size:18px}
+  .boxes{grid-template-columns:1fr}
+  header h1{font-size:18px}
 }
-function redraw(){if(active>=0)drawTimeline(topics[active])}
-function zoom(f){pixelsPerDay=Math.max(.08,Math.min(180,pixelsPerDay*f));redraw()}
-function pan(dx){centerTime-=dx/pixelsPerDay*DAY;syncCenter();redraw()}
-function moveTimeline(n){centerTime+=n*DAY;syncCenter();redraw()}
-canvas.onpointerdown=e=>{pointers.set(e.pointerId,e.clientX);canvas.setPointerCapture(e.pointerId)};
-canvas.onpointermove=e=>{if(!pointers.has(e.pointerId))return;let p=pointers.get(e.pointerId);if(pointers.size===1){pointers.set(e.pointerId,e.clientX);pan(e.clientX-p)}else{let other=[...pointers.entries()].find(([id])=>id!==e.pointerId)[1],old=Math.abs(p-other),next=Math.abs(e.clientX-other);pointers.set(e.pointerId,e.clientX);if(old>5&&next>5)zoom(next/old)}};
-canvas.onpointerup=canvas.onpointercancel=e=>pointers.delete(e.pointerId);
-canvas.addEventListener("wheel",e=>{if(e.ctrlKey){e.preventDefault();zoom(Math.exp(-e.deltaY*.005))}else if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();pan(-e.deltaX)}},{passive:false});
-canvas.onkeydown=e=>{if(["ArrowLeft","ArrowRight","+","=","-"].includes(e.key)){e.preventDefault();if(e.key==="ArrowLeft")pan(100);else if(e.key==="ArrowRight")pan(-100);else zoom(e.key==="-"?.65:1/.65)}};
-q("earlier").onclick=()=>moveTimeline(-Math.max(1,Math.round(canvas.clientWidth/pixelsPerDay*.8)));q("later").onclick=()=>moveTimeline(Math.max(1,Math.round(canvas.clientWidth/pixelsPerDay*.8)));q("minus").onclick=()=>zoom(.65);q("plus").onclick=()=>zoom(1/.65);q("today").onclick=()=>{centerTime=dateMs(todayISO());pixelsPerDay=95;syncCenter();redraw()};q("jump").onchange=e=>{if(e.target.value){centerTime=dateMs(e.target.value);syncCenter();redraw()}};new ResizeObserver(redraw).observe(canvas);
-new ResizeObserver(layout).observe(arena);render();layout();requestAnimationFrame(tick);
-</script><script src="https://accounts.google.com/gsi/client" async defer></script></html>
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>My Focus Wheel</h1>
+  <div class="bar">
+    <button id="connect">Connect Google</button>
+    <button id="play">▶ Play</button>
+    <button id="prio">★ Show priorities</button>
+    <button id="reload" title="Load the newest version">↻</button>
+  </div>
+</header>
+<p id="status" role="status"></p>
+
+<!-- Main screen: topics in a circle around the Today stage -->
+<section id="wheel">
+  <div id="arena">
+    <div id="ring"></div>
+    <div id="cards"></div>
+    <div id="stage"><h2>Today <span id="todayCount"></span></h2><div id="todayList"></div></div>
+  </div>
+  <footer>Drag anywhere on the wheel to turn it. Tap a topic to open it. With ★ Show priorities on, drag a high-priority action into Today.</footer>
+</section>
+
+<!-- Topic screen: two priority boxes and the topic's own timeline -->
+<section id="topic" hidden>
+  <div class="tophead"><button id="back">← Back</button><h2 id="topicName"></h2></div>
+  <div class="boxes">
+    <div class="box"><h3>★ High priority</h3><div id="highList" class="list"></div></div>
+    <div class="box"><h3>Normal</h3><div id="normalList" class="list"></div></div>
+  </div>
+  <div class="tlhead">
+    <strong>Timeline</strong>
+    <button id="zout" aria-label="Zoom out">−</button>
+    <button id="ztoday">Today</button>
+    <button id="zin" aria-label="Zoom in">+</button>
+    <span id="zoomLabel"></span>
+  </div>
+  <div class="note">Dotted box = planned · Green box = done · Drag to move · Pinch or scroll to zoom</div>
+  <canvas id="tl"></canvas>
+</section>
+</main>
+<div id="ghost" hidden></div>
+
+<script>
+/* ======================================================================
+   My Focus Wheel
+   Data: Google Sheet "Topic Timers Log", tab "Actions" (the only source).
+   Columns used: A Id, B Parent, C Name, D Type, E Status, F Done date,
+   H Order, I Box (today/day/small/drop), J Planned day, P Focus Wheel Priority.
+   Topics = rows with Type "category", Status "open" and no Parent.
+   Nothing about your actions is stored in this file. Open with ?demo
+   to try it with made-up data (no sign-in, nothing saved).
+   ====================================================================== */
+const SHEET_ID = "1A5SK022xNWLdiZCvPYzypmNj08DdwxDrlRY_y39XVeE";
+const CLIENT_ID = "611350966468-n52apdcultjs1ej0tf5c625p8tmj8gd8.apps.googleusercontent.com";
+const DEMO = new URLSearchParams(location.search).has("demo");
+const $ = id => document.getElementById(id);
+
+/* ---------- Saved view state (stays the same when you come back) ---------- */
+const view = Object.assign({angle: -Math.PI / 2, showPrio: false, topic: null, pxPerDay: 40},
+  JSON.parse(localStorage.getItem("fw.view") || "{}"));
+const saveView = () => { try { localStorage.setItem("fw.view", JSON.stringify(view)); } catch (e) {} };
+
+let rows = [], items = [], topics = [], token = "", tokenClient = null, playing = false;
+const status = t => $("status").textContent = t;
+
+/* ---------- Dates (sheet uses dd.mm.yyyy) ---------- */
+function todayISO() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit"})
+    .formatToParts(new Date()).map(x => [x.type, x.value]));
+  return p.year + "-" + p.month + "-" + p.day;
+}
+const toISO = s => { s = String(s || ""); const m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m ? m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0") : /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : ""; };
+const toSheet = iso => iso ? iso.split("-").reverse().join(".") : "";
+const niceDate = iso => iso ? new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"}) : "";
+
+/* ---------- Turning sheet rows into topics and actions ---------- */
+function parse() {
+  items = rows.slice(1).map((r, i) => ({
+    row: i + 2, id: r[0] || "", parent: r[1] || "", name: r[2] || "", type: r[3] || "", status: r[4] || "",
+    doneDate: r[5] || "", order: Number(r[7]) || 0, box: r[8] || "", plan: r[9] || "", prio: r[15] || ""
+  })).filter(x => x.id);
+  const byId = new Map(items.map(x => [x.id, x]));
+  topics = items.filter(x => x.type === "category" && x.status === "open" && !x.parent)
+    .sort((a, b) => a.order - b.order).map(t => ({id: t.id, name: t.name, actions: []}));
+  const other = {id: "other", name: "Not sorted", actions: []};
+  for (const a of items) {
+    const isTask = a.type === "action" || (a.type === "category" && a.status === "done");
+    if (!isTask || !["open", "done"].includes(a.status)) continue;
+    let p = a.parent, seen = new Set(), topic = null;
+    while (p && !seen.has(p)) { seen.add(p); topic = topics.find(t => t.id === p); if (topic) break; p = byId.get(p)?.parent; }
+    (topic || other).actions.push(a);
+  }
+  if (other.actions.length) topics.push(other);
+}
+const isHigh = a => a.prio === "high" || (a.prio !== "normal" && (a.box === "today" || !!toISO(a.plan)));
+const isToday = a => a.status === "open" && (a.box === "today" || toISO(a.plan) === todayISO());
+const doneToday = a => a.status === "done" && toISO(a.doneDate) === todayISO() && (a.box === "today" || toISO(a.plan) === todayISO());
+const topicOf = a => topics.find(t => t.actions.includes(a));
+
+/* ---------- Google sign-in and the Sheets API ---------- */
+(function restoreToken() {
+  try { const s = JSON.parse(localStorage.getItem("fw.token") || "null"); if (s && s.exp > Date.now()) token = s.token; } catch (e) {}
+})();
+function connect() {
+  if (DEMO) return;
+  if (!window.google?.accounts?.oauth2) { status("Google sign-in is still loading. Try again in a moment."); return; }
+  tokenClient = tokenClient || google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID, scope: "https://www.googleapis.com/auth/spreadsheets",
+    callback: r => {
+      if (r.error) { status("Sign-in failed: " + r.error); return; }
+      token = r.access_token;
+      try { localStorage.setItem("fw.token", JSON.stringify({token, exp: Date.now() + (Number(r.expires_in || 3600) - 60) * 1000})); } catch (e) {}
+      loadData();
+    },
+    error_callback: e => status("Sign-in did not finish: " + (e.message || e.type))
+  });
+  tokenClient.requestAccessToken({prompt: ""});
+}
+async function api(path, opts = {}) {
+  if (!token) throw Error("Tap Connect Google first.");
+  const res = await fetch("https://sheets.googleapis.com/v4/spreadsheets/" + SHEET_ID + path,
+    {...opts, headers: {Authorization: "Bearer " + token, "Content-Type": "application/json"}});
+  if (res.status === 401) { token = ""; localStorage.removeItem("fw.token"); updateConnect(); throw Error("Sign-in has run out. Tap Connect Google."); }
+  if (!res.ok) throw Error("Google Sheets error " + res.status);
+  return res.json();
+}
+async function loadData() {
+  try {
+    status("Loading…");
+    rows = DEMO ? (rows.length ? rows : demoRows()) : ((await api("/values/" + encodeURIComponent("Actions!A:P"))).values || []);
+    parse(); updateConnect(); renderAll();
+    status(DEMO ? "Demo data (made up). Nothing is saved." : "Loaded from your sheet at " + new Date().toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"}) + ".");
+  } catch (e) { status(e.message); updateConnect(); }
+}
+/* Writes cells of one action. changes = {E:"done", F:"15.12.2026", I:"today", J:"…", P:"high"} */
+async function write(id, changes) {
+  try {
+    if (DEMO) {
+      const r = rows.find(r => r[0] === id), col = {E: 4, F: 5, I: 8, J: 9, P: 15};
+      for (const k in changes) r[col[k]] = changes[k];
+    } else {
+      status("Saving…");
+      const ids = (await api("/values/" + encodeURIComponent("Actions!A:A"))).values || [];
+      const hits = ids.map((r, i) => r[0] === id ? i + 1 : 0).filter(Boolean);
+      if (hits.length !== 1) throw Error("Could not find this action in the sheet. Tap ↻ and try again.");
+      const n = hits[0], data = Object.entries(changes).map(([c, v]) => ({range: "Actions!" + c + n, values: [[v]]}));
+      if ("P" in changes && !rows[0]?.[15]) data.push({range: "Actions!P1", values: [["Focus Wheel Priority"]]});
+      await api("/values:batchUpdate", {method: "POST", body: JSON.stringify({valueInputOption: "RAW", data})});
+    }
+    await loadData();
+  } catch (e) { status(e.message); renderAll(); }
+}
+const setDone = (a, done) => write(a.id, {E: done ? "done" : "open", F: done ? toSheet(todayISO()) : ""});
+const addToday = a => write(a.id, {I: "today", J: toSheet(todayISO())});
+const removeToday = a => write(a.id, toISO(a.plan) === todayISO() ? {I: "", J: ""} : {I: ""});
+
+/* ---------- Header buttons ---------- */
+function updateConnect() {
+  $("connect").hidden = DEMO;
+  $("connect").textContent = token ? "Refresh data" : "Connect Google";
+  $("prio").classList.toggle("on", view.showPrio);
+  $("prio").textContent = view.showPrio ? "★ Hide priorities" : "★ Show priorities";
+  $("play").textContent = playing ? "Ⅱ Pause" : "▶ Play";
+}
+$("connect").onclick = () => token ? loadData() : connect();
+$("reload").onclick = () => location.reload();
+$("play").onclick = () => { playing = !playing; updateConnect(); };
+$("prio").onclick = () => { view.showPrio = !view.showPrio; saveView(); updateConnect(); renderWheel(); };
+
+/* ---------- Small helpers to build rows ---------- */
+function checkbox(a) {
+  const c = document.createElement("input"); c.type = "checkbox"; c.checked = a.status === "done";
+  c.setAttribute("aria-label", "Done: " + a.name); c.onchange = () => setDone(a, c.checked); return c;
+}
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+/* ---------- Main screen ---------- */
+const arena = $("arena"), stage = $("stage");
+let cardEls = [];
+function renderAll() { renderWheel(); renderToday(); if (view.topic) openTopic(view.topic, true); }
+function renderWheel() {
+  arena.classList.toggle("prio", view.showPrio);
+  $("cards").replaceChildren();
+  cardEls = topics.map(t => {
+    const open = t.actions.filter(a => a.status === "open"), high = open.filter(isHigh);
+    const c = el("div", "card"); c.dataset.topic = t.id;
+    c.append(el("b", "", t.name), el("small", "", high.length + " high · " + open.length + " open"));
+    if (view.showPrio && high.length) {
+      const box = el("div", "chips");
+      high.slice(0, 4).forEach(a => {
+        const ch = el("div", "chip" + (isToday(a) ? " ontoday" : ""), (isToday(a) ? "✓ " : "") + a.name);
+        ch.onpointerdown = e => startChipDrag(e, a); box.append(ch);
+      });
+      if (high.length > 4) box.append(el("div", "more", "+" + (high.length - 4) + " more – tap the topic"));
+      c.append(box);
+    }
+    $("cards").append(c); return c;
+  });
+  layout();
+}
+function layout() {
+  const w = arena.clientWidth, h = arena.clientHeight, small = w < 560;
+  const rx = w / 2 - (small ? 50 : 72), ry = h / 2 - (view.showPrio ? (small ? 95 : 85) : (small ? 48 : 52));
+  Object.assign($("ring").style, {left: w / 2 - rx + "px", top: h / 2 - ry + "px", width: 2 * rx + "px", height: 2 * ry + "px"});
+  cardEls.forEach((c, i) => {
+    const a = view.angle + i * 2 * Math.PI / cardEls.length;
+    c.style.left = w / 2 + Math.cos(a) * rx + "px"; c.style.top = h / 2 + Math.sin(a) * ry + "px";
+  });
+}
+function renderToday() {
+  const list = $("todayList"); list.replaceChildren();
+  const all = items.filter(a => isToday(a) || doneToday(a));
+  $("todayCount").textContent = all.length ? all.filter(a => a.status === "done").length + " / " + all.length + " done" : "";
+  if (!all.length) { list.append(el("div", "empty", token || DEMO ? "Nothing for today yet. Turn on ★ Show priorities and drag an action here." : "Tap Connect Google to load your actions.")); return; }
+  for (const a of all) {
+    const r = el("div", "row" + (a.status === "done" ? " done" : "")), t = el("div", "txt", a.name);
+    t.append(el("span", "meta", topicOf(a)?.name || ""));
+    const x = el("button", "", "×"); x.title = "Remove from today"; x.onclick = () => removeToday(a);
+    r.append(checkbox(a), t); if (a.status === "open") r.append(x); list.append(r);
+  }
+}
+
+/* Turning the wheel: drag anywhere. A short tap on a card opens it. Smooth "throw" after letting go. */
+let spin = null, velocity = 0;
+const center = () => { const b = arena.getBoundingClientRect(); return {x: b.left + b.width / 2, y: b.top + b.height / 2}; };
+arena.addEventListener("pointerdown", e => {
+  if (e.target.closest(".chip") || e.target.closest("#stage")) return;
+  const c = center(), card = e.target.closest(".card");
+  spin = {id: e.pointerId, start: Math.atan2(e.clientY - c.y, e.clientX - c.x), angle: view.angle, x: e.clientX, y: e.clientY, moved: false, card, last: performance.now(), lastA: view.angle};
+  velocity = 0; arena.setPointerCapture(e.pointerId);
+});
+arena.addEventListener("pointermove", e => {
+  if (!spin || e.pointerId !== spin.id) return;
+  if (Math.hypot(e.clientX - spin.x, e.clientY - spin.y) > 6) spin.moved = true;
+  if (!spin.moved) return;
+  const c = center(); let d = Math.atan2(e.clientY - c.y, e.clientX - c.x) - spin.start;
+  d = Math.atan2(Math.sin(d), Math.cos(d));
+  const now = performance.now(), na = spin.angle + d;
+  if (now > spin.last) velocity = (na - spin.lastA) / (now - spin.last) * 0.8 + velocity * 0.2;
+  spin.last = now; spin.lastA = na; view.angle = na; layout();
+});
+const endSpin = e => {
+  if (!spin || e.pointerId !== spin.id) return;
+  if (!spin.moved && spin.card) openTopic(spin.card.dataset.topic);
+  if (spin.moved) saveView(); else velocity = 0;
+  spin = null;
+};
+arena.addEventListener("pointerup", endSpin); arena.addEventListener("pointercancel", endSpin);
+window.addEventListener("resize", layout);
+let lastFrame = 0;
+function frame(t) {
+  const dt = Math.min(50, t - (lastFrame || t)); lastFrame = t;
+  if (!spin && !$("wheel").hidden) {
+    if (Math.abs(velocity) > 0.00002) { view.angle += velocity * dt; velocity *= Math.pow(0.94, dt / 16); layout(); if (Math.abs(velocity) <= 0.00002) saveView(); }
+    else if (playing) { view.angle += dt * 0.00015; layout(); }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* Dragging a priority chip into Today (works with finger and mouse) */
+function startChipDrag(e, a) {
+  e.preventDefault(); e.stopPropagation();
+  const g = $("ghost"), sx = e.clientX, sy = e.clientY; let moved = false;
+  const move = ev => {
+    if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+    moved = true; g.hidden = false; g.textContent = a.name; g.style.left = ev.clientX + "px"; g.style.top = ev.clientY + "px";
+    stage.classList.toggle("over", overStage(ev));
+  };
+  const up = ev => {
+    removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+    g.hidden = true; stage.classList.remove("over");
+    if (moved && overStage(ev) && !isToday(a)) addToday(a);
+    else if (!moved) openTopic(topicOf(a)?.id);
+  };
+  addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+}
+const overStage = ev => { const b = stage.getBoundingClientRect(); return ev.clientX >= b.left && ev.clientX <= b.right && ev.clientY >= b.top && ev.clientY <= b.bottom; };
+
+/* ---------- Topic screen ---------- */
+let current = null;
+function openTopic(id, keepPlace) {
+  current = topics.find(t => t.id === id);
+  if (!current) { if (topics.length) { view.topic = null; saveView(); } return; }
+  if (!keepPlace || view.topic !== id) { tl.center = Date.parse(todayISO() + "T00:00:00Z"); }
+  view.topic = id; saveView();
+  $("wheel").hidden = true; $("topic").hidden = false; $("play").hidden = $("prio").hidden = true;
+  $("topicName").textContent = current.name;
+  for (const k of ["highList", "normalList"]) $(k).replaceChildren();
+  const open = current.actions.filter(a => a.status === "open");
+  for (const a of open) {
+    const r = el("div", "row"), t = el("div", "txt", a.name);
+    const plan = toISO(a.plan) || (a.box === "today" ? todayISO() : "");
+    t.append(el("span", "meta", plan ? "Planned: " + niceDate(plan) : "Not planned yet"));
+    const ctl = el("div", "ctl");
+    const star = el("button", "", isHigh(a) ? "★ Make normal" : "☆ Make high"); star.onclick = () => write(a.id, {P: isHigh(a) ? "normal" : "high"});
+    const d = el("input"); d.type = "date"; d.value = plan; d.setAttribute("aria-label", "Plan date for " + a.name);
+    d.onchange = () => { if (d.value) tl.center = Date.parse(d.value + "T00:00:00Z"); write(a.id, d.value ? {J: toSheet(d.value), I: a.box === "today" && d.value !== todayISO() ? "day" : a.box} : {J: ""}); };
+    ctl.append(star, d); t.append(ctl); r.append(checkbox(a), t);
+    $(isHigh(a) ? "highList" : "normalList").append(r);
+  }
+  for (const k of ["highList", "normalList"]) if (!$(k).children.length) $(k).append(el("div", "empty", "No open actions"));
+  drawTimeline();
+}
+$("back").onclick = () => { view.topic = null; saveView(); $("topic").hidden = true; $("wheel").hidden = false; $("play").hidden = $("prio").hidden = false; layout(); };
+
+/* ---------- Timeline: smooth pan and zoom (zoom stays under your fingers) ---------- */
+const DAY = 86400000, cv = $("tl"), ctx = cv.getContext("2d");
+const tl = {center: Date.parse(todayISO() + "T00:00:00Z"), ppd: view.pxPerDay, target: null, vel: 0};
+const ptrs = new Map(); let pinch = null, panLast = null;
+function xOf(ms, W) { return W / 2 + (ms - tl.center) / DAY * tl.ppd; }
+function msOf(x, W) { return tl.center + (x - W / 2) / tl.ppd * DAY; }
+function zoomAt(factor, x) {
+  const W = cv.clientWidth, at = msOf(x, W);
+  tl.ppd = Math.max(0.05, Math.min(240, tl.ppd * factor));
+  tl.center = at - (x - W / 2) / tl.ppd * DAY;
+  view.pxPerDay = tl.ppd; saveView(); drawTimeline();
+}
+function animateZoom(factor) { tl.target = {ppd: Math.max(0.05, Math.min(240, tl.ppd * factor))}; }
+cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, e.clientX); tl.vel = 0; tl.target = null; panLast = {x: e.clientX, t: performance.now()}; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = {d: Math.abs(a - b), ppd: tl.ppd}; } });
+cv.addEventListener("pointermove", e => {
+  if (!ptrs.has(e.pointerId)) return;
+  const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, e.clientX);
+  const box = cv.getBoundingClientRect();
+  if (ptrs.size >= 2 && pinch) {
+    const [a, b] = [...ptrs.values()], d = Math.abs(a - b);
+    if (pinch.d > 10 && d > 10) zoomAt((pinch.ppd * d / pinch.d) / tl.ppd, (a + b) / 2 - box.left);
+  } else if (ptrs.size === 1) {
+    const dx = e.clientX - prev, now = performance.now();
+    tl.center -= dx / tl.ppd * DAY;
+    tl.vel = dx / Math.max(1, now - panLast.t) * 0.7 + tl.vel * 0.3; panLast = {x: e.clientX, t: now};
+    drawTimeline();
+  }
+});
+const ptrUp = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (ptrs.size === 1) panLast = {x: [...ptrs.values()][0], t: performance.now()}; };
+cv.addEventListener("pointerup", ptrUp); cv.addEventListener("pointercancel", ptrUp);
+cv.addEventListener("wheel", e => { e.preventDefault(); const box = cv.getBoundingClientRect();
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { tl.center += e.deltaX / tl.ppd * DAY; drawTimeline(); }
+  else zoomAt(Math.exp(-e.deltaY * 0.0022), e.clientX - box.left); }, {passive: false});
+$("zin").onclick = () => animateZoom(1.8); $("zout").onclick = () => animateZoom(1 / 1.8);
+$("ztoday").onclick = () => { tl.target = {center: Date.parse(todayISO() + "T00:00:00Z"), ppd: 40}; };
+function tlFrame() {
+  if (!$("topic").hidden) {
+    let changed = false;
+    if (tl.target) {
+      const k = 0.18;
+      if (tl.target.ppd) { tl.ppd += (tl.target.ppd - tl.ppd) * k; if (Math.abs(tl.target.ppd - tl.ppd) < tl.target.ppd * 0.005) tl.ppd = tl.target.ppd; }
+      if (tl.target.center != null) { tl.center += (tl.target.center - tl.center) * k; if (Math.abs(tl.target.center - tl.center) < DAY / 50) tl.center = tl.target.center; }
+      if ((!tl.target.ppd || tl.ppd === tl.target.ppd) && (tl.target.center == null || tl.center === tl.target.center)) { tl.target = null; view.pxPerDay = tl.ppd; saveView(); }
+      changed = true;
+    } else if (!ptrs.size && Math.abs(tl.vel) > 0.01) { tl.center -= tl.vel * 16 / tl.ppd * DAY; tl.vel *= 0.92; changed = true; }
+    if (changed) drawTimeline();
+  }
+  requestAnimationFrame(tlFrame);
+}
+new ResizeObserver(() => { if (!$("topic").hidden) drawTimeline(); }).observe(cv);
+
+function drawTimeline() {
+  if (!current) return;
+  const W = cv.clientWidth, H = cv.clientHeight, r = devicePixelRatio || 1; if (!W) return;
+  if (cv.width !== Math.round(W * r) || cv.height !== Math.round(H * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); }
+  ctx.setTransform(r, 0, 0, r, 0, 0); ctx.clearRect(0, 0, W, H);
+  const base = H - 52, s = tl.ppd, left = msOf(0, W), right = msOf(W, W);
+  // today marker
+  const tx = xOf(Date.parse(todayISO() + "T00:00:00Z") + DAY / 2, W);
+  if (tx > -20 && tx < W + 20) {
+    ctx.strokeStyle = "#426f9b99"; ctx.setLineDash([4, 5]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tx, 22); ctx.lineTo(tx, base); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#426f9b"; ctx.font = "bold 12px system-ui"; ctx.textAlign = "center"; ctx.fillText("Today", Math.max(24, Math.min(W - 24, tx)), 16);
+  }
+  // scale line and markings (days → months → years, like the family timeline)
+  ctx.strokeStyle = "#40546c"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, base); ctx.lineTo(W, base); ctx.stroke();
+  ctx.fillStyle = "#111"; ctx.textAlign = "center";
+  const tick = (ms, len, label, bold) => { const x = xOf(ms, W); ctx.strokeStyle = "#40546c"; ctx.lineWidth = bold ? 1.5 : .8; ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, base + len); ctx.stroke();
+    if (label) { ctx.font = (bold ? "bold " : "") + "12px system-ui"; ctx.fillText(label, x, base + len + 14); } };
+  let level;
+  if (s >= 14) {
+    level = "Days"; const every = s >= 34 ? 1 : s >= 20 ? 2 : 7;
+    for (let ms = Math.floor(left / DAY) * DAY; ms <= right + DAY; ms += DAY) { const d = new Date(ms), first = d.getUTCDate() === 1;
+      const show = every === 7 ? d.getUTCDay() === 1 || first : (d.getUTCDate() - 1) % every === 0;
+      tick(ms, first ? 14 : show ? 9 : 5, first ? d.toLocaleDateString("en-GB", {month: "short", timeZone: "UTC"}) : show ? String(d.getUTCDate()) : "", first); }
+  } else if (s >= 0.9) {
+    level = "Months"; const d = new Date(left); d.setUTCDate(1); d.setUTCHours(0, 0, 0, 0);
+    const step = s >= 2.2 ? 1 : 3;
+    while (+d <= right + 31 * DAY) { const jan = d.getUTCMonth() === 0, show = d.getUTCMonth() % step === 0;
+      tick(+d, jan ? 14 : 7, jan ? String(d.getUTCFullYear()) : show ? d.toLocaleDateString("en-GB", {month: "short", timeZone: "UTC"}) : "", jan); d.setUTCMonth(d.getUTCMonth() + 1); }
+  } else {
+    level = "Years"; const step = s >= 0.25 ? 1 : s >= 0.1 ? 2 : 5; let y = new Date(left).getUTCFullYear();
+    for (; Date.UTC(y, 0, 1) <= right; y++) tick(Date.UTC(y, 0, 1), y % step === 0 ? 12 : 5, y % step === 0 ? String(y) : "", y % step === 0);
+  }
+  $("zoomLabel").textContent = level;
+  // action boxes: planned = dotted, done = green; stacked so they never overlap
+  const ev = current.actions.map(a => {
+    const d = a.status === "done" ? toISO(a.doneDate) : (toISO(a.plan) || (a.box === "today" ? todayISO() : ""));
+    return d ? {a, ms: Date.parse(d + "T00:00:00Z") + DAY / 2, done: a.status === "done"} : null;
+  }).filter(Boolean).sort((p, q) => p.ms - q.ms);
+  const lanes = [], bh = 26, gap = 6; ctx.font = "600 12px system-ui"; ctx.textBaseline = "middle";
+  for (const e of ev) {
+    const x = xOf(e.ms, W); if (x < -260 || x > W + 260) continue;
+    const label = (e.done ? "✓ " : isHigh(e.a) ? "★ " : "") + e.a.name;
+    const bw = Math.min(220, ctx.measureText(label).width + 16);
+    let lane = 0; while (lanes[lane] != null && x - bw / 2 < lanes[lane] + gap) lane++; lanes[lane] = x + bw / 2;
+    const y = base - 22 - bh - lane * (bh + gap); if (y < 24) continue;
+    ctx.strokeStyle = e.done ? "#3f7a35" : "#40546c"; ctx.lineWidth = 1.2;
+    ctx.setLineDash(e.done ? [] : [4, 3]);
+    ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, y + bh); ctx.stroke();
+    ctx.fillStyle = e.done ? "#cfe8c8" : "#ffffff"; ctx.fillRect(x - bw / 2, y, bw, bh); ctx.strokeRect(x - bw / 2, y, bw, bh); ctx.setLineDash([]);
+    ctx.fillStyle = "#111"; let t = label; while (t.length > 2 && ctx.measureText(t).width > bw - 10) t = t.slice(0, -2) + "…";
+    ctx.fillText(t, x, y + bh / 2);
+    ctx.fillStyle = e.done ? "#3f7a35" : "#40546c"; ctx.beginPath(); ctx.arc(x, base, 3.5, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.textBaseline = "alphabetic";
+  if (!ev.length) { ctx.fillStyle = "#2c3e52"; ctx.font = "13px system-ui"; ctx.fillText("No planned or done actions yet. Pick a date for an action above.", W / 2, base / 2); }
+}
+
+/* ---------- Demo data (made up, only used with ?demo) ---------- */
+function demoRows() {
+  const t = todayISO(), add = n => { const d = new Date(t + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return toSheet(d.toISOString().slice(0, 10)); };
+  return [["Id", "Parent", "Name", "Type", "Status", "Done date", "Created", "Order", "Box", "Planned day", "", "", "", "", "", "Focus Wheel Priority"],
+    ["c.health", "", "Health", "category", "open", "", "", "1"], ["c.career", "", "Career", "category", "open", "", "", "2"],
+    ["c.home", "", "Home", "category", "open", "", "", "3"], ["c.learn", "", "Learning", "category", "open", "", "", "4"],
+    ["c.money", "", "Money", "category", "open", "", "", "5"], ["c.family", "", "Family", "category", "open", "", "", "6"],
+    ["c.apps", "", "My apps", "category", "open", "", "", "7"], ["c.buy", "", "Buy", "category", "open", "", "", "8"],
+    ["d1", "c.health", "Evening walk 30 minutes", "action", "open", "", "", "1", "today", toSheet(t), "", "", "", "", "", "high"],
+    ["d2", "c.health", "Book dentist check", "action", "open", "", "", "2", "", add(3), "", "", "", "", "", "high"],
+    ["d3", "c.health", "Drink 2 glasses of water after waking", "action", "done", add(-2), "", "3", "", add(-2)],
+    ["d4", "c.career", "Update CV with two key achievements", "action", "open", "", "", "1", "", add(10), "", "", "", "", "", "high"],
+    ["d5", "c.career", "Write one Playwright practice test", "action", "open", "", "", "2", "", "", "", "", "", "", "", "high"],
+    ["d6", "c.career", "Read one article about AI testing", "action", "open", "", "", "3"],
+    ["d7", "c.home", "Clean the kitchen", "action", "open", "", "", "1", "", add(1)], ["d8", "c.home", "Dry the clothes", "action", "done", add(-1), "", "2"],
+    ["d9", "c.learn", "JavaScript callbacks – chapter 1", "action", "open", "", "", "1", "", add(2), "", "", "", "", "", "high"],
+    ["d10", "c.learn", "Promises – chapter 3", "action", "open", "", "", "2", "", add(40)],
+    ["d11", "c.money", "Compare electricity tariffs", "action", "open", "", "", "1", "", "", "", "", "", "", "", "high"],
+    ["d12", "c.family", "Video call with parents", "action", "open", "", "", "1", "", add(5), "", "", "", "", "", "high"],
+    ["d13", "c.apps", "Finish the Focus Wheel", "action", "open", "", "", "1", "today", toSheet(t), "", "", "", "", "", "high"],
+    ["d14", "c.buy", "Fruit", "action", "open", "", "", "1"], ["d15", "c.buy", "Olive oil", "action", "open", "", "", "2"]];
+}
+
+/* ---------- Start ---------- */
+updateConnect(); renderAll(); requestAnimationFrame(frame); requestAnimationFrame(tlFrame);
+if (DEMO || token) loadData(); else status("Tap Connect Google to load your actions. (Add ?demo to the address to try it with made-up data.)");
+</script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</body>
+</html>
