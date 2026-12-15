@@ -8,8 +8,8 @@
 /* ---------- Look: white paper with a light blue grid (same as the family timeline) ---------- */
 *{box-sizing:border-box}
 html{color-scheme:light}
-body{margin:0;color:#111;font:15px system-ui,-apple-system,Segoe UI,sans-serif;background:#e4e9ef;
-  background-image:linear-gradient(#8da8c355 1px,transparent 1px),linear-gradient(90deg,#8da8c355 1px,transparent 1px);
+body{margin:0;color:#111;font:15px system-ui,-apple-system,Segoe UI,sans-serif;background:#0e1115;
+  background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);
   background-size:16px 16px;min-height:100vh}
 main{max-width:1000px;margin:auto;padding:0 10px 30px}
 button{font:inherit;color:#111;background:#fff;border:1px solid #a7b8cc;border-radius:8px;padding:8px 11px;cursor:pointer}
@@ -133,6 +133,18 @@ footer{font-size:12px;color:#2c3e52;padding:14px 2px}
   .boxes{grid-template-columns:1fr}.topgrid{grid-template-columns:1fr}#mapTree{height:420px}.box .list{height:auto;max-height:340px}
   header h1{font-size:18px}
 }
+
+/* Black page with a soft grid; the boxes on it stay light */
+header h1,.tophead h2,.tlhead strong{color:#f1f4f8}
+#status,.note,#zoomLabel{color:#b9c5d3}
+#ring{border-color:#5a6b80}
+.card,#stage,.box:not(.mapwin){background:#f4f7fa}
+.box.mapwin{border-color:#3c4a5c}
+#tl{background:#f4f7fa}
+.scrolly{background:linear-gradient(#f4f7fa 30%,#f4f7fa00) center top,linear-gradient(#f4f7fa00,#f4f7fa 70%) center bottom,
+  radial-gradient(farthest-side at 50% 0,#2a3d5240,#0000) center top,radial-gradient(farthest-side at 50% 100%,#2a3d5240,#0000) center bottom;
+  background-repeat:no-repeat;background-size:100% 36px,100% 36px,100% 12px,100% 12px;background-attachment:local,local,scroll,scroll}
+.mapwin .scrolly{background:none}
 </style>
 </head>
 <body>
