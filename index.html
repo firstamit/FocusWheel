@@ -250,7 +250,7 @@ body.calm #calCtl b{color:#E3E6EA}
   <div id="arena">
     <div id="ring"></div>
     <div id="cards"></div>
-    <div id="stage"><h2>Today <span id="todayCount"></span><a id="planLink" href="dayplanner.html" title="Open My Day Planner (today's plan on the two clocks)" aria-label="Open My Day Planner"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="6"/><path d="M8 8.5V12l2 1.5"/><path d="M14.5 6.2A6 6 0 1 1 14.5 17.8"/><path d="M16 9.5V12l1.6 1.2"/></svg></a><a id="calLink" href="https://claude.ai/artifact/XjQBFBJ5fdukKSCXmBNXXi" target="_blank" rel="noopener" title="Open My Month Calendar" aria-label="Open My Month Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"/></svg></a></h2><div id="todayList" class="scrolly"></div></div>
+    <div id="stage"><h2>Today <span id="todayCount"></span><a id="planLink" href="dayplanner.html" title="Open My Day Planner (today's plan on the two clocks)" aria-label="Open My Day Planner"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="6"/><path d="M8 8.5V12l2 1.5"/><path d="M14.5 6.2A6 6 0 1 1 14.5 17.8"/><path d="M16 9.5V12l1.6 1.2"/></svg></a><a id="calLink" href="calendar.html" title="Open My Month Calendar" aria-label="Open My Month Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"/></svg></a></h2><div id="todayList" class="scrolly"></div></div>
   </div>
 </section>
 
@@ -938,6 +938,7 @@ function startClaude() {
     .catch(e => status("Could not reach Google Sheets: " + (e.message || e)));
 }
 if (IN_CLAUDE) { $("planLink").href = "https://claude.ai/artifact/A6nMSy3sbZCReZgYs7zmAS"; $("planLink").target = "_blank"; }
+if (IN_CLAUDE) { $("calLink").href = "https://claude.ai/artifact/XjQBFBJ5fdukKSCXmBNXXi"; $("calLink").target = "_blank"; }
 if (DEMO || token) loadData();
 else if (IN_CLAUDE) startClaude();
 else status("Tap Connect Google to load your actions. (Add ?demo to the address to try it with made-up data.)");
