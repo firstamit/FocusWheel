@@ -68,7 +68,7 @@ svg.clk{display:block;width:100%;height:auto;touch-action:pan-x pan-y;cursor:gra
     <button class="tab" type="button" data-mode="both" role="tab">Plan + Actual</button>
   </div>
   </div>
-  <p class="sub" id="help" hidden>Plan = what I planned. Actual = what I really did, from my activity log (Inbox tab). With Plan + Actual, the plan clocks stay on top and the actual clocks come below. AM watch: 0:00 to 12:00. PM watch: 12:00 to 24:00. Left side: each block is a box on the clock line, with a thin pipe from its start time to its end time. Right side: each block as a curved band. Nothing is drawn inside the watch. Dashed boxes with ? have guessed times. Slide the middle handle to see more of one view; double-click it for half and half. Zoom: pinch, or + and −.</p>
+  <p class="sub" id="help" hidden>Plan = what I planned. Actual = what I really did, from my activity log (Inbox tab). With Plan + Actual, the plan clocks stay on top and the actual clocks come below. Day watch (left): 6:00 to 18:00. Night watch (right): 18:00 to 6:00. Left side: each block is a box on the clock line, with a thin pipe from its start time to its end time. Right side: each block as a curved band. Nothing is drawn inside the watch. Dashed boxes with ? have guessed times. Slide the middle handle to see more of one view; double-click it for half and half. Zoom: pinch, or + and −.</p>
 
   <section id="secPlan">
     <div class="views">
@@ -250,7 +250,7 @@ const dayLabel=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,
 {const sel=document.getElementById('dateSel');
  sel.innerHTML=DATES.map(k=>`<option value="${k}">${dayLabel(k)}${ACTUAL[k]?' · actual':''}</option>`).join('');
  sel.addEventListener('change',()=>showDay(sel.value));}
-const fmt=h=>{if(h===24)return '24:00';let H=Math.floor(h),m=Math.round((h-H)*60);if(m===60){H++;m=0;}return H+':'+String(m).padStart(2,'0');};
+const fmt=h=>{if(h>24)h-=24;if(h===24)return '24:00';let H=Math.floor(h),m=Math.round((h-H)*60);if(m===60){H++;m=0;}return H+':'+String(m).padStart(2,'0');};
 const A=h=>((h%12)/12*360-90)*Math.PI/180;
 const P=(k,h,r)=>[k.cx+r*Math.cos(A(h)),k.cy+r*Math.sin(A(h))];
 const f=n=>n.toFixed(1);
@@ -338,7 +338,13 @@ const drawLoop=(out,B,ox,oy,ux,uy,lr,mk,placed)=>{
       drawLoop(out,{steps:B.sub[i],c:B.c},ax,ay,vx,vy,85,mk,placed);}});
   return [lx,ly,lr];
 };
-const hourLabel=(k,isPM,i)=>String(isPM?12+i:i);
+// 15 Dec 2026: left watch = DAY 6:00 to 18:00, right watch = NIGHT 18:00 to 6:00 (before: AM 0 to 12, PM 12 to 24)
+const hourLabel=(k,isPM,i)=>{if(i===6)return isPM?'18/6':'6/18';return String(isPM?(i<6?i:12+i):(i<6?12+i:i));};
+// a block that crosses 6:00 or 18:00 is cut in two; the longer part keeps the steps. Night hours after midnight count as 24 to 30.
+const splitDayNight=bl=>{const out=[];bl.forEach(B=>{const cuts=[B.from];[6,18].forEach(c=>{if(B.from<c&&B.to>c)cuts.push(c);});cuts.push(B.to);
+  const parts=[];for(let i=0;i<cuts.length-1;i++){const a=cuts[i],b=cuts[i+1],day=a>=6&&b<=18,ln=a<6;parts.push(Object.assign({},B,{k:day?AMk:PMk,from:ln?a+24:a,to:ln?b+24:b}));}
+  let m=0;parts.forEach((p,i)=>{if(p.to-p.from>parts[m].to-parts[m].from)m=i;});
+  parts.forEach((p,i)=>{if(i!==m){p.steps=[];delete p.loops;delete p.sub;delete p.total;p.cont=1;}out.push(p);});});return out;};
 
 // no overlaps: a loop's stem grows longer until the loop (with its step boxes) is clear of both clocks, every box and every other loop
 function fitStem(x,y,ux,uy,base,lr,occ,clocks){const R=lr+115,a0=Math.atan2(uy,ux);let best=null;
@@ -352,6 +358,7 @@ function setBounds(id,occ,clocks){let a=1e9,b=1e9,c=-1e9,d=-1e9;occ.concat(clock
   const v=[a-30,b-30,c-a+60,d-b+60].map(x=>Math.round(x)),el=document.getElementById(id);if(el._setBase)el._setBase(v);else el.setAttribute('viewBox',v.join(' '));}
 // draw one day's blocks into a curved clock and a box clock
 function drawDay(blocks,curId,boxId,sx){
+blocks=splitDayNight(blocks);
 // ---------- curved clock ----------
 // 11 Dec 2026: the AM and PM clocks may move as far apart as needed, so every loop fits in its own direction
 for(const EX of EXS){LOOPFAIL=false;HALOS=[];
@@ -363,7 +370,7 @@ const o={s:marker(mk)}; let id=0; const CL=[{cx:L.cx,cy:L.cy,r:RAD+BW/2+10},{cx:
 [[L,false],[R,true]].forEach(([k,pm])=>{
   o.s+=`<circle cx="${k.cx}" cy="${k.cy}" r="${k.r}" fill="none" stroke="#4a4a52" stroke-width="2"/>`;
   for(let i=0;i<12;i++){const [tx,ty]=P(k,i,k.r-BW/2-28);o.s+=`<text x="${f(tx)}" y="${f(ty+6)}" text-anchor="middle" fill="#a3a3a3" font-size="19">${hourLabel(k,pm,i)}</text>`;}
-  o.s+=`<text x="${k.cx}" y="${k.cy-6}" text-anchor="middle" fill="#f2f2f2" font-size="34" font-weight="700">${pm?'PM':'AM'}</text><text x="${k.cx}" y="${k.cy+26}" text-anchor="middle" fill="#a3a3a3" font-size="19">${pm?'12:00 – 24:00':'0:00 – 12:00'}</text>`;
+  o.s+=`<text x="${k.cx}" y="${k.cy-6}" text-anchor="middle" fill="#f2f2f2" font-size="34" font-weight="700">${pm?'NIGHT':'DAY'}</text><text x="${k.cx}" y="${k.cy+26}" text-anchor="middle" fill="#a3a3a3" font-size="19">${pm?'18:00 – 6:00':'6:00 – 18:00'}</text>`;
 });
 blocks.forEach(B=>{
   const k=K(B),r1=k.r-BW/2,r2=k.r+BW/2;
@@ -400,7 +407,7 @@ const PIPE=16, BWd=168, BH=62;
   for(let i=0;i<48;i++){const h=i/4,major=i%4===0,half=i%4===2;const len=major?26:half?18:11;const [x1,y1]=P(k,h,k.r-len),[x2,y2]=P(k,h,k.r);
     o.s+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${major?'#c8c8cf':half?'#8a8a93':'#5a5a62'}" stroke-width="${major?2.5:half?1.8:1.2}"/>`;
     if(major){const [tx,ty]=P(k,h,k.r-56);o.s+=`<text x="${f(tx)}" y="${f(ty+7)}" text-anchor="middle" fill="#a3a3a3" font-size="20">${hourLabel(k,pm,h)}</text>`;}}
-  o.s+=`<text x="${k.cx}" y="${k.cy-6}" text-anchor="middle" fill="#f2f2f2" font-size="36" font-weight="700">${pm?'PM':'AM'}</text><text x="${k.cx}" y="${k.cy+28}" text-anchor="middle" fill="#a3a3a3" font-size="20">${pm?'12:00 – 24:00':'0:00 – 12:00'}</text>`;
+  o.s+=`<text x="${k.cx}" y="${k.cy-6}" text-anchor="middle" fill="#f2f2f2" font-size="36" font-weight="700">${pm?'NIGHT':'DAY'}</text><text x="${k.cx}" y="${k.cy+28}" text-anchor="middle" fill="#a3a3a3" font-size="20">${pm?'18:00 – 6:00':'6:00 – 18:00'}</text>`;
 });
 blocks.forEach(B=>{const k=K(B),gap=0;
   o.s+=`<path d="${band(k,B.from+gap,B.to-gap,k.r-PIPE/2,k.r+PIPE/2)}" fill="#141416" stroke="${B.c}" stroke-width="2.6" stroke-linejoin="round" ${B.g?'stroke-dasharray="7 5"':''}/>`;});
@@ -409,7 +416,7 @@ blocks.forEach(B=>{const k=K(B),gap=0;
 let capS='';
 const placed=[[LC.cx,LC.cy,230,90],[RC.cx,RC.cy,230,90]];
 const later=[], CLK=[LC,RC], W={clocks:[{cx:LC.cx,cy:LC.cy,r:LC.r+PIPE/2+6},{cx:RC.cx,cy:RC.cy,r:RC.r+PIPE/2+6}],rects:[],discs:[],segs:[]};
-const bl=blocks.map(B=>B.steps.length?B:Object.assign({},B,{steps:[B.name]}));
+const bl=blocks.map(B=>B.steps.length||B.cont?B:Object.assign({},B,{steps:[B.name]}));
 const lrOf=B=>{const s=B.total||B.steps.length;return Math.max(130,30*(s+1)+30);};
 const groups=[];
 ['AM','PM'].forEach(kk=>{let cur=null;[...bl].filter(B=>B.k===kk).sort((a,b)=>a.from-b.from).forEach(B=>{
@@ -421,7 +428,7 @@ const boxSvg=(x,y,w,B,name,from,to,onLine,k,tm)=>{
   if(onLine) bs+=`<path d="${band(k,Math.max(from+0.06,tm-1.2),Math.min(to-0.06,tm+1.2),k.r-PIPE/2+1.6,k.r+PIPE/2-1.6)}" fill="#141416"/>`;
   bs+=`<text x="${f(x)}" y="${f(y-6)}" text-anchor="middle" fill="#f2f2f2" font-size="18" font-weight="700" paint-order="stroke" stroke="#141416" stroke-width="5">${esc(name)}${B.g&&name===B.name?' ?':''}</text><text x="${f(x)}" y="${f(y+18)}" text-anchor="middle" fill="#a3a3a3" font-size="15" paint-order="stroke" stroke="#141416" stroke-width="5">${fmt(from)} – ${fmt(to)}</text>`;
 };
-const loopFrom=(B,x,y,ux,uy,half,own)=>{const one=(S,vx0,vy0,base)=>{const q=placeLoop(W,x,y,vx0,vy0,half,base,S.steps,S.total,own);
+const loopFrom=(B,x,y,ux,uy,half,own)=>{if(B.cont)return;const one=(S,vx0,vy0,base)=>{const q=placeLoop(W,x,y,vx0,vy0,half,base,S.steps,S.total,own);
     o.s+=`<line x1="${f(q.stem[0])}" y1="${f(q.stem[1])}" x2="${f(q.ox)}" y2="${f(q.oy)}" stroke="${S.c}" stroke-width="2"/><circle cx="${f(q.ox)}" cy="${f(q.oy)}" r="6" fill="${S.c}"/>`;drawLoop(o,S,q.ox,q.oy,q.vx,q.vy,q.lr,mk);};
   if(B.loops){B.loops.forEach((st,j)=>{const an=Math.atan2(uy,ux)+(j?0.75:-0.75);one({steps:st,c:B.c},Math.cos(an),Math.sin(an),half+70);});return;}
   one(B,ux,uy,half+30);};
