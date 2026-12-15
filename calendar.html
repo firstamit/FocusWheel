@@ -53,7 +53,7 @@ button.primary{border-color:var(--green);background:#1F3A2A;color:#CFF5D6}
 .seg2 button[aria-pressed=true]{background:#2A3A4A;border-color:#79C0FF;color:#E6F1FF}
 .ob{display:block;font-size:12px;line-height:1.35;border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:#0D0D0D}
 .ob.bleed{border-color:#FF7B72;color:#FFB3B3}.ob.ok{border-color:#7EE787;color:#CFF5D6}.ob.mac{border-color:#79C0FF;color:#CFE6FF}
-.ob.food{border-color:#F4C2A1;color:#FBE3D2}.ob.almost{border-color:#C0DD97;color:#E4F2CF}
+.ob.food{border-color:#F4C2A1;color:#FBE3D2}.ob.cream{border-color:#D2A8FF;color:#EBDDFF}.ob.almost{border-color:#C0DD97;color:#E4F2CF}
 .ob.st-soft{border-color:#9FE1CB;color:#D5F5EA}.ob.st-hard{border-color:#FFA657;color:#FFD9B0}.ob.st-none{border-color:#9A9A9A;color:#C8C8C8;border-style:dashed}
 .totals{display:flex;flex-wrap:wrap;gap:8px 18px;border-top:1px solid #222;padding-top:10px;font-size:14px}
 .totals span{color:var(--muted)}.totals b{font-variant-numeric:tabular-nums;color:var(--fg)}
@@ -276,6 +276,8 @@ $('fis').onclick=function(){FIS=!FIS;try{localStorage.setItem('cal-fis',FIS?'1':
 var OV=false;try{OV=localStorage.getItem('cal-ov')==='1';}catch(e){}
 var MACRO_FROM='2026-12-11';
 var STOOL_FIX={'2026-12-13':'soft'};
+/* Rectogesic cream, twice a day: 1st round from the first visit until the follow-up; 2nd round since the fissure came back */
+var CREAM=[{from:'2026-08-27',to:'2026-10-13'},{from:'2026-11-20'}];
 var FOODS=[{from:'2026-12-07',label:'Avocado'},{from:'2026-12-06',to:'2026-12-12',label:'Prunes'},{from:'2026-12-13',label:'12 prunes'},{from:'2026-11-01',to:'2026-12-05',label:'Khichdi'},{from:'2026-12-06',label:'Okra + sweet potato'}];
 function ovHtml(k,es){var tk=key(now.getFullYear(),now.getMonth(),now.getDate()),h='';
   var txt=es.filter(function(e){return e.type==='Fissure'||/stool|bowel|macrogol|bleed/i.test(e.text);}).map(function(e){return e.text.toLowerCase();});
@@ -285,6 +287,7 @@ function ovHtml(k,es){var tk=key(now.getFullYear(),now.getMonth(),now.getDate())
   if(STOOL_FIX[k])st=STOOL_FIX[k];
   if(st)h+='<span class="ob st-'+st+'">'+(st==='hard'?'Stool hard':st==='soft'?'Stool soft':'No stool')+'</span>';
   if((k>=MACRO_FROM&&k<=tk)||txt.some(function(t){return /macrogol/.test(t);})){var dn=Math.round((Date.parse(k+'T12:00:00Z')-Date.parse(MACRO_FROM+'T12:00:00Z'))/864e5)+1;h+='<span class="ob mac">Macrogol'+(dn>=1?' (day '+dn+')':'')+'</span>';}
+  var rc=CREAM.filter(function(c){return k>=c.from&&k<=(c.to||tk)&&k<=tk;})[0];if(rc){var cd=Math.round((Date.parse(k+'T12:00:00Z')-Date.parse(rc.from+'T12:00:00Z'))/864e5)+1;h+='<span class="ob cream">Rectogesic (day '+cd+')</span>';}
   var fl=FOODS.filter(function(f){return k>=f.from&&k<=(f.to||tk)&&k<=tk;}).map(function(f){return f.label;});
   if(fl.length)h+='<span class="ob food">Food: '+fl.join(', ')+'</span>';
   return h;}
