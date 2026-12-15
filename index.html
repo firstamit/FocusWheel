@@ -63,6 +63,9 @@ input[type=checkbox]:checked::after{content:"✓";color:#2f6626;font:bold 14px s
 .flyer{position:fixed;z-index:60;pointer-events:none;background:#e6f1e3;border:1px solid #5f8f56;border-radius:6px;padding:6px 8px;
   font-size:13px;color:#111;box-shadow:0 8px 20px #0003;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .card.receive{animation:receive 1.4s ease-out}
+.ubar{height:5px;border-radius:3px;background:#00000018;margin:6px 4px 1px;overflow:hidden}.ubar i{display:block;height:100%;border-radius:3px}
+.ubar.ok i{background:#3fb950}.ubar.warn i{background:#e3a008}.ubar.late i{background:#e5534b}
+body.calm .ubar{background:#ffffff14}body.calm .ubar.ok i{background:#7FB89A}body.calm .ubar.warn i{background:#D9A85B}body.calm .ubar.late i{background:#D9776E}
 @keyframes receive{0%{transform:translate(-50%,-50%) scale(1.18);background:#cfe8c8;box-shadow:0 0 0 10px #5f8f5655}
   100%{transform:translate(-50%,-50%) scale(1);background:#fff;box-shadow:0 3px 10px #2a3d5214}}
 /* Lists that scroll: always-visible thin scroll bar + soft shadow at the edge when there is more */
@@ -324,11 +327,11 @@ const niceDate = iso => iso ? new Date(iso + "T12:00:00Z").toLocaleDateString("e
 function parse() {
   items = rows.slice(1).map((r, i) => ({
     row: i + 2, id: r[0] || "", parent: r[1] || "", name: r[2] || "", type: r[3] || "", status: r[4] || "",
-    doneDate: r[5] || "", order: Number(r[7]) || 0, box: r[8] || "", plan: r[9] || "", prio: r[15] || "", mapNode: r[16] || ""
+    doneDate: r[5] || "", created: r[6] || "", gap: Number(r[17]) || 0, order: Number(r[7]) || 0, box: r[8] || "", plan: r[9] || "", prio: r[15] || "", mapNode: r[16] || ""
   })).filter(x => x.id);
   const byId = new Map(items.map(x => [x.id, x]));
   topics = items.filter(x => x.type === "category" && x.status === "open" && !x.parent)
-    .sort((a, b) => a.order - b.order).map(t => ({id: t.id, name: t.name, mapNode: t.mapNode, actions: []}));
+    .sort((a, b) => a.order - b.order).map(t => ({id: t.id, name: t.name, mapNode: t.mapNode, created: t.created, gap: t.gap, actions: []}));
   const other = {id: "other", name: "Not sorted", actions: []};
   for (const a of items) {
     const isTask = a.type === "action" || (a.type === "category" && a.status === "done");
@@ -461,6 +464,7 @@ function renderWheel() {
     const c = el("div", "card" + (big ? " big" : "") + (glowTopic === t.id ? " receive" : "")); c.dataset.topic = t.id;
     c.style.setProperty("--tc", SOFT[topics.indexOf(t) % SOFT.length]);
     c.append(el("b", "", t.name), el("small", "", high.length + " high · " + open.length + " open"));
+    const u = urgency(t); if (u) { const bar = el("div", "ubar " + u.cls); bar.title = u.tip; const f = el("i"); f.style.width = u.pct + "%"; bar.append(f); c.append(bar); }
     if (big) {
       const box = el("div", "chips scrolly");
       const addChips = (list, cls) => list.forEach(a => {
@@ -477,6 +481,24 @@ function renderWheel() {
   });
   if (glowTopic) setTimeout(() => { glowTopic = null; }, 1500);
   layout();
+}
+/* Attention bar (15 Dec 2026): grows green → orange → red with the days since a topic was last looked at.
+   "Looked at" = an action ticked done, or an action pulled into Today; if none yet, the day the topic was made.
+   Each topic has its own comfortable gap in days: column R of its row in Actions, else the defaults below. */
+const GAP_DEFAULT = {"c.career": 1, "c.body": 1, "c.meals": 2, "c.family": 3, "c.me": 3};
+function urgency(t) {
+  if (t.id === "other") return null;
+  let last = toISO(t.created) || "";
+  for (const a of t.actions) {
+    const d = a.status === "done" ? toISO(a.doneDate) : (isToday(a) ? todayISO() : "");
+    if (d && d > last) last = d;
+  }
+  if (!last) return null;
+  const days = Math.max(0, Math.round((Date.parse(todayISO() + "T12:00:00Z") - Date.parse(last + "T12:00:00Z")) / DAY));
+  const gap = t.gap || GAP_DEFAULT[t.id] || 7, r = days / gap;
+  const cls = r < 0.5 ? "ok" : r <= 1 ? "warn" : "late";
+  return {cls, pct: Math.max(6, Math.min(100, r / 1.5 * 100)),
+    tip: (days === 0 ? "Looked at today" : "Last looked at " + days + (days === 1 ? " day" : " days") + " ago") + " · check every " + gap + (gap === 1 ? " day" : " days")};
 }
 function layout() {
   const w = arena.clientWidth, small = w < 560;
