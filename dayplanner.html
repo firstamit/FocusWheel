@@ -299,7 +299,8 @@ blocks.forEach(B=>{
   if(!short) o.s+=`<text fill="#a3a3a3" font-size="13"><textPath href="#${tm}" startOffset="50%" text-anchor="middle">${fmt(B.from)} – ${fmt(B.to)}</textPath></text>`;
   if(B.loops){const a0=A(mid);const [ex0,ey0]=P(k,mid,r2);B.loops.forEach((st,j)=>{const ang=a0+(j?0.75:-0.75),S={steps:st,c:B.c},q=placeLoop(W2,ex0,ey0,Math.cos(ang),Math.sin(ang),0,70,st);
     o.s+=`<line x1="${f(ex0)}" y1="${f(ey0)}" x2="${f(q.ox)}" y2="${f(q.oy)}" stroke="${B.c}" stroke-width="2"/><circle cx="${f(q.ox)}" cy="${f(q.oy)}" r="6" fill="${B.c}"/>`;drawLoop(o,S,q.ox,q.oy,q.vx,q.vy,q.lr,mk);});return;}
-  if(!B.steps.length) return;
+  // 16 Dec 2026: a block with only one item (or none) gets no circle
+  if(B.steps.length<=1&&!B.total) return;
   const a=A(mid),[ex,ey]=P(k,mid,r2),q=placeLoop(W2,ex,ey,Math.cos(a),Math.sin(a),0,40,B.steps,B.total);
   o.s+=`<line x1="${f(ex)}" y1="${f(ey)}" x2="${f(q.ox)}" y2="${f(q.oy)}" stroke="${B.c}" stroke-width="2"/><circle cx="${f(q.ox)}" cy="${f(q.oy)}" r="6" fill="${B.c}"/>`;
   drawLoop(o,B,q.ox,q.oy,q.vx,q.vy,q.lr,mk);
@@ -346,7 +347,7 @@ const boxSvg=(x,y,w,B,name,from,to,onLine,k,tm,sc=1)=>{const BH0=BH;{const BH=BH
   if(onLine) bs+=`<path d="${band(k,Math.max(from+0.06,tm-1.2),Math.min(to-0.06,tm+1.2),k.r-PIPE/2+1.6,k.r+PIPE/2-1.6)}" fill="#141416"/>`;
   bs+=`<text x="${f(x)}" y="${f(y-6*sc)}" text-anchor="middle" fill="#f2f2f2" font-size="${f(18*sc)}" font-weight="700" paint-order="stroke" stroke="#141416" stroke-width="5">${esc(name)}${B.g&&name===B.name?' ?':''}</text><text x="${f(x)}" y="${f(y+18*sc)}" text-anchor="middle" fill="#a3a3a3" font-size="${f(15*sc)}" paint-order="stroke" stroke="#141416" stroke-width="5">${fmt(from)} – ${fmt(to)}</text>`;
 }};
-const loopFrom=(B,x,y,ux,uy,half,own)=>{if(B.cont)return;const one=(S,vx0,vy0,base)=>{const q=placeLoop(W,x,y,vx0,vy0,half,base,S.steps,S.total,own);
+const loopFrom=(B,x,y,ux,uy,half,own)=>{if(B.cont)return;if(!B.loops&&B.steps.length<=1&&!B.total)return;const one=(S,vx0,vy0,base)=>{const q=placeLoop(W,x,y,vx0,vy0,half,base,S.steps,S.total,own);
     o.s+=`<line x1="${f(q.stem[0])}" y1="${f(q.stem[1])}" x2="${f(q.ox)}" y2="${f(q.oy)}" stroke="${S.c}" stroke-width="2"/><circle cx="${f(q.ox)}" cy="${f(q.oy)}" r="6" fill="${S.c}"/>`;drawLoop(o,S,q.ox,q.oy,q.vx,q.vy,q.lr,mk);};
   if(B.loops){B.loops.forEach((st,j)=>{const an=Math.atan2(uy,ux)+(j?0.75:-0.75);one({steps:st,c:B.c},Math.cos(an),Math.sin(an),half+70);});return;}
   one(B,ux,uy,half+30);};
