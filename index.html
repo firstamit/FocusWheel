@@ -1003,7 +1003,7 @@ function drawTimeline() {
   const ev = current.actions.map(a => {
     const d = a.status === "done" ? toISO(a.doneDate) : (toISO(a.plan) || (a.box === "today" ? todayISO() : ""));
     // 16 Dec 2026: a done task sits at the time it was finished (e.g. 09:59), not in the middle of the day
-    const hm = a.status === "done" ? doneTime(a) : planTime(a), off = hm ? (+hm.split(":")[0] * 60 + +hm.split(":")[1]) / 1440 * DAY : DAY / 2;
+    const hm = a.status === "done" ? doneTime(a) : planTime(a), off = hm ? (+hm.split(":")[0] * 60 + +hm.split(":")[1]) / 1440 * DAY : 18 / 24 * DAY; // no time entered: 18:00 (16 Dec 2026)
     return d ? {a, ms: Date.parse(d + "T00:00:00Z") + off, done: a.status === "done"} : null;
   }).filter(Boolean).sort((p, q) => p.ms - q.ms);
   // 16 Dec 2026: when the timeline is squeezed (zoomed out), the boxes and their text get smaller too
