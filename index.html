@@ -281,6 +281,9 @@ body.calm .cvhint,body.calm .cvlater{color:#A3ACB8}
 body.calm .cvlater{background:transparent;border:0}
 .flybox{position:fixed;z-index:50;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 10px;border-radius:8px;font:600 13px system-ui;background:#cfe8c8;color:#1d3b17;border:1.5px solid #3f7a35;box-shadow:0 6px 18px #0004;pointer-events:none;transition:transform .85s cubic-bezier(.3,.7,.3,1),opacity .35s}
 body.calm .flybox{background:#1F2B21;color:#A8D5A2;border-color:#A8D5A2}
+
+.detx{float:right;padding:0 8px;font-size:18px;line-height:1.2}
+#detailBox{display:flex;flex-direction:column}#detailBox[hidden]{display:none}.detbody{overflow:auto;display:flex;flex-direction:column;gap:6px}.detname{font-weight:700;font-size:15px}.detrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}.detlab{color:#55697f;font-size:12px;min-width:70px}body.calm .detlab{color:#A3ACB8}.detsteps{margin:0;padding-left:18px;font-size:13px}.detnotes{width:100%;min-height:90px;box-sizing:border-box;font:13px/1.4 system-ui;border-radius:8px;padding:8px;border:1px solid #9fb3c8;background:transparent;color:inherit}
 #tlPop{position:fixed;z-index:40;max-width:320px;padding:10px 12px;border-radius:10px;background:#fff;color:#111;border:1px solid #40546c;box-shadow:0 8px 24px #0003;font:13px/1.45 system-ui}
 body.calm #tlPop{background:#1B1F25;color:#E3E6EA;border-color:#7D8693}
 #tlPop b{display:block;margin-bottom:4px}
@@ -319,6 +322,7 @@ body.calm #tlPop{background:#1B1F25;color:#E3E6EA;border-color:#7D8693}
       <div id="mapTree"><svg></svg><div id="mapCard" hidden></div></div>
     </div>
     <div class="boxes">
+      <div class="box" id="detailBox" hidden></div>
       <div class="box" id="highBox"><h3>★ High priority</h3><div id="highList" class="list scrolly"></div></div>
       <div class="box" id="normalBox"><h3>Normal</h3><div id="normalList" class="list scrolly"></div></div>
       <div class="box catbox" id="catView" hidden></div>
@@ -341,7 +345,6 @@ body.calm #tlPop{background:#1B1F25;color:#E3E6EA;border-color:#7D8693}
 </section>
 </main>
 <div id="ghost" hidden></div>
-<div id="tlPop" hidden></div>
 
 <script>
 /* ======================================================================
@@ -381,7 +384,7 @@ const niceDate = iso => iso ? new Date(iso + "T12:00:00Z").toLocaleDateString("e
 function parse() {
   items = rows.slice(1).map((r, i) => ({
     row: i + 2, id: r[0] || "", parent: r[1] || "", name: r[2] || "", type: r[3] || "", status: r[4] || "",
-    doneDate: r[5] || "", note: r[11] || "", created: r[6] || "", gap: Number(r[17]) || 0, order: Number(r[7]) || 0, box: r[8] || "", plan: r[9] || "", prio: r[15] || "", mapNode: r[16] || "", cat: r[18] || "", person: String(r[19] || "").trim().toLowerCase()
+    doneDate: r[5] || "", note: r[11] || "", gainWords: r[12] || "", lossWords: r[13] || "", steps: r[14] || "", notes: r[20] || "", created: r[6] || "", gap: Number(r[17]) || 0, order: Number(r[7]) || 0, box: r[8] || "", plan: r[9] || "", prio: r[15] || "", mapNode: r[16] || "", cat: r[18] || "", person: String(r[19] || "").trim().toLowerCase()
   })).filter(x => x.id);
   const byId = new Map(items.map(x => [x.id, x]));
   topics = items.filter(x => x.type === "category" && x.status === "open" && !x.parent)
@@ -450,7 +453,7 @@ async function api(path, opts = {}) {
 async function loadData() {
   try {
     status("Loading…");
-    rows = DEMO ? (rows.length ? rows : demoRows()) : (await getVals("Actions!A:T"));
+    rows = DEMO ? (rows.length ? rows : demoRows()) : (await getVals("Actions!A:U"));
     parse(); mapNodes = null; updateConnect(); renderAll();
     status(DEMO ? "Demo data (made up). Nothing is saved." : "Loaded from your sheet at " + new Date().toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"}) + ".");
   } catch (e) { status(e.message); updateConnect(); }
@@ -459,7 +462,7 @@ async function loadData() {
 async function write(id, changes) {
   try {
     if (DEMO) {
-      const r = rows.find(r => r[0] === id), col = {E: 4, F: 5, I: 8, J: 9, P: 15, Q: 16, S: 18, T: 19};
+      const r = rows.find(r => r[0] === id), col = {E: 4, F: 5, I: 8, J: 9, P: 15, Q: 16, S: 18, T: 19, U: 20};
       for (const k in changes) r[col[k]] = changes[k];
     } else {
       status("Saving…");
@@ -468,6 +471,7 @@ async function write(id, changes) {
       if (hits.length !== 1) throw Error("Could not find this action in the sheet. Tap ↻ and try again.");
       const n = hits[0], data = Object.entries(changes).map(([c, v]) => ({range: "Actions!" + c + n, values: [[v]]}));
       if ("P" in changes && !rows[0]?.[15]) data.push({range: "Actions!P1", values: [["Focus Wheel Priority"]]});
+      if ("U" in changes && !rows[0]?.[20]) data.push({range: "Actions!U1", values: [["Notes (Focus Wheel)"]]});
       await setVals(data);
     }
     await loadData();
@@ -524,7 +528,8 @@ $("theme").onclick = () => { view.theme = view.theme === "calm" ? "classic" : "c
 /* ---------- Main screen ---------- */
 const arena = $("arena"), stage = $("stage");
 let cardEls = [];
-function renderAll() { renderWheel(); renderToday(); if (view.topic) openTopic(view.topic, true); }
+function renderAll() { renderWheel(); renderToday(); if (view.topic) openTopic(view.topic, true);
+  if (detailId && !$("detailBox").hidden) { const a = items.find(x => x.id === detailId); if (a) showDetails(a); else closeDetails(); } }
 function renderWheel() {
   $("cards").replaceChildren();
   cardEls = topics.map(t => {
@@ -862,17 +867,46 @@ cv.addEventListener("pointermove", e => {
   }
 });
 let tapStart = null;
-cv.addEventListener("pointerdown", e => { tapStart = {x: e.clientX, y: e.clientY}; $("tlPop").hidden = true; });
+cv.addEventListener("pointerdown", e => { tapStart = {x: e.clientX, y: e.clientY}; });
 cv.addEventListener("pointerup", e => {
   if (!tapStart || Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) > 6) return;
   const b = cv.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top;
   const h = (tl.hits || []).find(q => px >= q.x && px <= q.x + q.w && py >= q.y && py <= q.y + q.h); if (!h) return;
-  const a = h.a, p = $("tlPop"); p.innerHTML = "";
-  p.append(el("b", "", a.name), el("div", "", a.status === "done" ? "Done " + toSheet(toISO(a.doneDate)) + (doneTime(a) ? " at " + doneTime(a) : "") : "Planned " + (toSheet(toISO(a.plan)) || "today")));
-  if (a.note) p.append(el("div", "", a.note));
-  p.hidden = false; p.style.left = Math.min(innerWidth - 330, Math.max(8, e.clientX - 40)) + "px"; p.style.top = Math.max(8, e.clientY - p.offsetHeight - 12) + "px";
+  showDetails(h.a);
 });
-document.addEventListener("pointerdown", e => { if (e.target !== cv && !$("tlPop").contains(e.target)) $("tlPop").hidden = true; });
+/* 16 Dec 2026: tapping a box on the timeline opens its details in the right column (in place of High priority);
+   tapping anywhere else closes it again. Notes are saved in column U of the Actions tab. */
+let detailId = null;
+function showDetails(a) {
+  detailId = a.id; const d = $("detailBox"); d.innerHTML = "";
+  const done = a.status === "done";
+  const x = el("button", "detx", "×"); x.setAttribute("aria-label", "Close details"); x.onclick = closeDetails;
+  const h = el("h3", "", done ? "✓ Done" : isHigh(a) ? "★ Planned" : "Planned"); h.append(x); d.append(h);
+  const body = el("div", "detbody scrolly"); d.append(body);
+  body.append(el("div", "detname", a.name));
+  const row = (label, val) => { if (!val) return; const r = el("div", "detrow"); r.append(el("span", "detlab", label), el("span", "", val)); body.append(r); };
+  if (done) {
+    const r = el("div", "detrow"); r.append(el("span", "detlab", "Done"), el("span", "", niceDate(toISO(a.doneDate)) + " at "));
+    const t = document.createElement("input"); t.type = "time"; t.value = doneTime(a).padStart(5, "0"); t.setAttribute("aria-label", "Done time");
+    t.onchange = () => { if (t.value) write(a.id, {F: toSheet(toISO(a.doneDate) || todayISO()) + " " + t.value}); };
+    r.append(t); body.append(r);
+  }
+  row("Planned", niceDate(toISO(a.plan)));
+  row("Priority", a.prio === "top" ? "Top 3" : a.prio);
+  row("Group", [a.cat, a.person && PERSON_NAME[a.person]].filter(Boolean).join(" · "));
+  row("Gain", a.gainWords); row("Loss if not done", a.lossWords); row("Note", a.note);
+  if (a.steps) { const ol = el("ol", "detsteps"); a.steps.split(";").map(x => x.trim()).filter(Boolean).forEach(x => { const p = x.split("|"); ol.append(el("li", "", (p[1] ? niceDate(p[0]) + ": " + p[1] : p[0]))); }); body.append(el("div", "detlab", "Steps"), ol); }
+  body.append(el("div", "detlab", "My notes"));
+  const n = document.createElement("textarea"); n.className = "detnotes"; n.value = a.notes; n.placeholder = "Write a note…";
+  n.onchange = () => write(a.id, {U: n.value}); body.append(n);
+  ["highBox", "catView"].forEach(id => { const b = $(id); b.dataset.wasHidden = b.hidden ? "1" : ""; b.hidden = true; });
+  d.hidden = false;
+}
+function closeDetails() {
+  if ($("detailBox").hidden) return; detailId = null; $("detailBox").hidden = true;
+  ["highBox", "catView"].forEach(id => { const b = $(id); b.hidden = b.dataset.wasHidden === "1"; });
+}
+document.addEventListener("pointerdown", e => { if (e.target !== cv && !$("detailBox").contains(e.target)) closeDetails(); });
 const ptrUp = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (ptrs.size === 1) panLast = {x: [...ptrs.values()][0], t: performance.now()}; };
 cv.addEventListener("pointerup", ptrUp); cv.addEventListener("pointercancel", ptrUp);
 cv.addEventListener("wheel", e => { e.preventDefault(); const box = cv.getBoundingClientRect();
