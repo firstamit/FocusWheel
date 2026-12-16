@@ -646,9 +646,14 @@ const endSpin = e => {
   if (!spin || e.pointerId !== spin.id) return;
   if (!spin.moved && spin.openBtn) openTopic(spin.openBtn);
   else if (!spin.moved && spin.card) { const id = spin.card.dataset.topic; view.expanded = view.expanded === id ? null : id; saveView(); velocity = 0; renderWheel(); }
+  else if (!spin.moved && !spin.card && view.expanded) collapseCard(); // 16 Dec 2026: a tap on an empty spot closes the open card
   if (spin.moved) saveView(); else velocity = 0;
   spin = null;
 };
+function collapseCard() { if (!view.expanded) return; view.expanded = null; saveView(); velocity = 0; renderWheel(); }
+/* taps outside the wheel circle (empty space beside it) also close the open card */
+document.addEventListener("click", e => { if (!view.expanded || $("wheel").hidden || arena.contains(e.target)) return; if (e.target.closest("button,a,input,select,textarea,label,summary,.card,#stage")) return; collapseCard(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("wheel").hidden) collapseCard(); });
 arena.addEventListener("pointerup", endSpin); arena.addEventListener("pointercancel", endSpin);
 window.addEventListener("resize", layout);
 let lastFrame = 0;
