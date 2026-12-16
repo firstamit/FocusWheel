@@ -773,7 +773,7 @@ function catRow(a, ctx, inTop) {
   pin.onclick = () => {
     if (inTop) return write(a.id, {P: "normal"});
     if (ctx.topAll >= 3) { status("Top 3 is full. Take one out first: tap its ★."); return; }
-    write(a.id, {P: "top"});
+    write(a.id, Object.assign({P: "top"}, toISO(a.plan) ? {} : {J: toSheet(todayISO())}));
   };
   main.append(checkbox(a), t, tags, pin);
   const det = el("div", "cvdet"); det.hidden = true;
@@ -807,7 +807,7 @@ function openTopic(id, keepPlace) {
     const plan = toISO(a.plan) || (a.box === "today" ? todayISO() : "");
     t.append(el("span", "meta", plan ? "Planned: " + niceDate(plan) + (planTime(a) ? " at " + planTime(a) : "") : "Not planned yet"));
     const ctl = el("div", "ctl");
-    const star = el("button", "", isHigh(a) ? "★ Make normal" : "☆ Make high"); star.onclick = () => write(a.id, {P: isHigh(a) ? "normal" : "high"});
+    const star = el("button", "", isHigh(a) ? "★ Make normal" : "☆ Make high"); star.onclick = () => write(a.id, isHigh(a) ? {P: "normal"} : Object.assign({P: "high"}, toISO(a.plan) ? {} : {J: toSheet(todayISO())})); // 16 Dec 2026: made high with no date → planned for today
     const d = el("input"); d.type = "date"; d.value = plan; d.setAttribute("aria-label", "Plan date for " + a.name);
     const tm = timeBox(a, d);
     d.onchange = () => { if (d.value) tl.center = Date.parse(d.value + "T00:00:00Z"); write(a.id, d.value ? {J: toSheet(d.value) + (tm.value ? " " + tm.value : ""), I: a.box === "today" && d.value !== todayISO() ? "day" : a.box} : {J: ""}); };
