@@ -969,12 +969,7 @@ function drawTimeline() {
   if (cv.width !== Math.round(W * r) || cv.height !== Math.round(H * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); }
   ctx.setTransform(r, 0, 0, r, 0, 0); ctx.clearRect(0, 0, W, H);
   const base = H - 52, s = tl.ppd, left = msOf(0, W), right = msOf(W, W);
-  // today marker
-  const tx = xOf(Date.parse(todayISO() + "T00:00:00Z") + DAY / 2, W);
-  if (tx > -20 && tx < W + 20) {
-    ctx.strokeStyle = P.todayLine; ctx.setLineDash([4, 5]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tx, 22); ctx.lineTo(tx, base); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = P.today; ctx.font = "bold 12px system-ui"; ctx.textAlign = "center"; ctx.fillText("Today", Math.max(24, Math.min(W - 24, tx)), 16);
-  }
+  // 16 Dec 2026: no dashed "Today" line any more; today is shown by its date and weekday in the today colour below the line
   // scale line and markings (days → months → years, like the family timeline)
   ctx.strokeStyle = P.line; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, base); ctx.lineTo(W, base); ctx.stroke();
   ctx.fillStyle = P.text; ctx.textAlign = "center";
@@ -985,7 +980,12 @@ function drawTimeline() {
     level = "Days"; const every = s >= 34 ? 1 : s >= 20 ? 2 : 7;
     for (let ms = Math.floor(left / DAY) * DAY; ms <= right + DAY; ms += DAY) { const d = new Date(ms), first = d.getUTCDate() === 1;
       const show = every === 7 ? d.getUTCDay() === 1 || first : (d.getUTCDate() - 1) % every === 0;
-      tick(ms, first ? 14 : show ? 9 : 5, first ? d.toLocaleDateString("en-GB", {month: "short", timeZone: "UTC"}) : show ? String(d.getUTCDate()) : "", first); }
+      const isT = d.toISOString().slice(0, 10) === todayISO();
+      if (isT) { ctx.save(); ctx.fillStyle = P.today; }
+      tick(ms, first ? 14 : show ? 9 : 5, first ? d.toLocaleDateString("en-GB", {month: "short", timeZone: "UTC"}) : show ? String(d.getUTCDate()) : "", first || isT);
+      if ((show || first || isT) && every < 7) { const wx = xOf(ms, W); ctx.font = (isT ? "bold " : "") + "10px system-ui"; if (!isT) ctx.fillStyle = P.muted;
+        ctx.fillText(d.toLocaleDateString("en-GB", {weekday: "short", timeZone: "UTC"}).toUpperCase(), wx, base + 44); if (!isT) ctx.fillStyle = P.text; }
+      if (isT) ctx.restore(); }
   } else if (s >= 0.9) {
     level = "Months"; const d = new Date(left); d.setUTCDate(1); d.setUTCHours(0, 0, 0, 0);
     const step = s >= 2.2 ? 1 : 3;
