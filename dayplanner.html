@@ -256,7 +256,7 @@ const drawLoop=(out,B,ox,oy,ux,uy,lr,mk,placed)=>{
 const nowHand=(cl,r)=>{if(DAY!==todayKey)return '';const d=new Date(),h=d.getHours()+d.getMinutes()/60,k=(h>=6&&h<18)?cl[0]:cl[1],[x,y]=P(k,h,r+20),[x0,y0]=P(k,h,r-24);
  return `<g class="nowhand"><line x1="${f(x0)}" y1="${f(y0)}" x2="${f(x)}" y2="${f(y)}" stroke="#FAC775" stroke-width="2.5" stroke-linecap="round"/><circle cx="${f(x)}" cy="${f(y)}" r="6" fill="#FAC775"/></g>`;};
 // 15 Dec 2026: left watch = DAY 6:00 to 18:00, right watch = NIGHT 18:00 to 6:00 (before: AM 0 to 12, PM 12 to 24)
-const hourLabel=(k,isPM,i)=>{if(i===6)return '6'; // 16 Dec 2026: just 6 where the two ends meetreturn String(isPM?(i<6?i:12+i):(i<6?12+i:i));};
+const hourLabel=(k,isPM,i)=>{if(i===6)return '6'; /* 16 Dec 2026: just 6 where the two ends meet */ return String(isPM?(i<6?i:12+i):(i<6?12+i:i));};
 // a block that crosses 6:00 or 18:00 is cut in two; the longer part keeps the steps. Night hours after midnight count as 24 to 30.
 const splitDayNight=bl=>{const out=[];bl.forEach(B=>{const cuts=[B.from];[6,18].forEach(c=>{if(B.from<c&&B.to>c)cuts.push(c);});cuts.push(B.to);
   const parts=[];for(let i=0;i<cuts.length-1;i++){const a=cuts[i],b=cuts[i+1],day=a>=6&&b<=18,ln=a<6;parts.push(Object.assign({},B,{k:day?AMk:PMk,from:ln?a+24:a,to:ln?b+24:b}));}
