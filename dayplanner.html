@@ -173,7 +173,8 @@ const band=(k,a,b,r1,r2)=>{const lb=big(a,b);const [ax,ay]=P(k,a,r2),[bx,by]=P(k
   return `M${f(ax)} ${f(ay)}A${r2} ${r2} 0 ${lb} 1 ${f(bx)} ${f(by)}L${f(cx)} ${f(cy)}A${r1} ${r1} 0 ${lb} 0 ${f(dx)} ${f(dy)}Z`;};
 const marker=id=>`<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d0d0d0"/></marker></defs>`;
 // ---------- NO-OVERLAP RULE (Day Planner Rules doc): no box, line or circle may overlap or touch another ----------
-const wrapStep=st=>{if(st.includes('\n'))return st.split('\n');const out=[];let cur='';st.split(' ').forEach(w=>{if(cur&&(cur+' '+w).length>22){out.push(cur);cur=w;}else cur=cur?cur+' '+w:w;});if(cur)out.push(cur);return out;};
+// 16 Dec 2026: long lines are also wrapped when the step already has its own line breaks, so one long step cannot make its loop circle huge
+const wrapStep=st=>{const out=[];st.split('\n').forEach(line=>{let cur='';line.split(' ').forEach(w=>{if(cur&&(cur+' '+w).length>22){out.push(cur);cur=w;}else cur=cur?cur+' '+w:w;});if(cur)out.push(cur);});return out;};
 const stepSize=st=>{const p=wrapStep(st);return [Math.max(...p.map(q=>q.length))*8.6+26,p.length*21+16];};
 // loop radius: big enough that neighbouring step boxes on the circle never touch
 const loopR=(steps,cnt)=>{const n=(cnt||steps.length)+1,sz=steps.map(stepSize),mw=Math.max(...sz.map(q=>q[0])),mh=Math.max(...sz.map(q=>q[1])),sn=Math.sin(Math.PI/n);
