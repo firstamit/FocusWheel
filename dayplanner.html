@@ -226,7 +226,8 @@ function loopFree(W,stem,disc,rects,own){
 function placeLoop(W,x,y,ux,uy,start,base,steps,cnt,own){
   const lr=loopR(steps,cnt),a0=Math.atan2(uy,ux);let best=null;
   // 11 Dec 2026: a loop goes OUTWARD in the same direction as its box (at most about 45 degrees to the side), never back the other way
-  for(const off of [0,0.25,-0.25,0.5,-0.5,0.8,-0.8]){const vx=Math.cos(a0+off),vy=Math.sin(a0+off);
+  // 16 Dec 2026: if the loop would land far away, it may also turn a bit more to the side (up to about 80 degrees), so it stays close to its box
+  for(const off of [0,0.25,-0.25,0.5,-0.5,0.8,-0.8,1.1,-1.1,1.4,-1.4]){const vx=Math.cos(a0+off),vy=Math.sin(a0+off);
     for(let d=base;d<base+2000;d+=15){const ox=x+vx*d,oy=y+vy*d,rects=loopRects(steps,cnt,ox,oy,vx,vy,lr),disc=[ox+vx*lr,oy+vy*lr,lr],stem=[x+vx*start,y+vy*start,ox,oy];
       if(loopFree(W,stem,disc,rects,own)){const sc=d+Math.abs(off)*260;if(!best||sc<best.sc)best={sc,ox,oy,vx,vy,lr,rects,disc,stem};break;}}}
   if(!best)LOOPFAIL=true;
