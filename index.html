@@ -946,7 +946,8 @@ cv.addEventListener("wheel", e => { e.preventDefault(); const box = cv.getBoundi
   if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { tl.center += e.deltaX / tl.ppd * DAY; drawTimeline(); }
   else zoomAt(Math.exp(-e.deltaY * 0.0022), e.clientX - box.left); }, {passive: false});
 $("zin").onclick = () => animateZoom(1.8); $("zout").onclick = () => animateZoom(1 / 1.8);
-$("ztoday").onclick = () => { tl.target = {center: Date.parse(todayISO() + "T00:00:00Z"), ppd: 40}; };
+// 16 Dec 2026: Today = zoom in on today only: 16 at the left edge, 17 at the right edge
+$("ztoday").onclick = () => { const W = cv.clientWidth || 800; tl.target = {center: Date.parse(todayISO() + "T00:00:00Z") + DAY / 2, ppd: Math.min(ZMAX, W - 60)}; }; // 30 px kept free at each edge so "16 WED" and "17 THU" stay readable
 function tlFrame() {
   if (!$("topic").hidden) {
     let changed = false;
