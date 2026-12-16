@@ -84,9 +84,9 @@ body.calm .ubar{background:#ffffff14}body.calm .ubar.ok i{background:#7FB89A}bod
 .tophead{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
 .tophead h2{margin:0;font-size:23px;flex:1}
 .topgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
-.boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
 .boxes .box{display:flex;flex-direction:column}
-.box .list{max-height:none;height:500px}
+.box .list{height:auto;max-height:500px}
 /* Mind Map window: dark like the main Mind Map, light text */
 .box.mapwin{background:#111418;border-color:#2c3542;color:#e8edf3}
 .mapwin h3 b{color:#fff}
@@ -148,7 +148,7 @@ body.calm .ubar{background:#ffffff14}body.calm .ubar.ok i{background:#7FB89A}bod
 .box .list{max-height:330px;overflow:auto}
 .ctl{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .ctl button{font-size:11px;padding:4px 7px}
-.ctl input[type=date]{font:inherit;font-size:12px;color:#111;background:#fff;border:1px solid #a7b8cc;border-radius:6px;padding:3px 4px;max-width:100%}
+.ctl input[type=time],.ctl input[type=date]{font:inherit;font-size:12px;color:#111;background:#fff;border:1px solid #a7b8cc;border-radius:6px;padding:3px 4px;max-width:100%}
 .tlhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:26px 0 6px}
 .tlhead strong{margin-right:auto;font-size:16px}
 #zoomLabel{font-size:12px;color:#2c3e52}
@@ -225,7 +225,7 @@ body.calm .scrolly{background:none;scrollbar-color:#3A424D #1E2228}
 body.calm .scrolly::-webkit-scrollbar-track{background:#1E2228}body.calm .scrolly::-webkit-scrollbar-thumb{background:#3A424D}
 body.calm .box:not(.mapwin){background:#1E2228;border-color:#2E343D;border-radius:14px;color:#E3E6EA}
 body.calm .box h3{color:#E3E6EA;font-weight:600}
-body.calm .ctl input[type=date]{background:#252A31;color:#E3E6EA;border-color:#353C46;color-scheme:dark}
+body.calm .ctl input[type=time],body.calm .ctl input[type=date]{background:#252A31;color:#E3E6EA;border-color:#353C46;color-scheme:dark}
 body.calm #tl{background:#1A1E23;border-color:#2E343D;border-radius:14px}
 body.calm #cal{background:#1A1E23;border-color:#2E343D;border-radius:14px}
 body.calm .calhd{color:#A3ACB8}
@@ -257,7 +257,7 @@ body.calm #calCtl b{color:#E3E6EA}
 .cvpin.on,button.cvpin.on{color:#2f6fae;background:transparent;border:0;box-shadow:none}
 .cvdet{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 12px 10px 39px;font-size:12px;color:#5a6b80}
 .cvdet[hidden]{display:none}
-.cvdet input[type=date]{font:inherit;font-size:12px;border:1px solid #c6d2df;border-radius:6px;padding:3px 4px;background:#fff;color:#111}
+.cvdet input[type=time],.cvdet input[type=date]{font:inherit;font-size:12px;border:1px solid #c6d2df;border-radius:6px;padding:3px 4px;background:#fff;color:#111}
 .cvdet button{font-size:11px;padding:4px 8px}
 .cvhint{font-size:13px;color:#6b7a8c;padding:12px}
 .cvlater{border:0;background:transparent;font-size:13px;color:#5a6b80;padding:6px 4px 10px}
@@ -276,7 +276,7 @@ body.calm .cvtag.mummy{background:#2B2540;color:#C7B6F0}
 body.calm .cvpin,body.calm .cvpin.on{background:transparent;color:#6B7480;border:0}body.calm .cvpin.on{color:#8FB8C9}
 .cvmain input[type=checkbox],body.calm .cvmain input[type=checkbox]{border-radius:50%;width:20px;height:20px;flex:0 0 20px}
 body.calm .cvdet{color:#A3ACB8}
-body.calm .cvdet input[type=date]{background:#252A31;color:#E3E6EA;border-color:#353C46;color-scheme:dark}
+body.calm .cvdet input[type=time],body.calm .cvdet input[type=date]{background:#252A31;color:#E3E6EA;border-color:#353C46;color-scheme:dark}
 body.calm .cvhint,body.calm .cvlater{color:#A3ACB8}
 body.calm .cvlater{background:transparent;border:0}
 .flybox{position:fixed;z-index:50;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 10px;border-radius:8px;font:600 13px system-ui;background:#cfe8c8;color:#1d3b17;border:1.5px solid #3f7a35;box-shadow:0 6px 18px #0004;pointer-events:none;transition:transform .85s cubic-bezier(.3,.7,.3,1),opacity .35s}
@@ -485,6 +485,7 @@ async function write(id, changes) {
 const nowHM = () => new Date().toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"});
 /* 16 Dec 2026: the done date also keeps the time ("16.12.2026 11:58") so the timeline can show when it was finished */
 const setDone = (a, done) => write(a.id, {E: done ? "done" : "open", F: done ? toSheet(todayISO()) + " " + nowHM() : ""});
+const planTime = a => (String(a.plan || "").match(/\b(\d{1,2}:\d{2})\b/) || [])[1] || "";
 const doneTime = a => (String(a.doneDate || "").match(/\b(\d{1,2}:\d{2})\b/) || [])[1] || "";
 const addToday = a => write(a.id, {I: "today", J: toSheet(todayISO())});
 const removeToday = a => write(a.id, toISO(a.plan) === todayISO() ? {I: "", J: ""} : {I: ""});
@@ -508,11 +509,17 @@ function checkbox(a) {
 function flyToTimeline(from, a) {
   if ($("topic").hidden || !cv.clientWidth || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const s = from.getBoundingClientRect(), c = cv.getBoundingClientRect();
-  const tx = c.left + xOf(Date.parse(todayISO() + "T00:00:00Z") + DAY / 2, cv.clientWidth), ty = c.top + cv.clientHeight - 52 - 48;
+  const n = new Date(), tx = c.left + xOf(Date.parse(todayISO() + "T00:00:00Z") + (n.getHours() * 60 + n.getMinutes()) / 1440 * DAY, cv.clientWidth), ty = c.top + cv.clientHeight - 52 - 48;
   const f = el("div", "flybox", "✓ " + a.name); document.body.append(f);
   f.style.left = s.left + "px"; f.style.top = s.top + "px";
   requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transform = `translate(${tx - s.left - f.offsetWidth / 2}px, ${ty - s.top}px) scale(.85)`; }));
   setTimeout(() => { f.style.opacity = "0"; }, 900); setTimeout(() => f.remove(), 1300);
+}
+/* 16 Dec 2026: a time picker next to the date, so the box sits at the right hour on the timeline (saved as "16.12.2026 14:00" in column J) */
+function timeBox(a, dateInput) {
+  const t = document.createElement("input"); t.type = "time"; t.value = planTime(a) ? planTime(a).padStart(5, "0") : ""; t.setAttribute("aria-label", "Plan time for " + a.name);
+  t.onchange = () => { const d = dateInput.value || todayISO(); write(a.id, {J: toSheet(d) + (t.value ? " " + t.value : ""), I: a.box === "today" && d !== todayISO() ? "day" : a.box}); };
+  return t;
 }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
@@ -771,10 +778,11 @@ function catRow(a, ctx, inTop) {
   const det = el("div", "cvdet"); det.hidden = true;
   const plan = toISO(a.plan) || (a.box === "today" ? todayISO() : "");
   const d = el("input"); d.type = "date"; d.value = plan; d.setAttribute("aria-label", "Plan date for " + a.name);
-  d.onchange = () => { if (d.value) tl.center = Date.parse(d.value + "T00:00:00Z"); write(a.id, d.value ? {J: toSheet(d.value), I: a.box === "today" && d.value !== todayISO() ? "day" : a.box} : {J: ""}); };
+  const tm = timeBox(a, d);
+  d.onchange = () => { if (d.value) tl.center = Date.parse(d.value + "T00:00:00Z"); write(a.id, d.value ? {J: toSheet(d.value) + (tm.value ? " " + tm.value : ""), I: a.box === "today" && d.value !== todayISO() ? "day" : a.box} : {J: ""}); };
   const lt = el("button", "", a.prio === "later" ? "Bring back from Later" : "Move to Later");
   lt.onclick = () => write(a.id, {P: a.prio === "later" ? "normal" : "later"});
-  det.append(el("span", "", plan ? "Planned: " + niceDate(plan) : "Not planned yet"), d, lt);
+  det.append(el("span", "", plan ? "Planned: " + niceDate(plan) + (planTime(a) ? " at " + planTime(a) : "") : "Not planned yet"), d, tm, lt);
   t.onclick = () => { det.hidden = !det.hidden; };
   r.append(main, det); return r;
 }
@@ -796,12 +804,13 @@ function openTopic(id, keepPlace) {
   for (const a of cats ? [] : open) {
     const r = el("div", "row"), t = el("div", "txt", a.name);
     const plan = toISO(a.plan) || (a.box === "today" ? todayISO() : "");
-    t.append(el("span", "meta", plan ? "Planned: " + niceDate(plan) : "Not planned yet"));
+    t.append(el("span", "meta", plan ? "Planned: " + niceDate(plan) + (planTime(a) ? " at " + planTime(a) : "") : "Not planned yet"));
     const ctl = el("div", "ctl");
     const star = el("button", "", isHigh(a) ? "★ Make normal" : "☆ Make high"); star.onclick = () => write(a.id, {P: isHigh(a) ? "normal" : "high"});
     const d = el("input"); d.type = "date"; d.value = plan; d.setAttribute("aria-label", "Plan date for " + a.name);
-    d.onchange = () => { if (d.value) tl.center = Date.parse(d.value + "T00:00:00Z"); write(a.id, d.value ? {J: toSheet(d.value), I: a.box === "today" && d.value !== todayISO() ? "day" : a.box} : {J: ""}); };
-    ctl.append(star, d); t.append(ctl); r.append(checkbox(a), t);
+    const tm = timeBox(a, d);
+    d.onchange = () => { if (d.value) tl.center = Date.parse(d.value + "T00:00:00Z"); write(a.id, d.value ? {J: toSheet(d.value) + (tm.value ? " " + tm.value : ""), I: a.box === "today" && d.value !== todayISO() ? "day" : a.box} : {J: ""}); };
+    ctl.append(star, d, tm); t.append(ctl); r.append(checkbox(a), t);
     $(isHigh(a) ? "highList" : "normalList").append(r);
   }
   // 16 Dec 2026: tasks finished today stay in their list with a green tick, at the bottom
@@ -976,11 +985,18 @@ function drawTimeline() {
     level = "Years"; const step = s >= 0.25 ? 1 : s >= 0.1 ? 2 : 5; let y = new Date(left).getUTCFullYear();
     for (; Date.UTC(y, 0, 1) <= right; y++) tick(Date.UTC(y, 0, 1), y % step === 0 ? 12 : 5, y % step === 0 ? String(y) : "", y % step === 0);
   }
+  // when zoomed in far, show the hours of each day too (every 6 hours, or every 3)
+  if (s >= 90) { const st = s >= 200 ? 6 : 12;
+    for (let ms = Math.floor(left / DAY) * DAY; ms <= right + DAY; ms += st * 3600e3) { const h = new Date(ms).getUTCHours(); if (!h) continue;
+      const x = xOf(ms, W); ctx.strokeStyle = P.line; ctx.lineWidth = .6; ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, base + 5); ctx.stroke();
+      ctx.font = "10px system-ui"; ctx.fillStyle = P.muted; ctx.fillText(String(h).padStart(2, "0") + ":00", x, base + 30); ctx.fillStyle = P.text; } }
   $("zoomLabel").textContent = level;
   // action boxes: planned = dotted, done = green; stacked so they never overlap
   const ev = current.actions.map(a => {
     const d = a.status === "done" ? toISO(a.doneDate) : (toISO(a.plan) || (a.box === "today" ? todayISO() : ""));
-    return d ? {a, ms: Date.parse(d + "T00:00:00Z") + DAY / 2, done: a.status === "done"} : null;
+    // 16 Dec 2026: a done task sits at the time it was finished (e.g. 09:59), not in the middle of the day
+    const hm = a.status === "done" ? doneTime(a) : planTime(a), off = hm ? (+hm.split(":")[0] * 60 + +hm.split(":")[1]) / 1440 * DAY : DAY / 2;
+    return d ? {a, ms: Date.parse(d + "T00:00:00Z") + off, done: a.status === "done"} : null;
   }).filter(Boolean).sort((p, q) => p.ms - q.ms);
   // 16 Dec 2026: when the timeline is squeezed (zoomed out), the boxes and their text get smaller too
   const k = Math.max(0.6, Math.min(1, s / 30)), fs = Math.round(12 * k * 10) / 10;
