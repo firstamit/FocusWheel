@@ -44,9 +44,9 @@ header h1{font-size:20px;margin:0}
 #stage.over{outline:4px solid #7fb070;outline-offset:2px}
 #stage h2{margin:0 0 4px;font:22px Georgia,serif;display:flex;justify-content:space-between;align-items:baseline}
 #stage h2 span{font:12px system-ui;color:#2c3e52}
-#planLink,#calLink{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#426f9b;margin-left:4px;flex:0 0 auto}
-#planLink:hover,#calLink:hover{background:#e3ecf6}#planLink svg,#calLink svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
-body.calm #planLink,body.calm #calLink{color:#8FB8C9}body.calm #planLink:hover,body.calm #calLink:hover{background:#2E4652}
+#planLink,#calLink,#allLink{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#426f9b;margin-left:4px;flex:0 0 auto}
+#planLink:hover,#calLink:hover,#allLink:hover{background:#e3ecf6}#planLink svg,#calLink svg,#allLink svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+body.calm #planLink,body.calm #calLink,body.calm #allLink{color:#8FB8C9}body.calm #planLink:hover,body.calm #calLink:hover,body.calm #allLink:hover{background:#2E4652}
 #stage h2{gap:4px}
 #todayList{flex:1;min-height:0;padding-right:4px}
 .empty{color:#2c3e52;font-size:13px;text-align:center;padding:24px 6px}
@@ -83,6 +83,7 @@ body.calm .ubar{background:#ffffff14}body.calm .ubar.ok i{background:#7FB89A}bod
 #topic[hidden],#wheel[hidden]{display:none}
 .tophead{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
 .tophead h2{margin:0;font-size:23px;flex:1}
+#allLink{background:none;border:0;padding:0;cursor:pointer}#todayTitle{cursor:pointer}#topic.alltl .topgrid{display:none}#topic.alltl #tl{height:max(420px,calc(100vh - 230px))}
 .topgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
 .boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
 .boxes .box{display:flex;flex-direction:column}
@@ -313,7 +314,7 @@ body.calm #tlPop{background:#1B1F25;color:#E3E6EA;border-color:#7D8693}
   <div id="arena">
     <div id="ring"></div>
     <div id="cards"></div>
-    <div id="stage"><h2>Today <span id="todayCount"></span><a id="planLink" href="dayplanner.html" title="Open My Day Planner (today's plan on the two clocks)" aria-label="Open My Day Planner"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="6"/><path d="M8 8.5V12l2 1.5"/><path d="M14.5 6.2A6 6 0 1 1 14.5 17.8"/><path d="M16 9.5V12l1.6 1.2"/></svg></a><a id="calLink" href="calendar.html" title="Open My Month Calendar" aria-label="Open My Month Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"/></svg></a></h2><div id="todayList" class="scrolly"></div></div>
+    <div id="stage"><h2><span id="todayTitle" role="button" tabindex="0" title="Open all topics on one timeline">Today</span> <span id="todayCount"></span><button id="allLink" type="button" title="All topics on one timeline (every day)" aria-label="Open all topics on one timeline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h20"/><path d="M6 17v-5M12 17V8M18 17v-7"/><rect x="3" y="8" width="6" height="4" rx="1"/><rect x="9" y="4" width="6" height="4" rx="1"/><rect x="15" y="6" width="6" height="4" rx="1"/></svg></button><a id="planLink" href="dayplanner.html" title="Open My Day Planner (today's plan on the two clocks)" aria-label="Open My Day Planner"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="6"/><path d="M8 8.5V12l2 1.5"/><path d="M14.5 6.2A6 6 0 1 1 14.5 17.8"/><path d="M16 9.5V12l1.6 1.2"/></svg></a><a id="calLink" href="calendar.html" title="Open My Month Calendar" aria-label="Open My Month Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"/></svg></a></h2><div id="todayList" class="scrolly"></div></div>
   </div>
 </section>
 
@@ -401,7 +402,7 @@ function parse() {
     if (!isTask || !["open", "done"].includes(a.status)) continue;
     let p = a.parent, seen = new Set(), topic = null;
     while (p && !seen.has(p)) { seen.add(p); topic = topics.find(t => t.id === p); if (topic) break; p = byId.get(p)?.parent; }
-    (topic || other).actions.push(a);
+    (topic || other).actions.push(a); a.topicName = (topic || other).name;
   }
   if (other.actions.length) topics.push(other);
 }
@@ -795,7 +796,22 @@ function catRow(a, ctx, inTop) {
 
 /* ---------- Topic screen ---------- */
 let current = null;
+/* 16 Dec 2026: one timeline for all topics: every day's planned and done tasks from every topic together (opened from the Today square) */
+const ALL = "__all";
+function openAll(keepPlace) {
+  current = {id: ALL, name: "All topics – one timeline", actions: topics.flatMap(t => t.actions)};
+  if (!keepPlace || view.topic !== ALL) tl.center = Date.parse(todayISO() + "T00:00:00Z") + DAY / 2;
+  view.topic = ALL; saveView();
+  $("wheel").hidden = true; $("topic").hidden = false; $("play").hidden = true; $("topic").classList.add("alltl");
+  $("topicName").textContent = current.name;
+  setMode(view.tlMode === "cal" ? "cal" : "tl");
+}
+$("allLink").onclick = e => { e.stopPropagation(); openAll(); };
+$("todayTitle").onclick = () => openAll();
+$("todayTitle").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openAll(); } };
 function openTopic(id, keepPlace) {
+  if (id === ALL) return openAll(keepPlace);
+  $("topic").classList.remove("alltl");
   current = topics.find(t => t.id === id);
   if (!current) { if (topics.length) { view.topic = null; saveView(); } return; }
   if (!keepPlace || view.topic !== id) { tl.center = Date.parse(todayISO() + "T00:00:00Z"); }
@@ -862,7 +878,7 @@ function renderCal() {
   }
   $("cal").replaceChildren(grid);
 }
-$("back").onclick = () => { view.topic = null; saveView(); $("topic").hidden = true; $("wheel").hidden = false; $("play").hidden = false; layout(); };
+$("back").onclick = () => { $("topic").classList.remove("alltl"); view.topic = null; saveView(); $("topic").hidden = true; $("wheel").hidden = false; $("play").hidden = false; layout(); };
 
 /* ---------- Timeline: smooth pan and zoom (zoom stays under your fingers) ---------- */
 const DAY = 86400000, cv = $("tl"), ctx = cv.getContext("2d");
@@ -1024,7 +1040,7 @@ function drawTimeline() {
   const lanes = [], bh = Math.round(26 * k), gap = 6; ctx.font = "600 " + fs + "px system-ui"; ctx.textBaseline = "middle"; tl.hits = [];
   for (const e of ev) {
     const x = xOf(e.ms, W); if (x < -260 || x > W + 260) continue;
-    const label = (e.done ? "✓ " : isHigh(e.a) ? "★ " : "") + e.a.name + (e.done && doneTime(e.a) ? " · " + doneTime(e.a) : "");
+    const label = (e.done ? "✓ " : isHigh(e.a) ? "★ " : "") + (current.id === ALL && e.a.topicName ? e.a.topicName + ": " : "") + e.a.name + (e.done && doneTime(e.a) ? " · " + doneTime(e.a) : "");
     const bw = Math.min(220 * k, ctx.measureText(label).width + 16 * k);
     let lane = 0; while (lanes[lane] != null && x - bw / 2 < lanes[lane] + gap) lane++; lanes[lane] = x + bw / 2;
     const y = base - 22 - bh - lane * (bh + gap); if (y < 24) continue;
