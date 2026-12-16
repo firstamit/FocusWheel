@@ -867,11 +867,13 @@ function xOf(ms, W) { return W / 2 + (ms - tl.center) / DAY * tl.ppd; }
 function msOf(x, W) { return tl.center + (x - W / 2) / tl.ppd * DAY; }
 function zoomAt(factor, x) {
   const W = cv.clientWidth, at = msOf(x, W);
-  tl.ppd = Math.max(0.05, Math.min(240, tl.ppd * factor));
+  tl.ppd = Math.max(0.05, Math.min(ZMAX, tl.ppd * factor));
   tl.center = at - (x - W / 2) / tl.ppd * DAY;
   view.pxPerDay = tl.ppd; saveView(); drawTimeline();
 }
-function animateZoom(factor) { tl.target = {ppd: Math.max(0.05, Math.min(240, tl.ppd * factor))}; }
+function animateZoom(factor) { tl.target = {ppd: Math.max(0.05, Math.min(ZMAX, tl.ppd * factor))}; }
+/* 16 Dec 2026: zoom in much further, down to 15-minute marks (one hour = about 480 px at most) */
+const ZMAX = 24 * 480;
 cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, e.clientX); tl.vel = 0; tl.target = null; panLast = {x: e.clientX, t: performance.now()}; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = {d: Math.abs(a - b), ppd: tl.ppd}; } });
 cv.addEventListener("pointermove", e => {
   if (!ptrs.has(e.pointerId)) return;
@@ -994,10 +996,11 @@ function drawTimeline() {
     for (; Date.UTC(y, 0, 1) <= right; y++) tick(Date.UTC(y, 0, 1), y % step === 0 ? 12 : 5, y % step === 0 ? String(y) : "", y % step === 0);
   }
   // when zoomed in far, show the hours of each day too (every 6 hours, or every 3)
-  if (s >= 90) { const st = s >= 200 ? 6 : 12;
-    for (let ms = Math.floor(left / DAY) * DAY; ms <= right + DAY; ms += st * 3600e3) { const h = new Date(ms).getUTCHours(); if (!h) continue;
-      const x = xOf(ms, W); ctx.strokeStyle = P.line; ctx.lineWidth = .6; ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, base + 5); ctx.stroke();
-      ctx.font = "10px system-ui"; ctx.fillStyle = P.muted; ctx.fillText(String(h).padStart(2, "0") + ":00", x, base + 30); ctx.fillStyle = P.text; } }
+  if (s >= 90) { // pick the step (in minutes) so labels are at least about 55 px apart
+    const pxPerMin = s / 1440, st = [720, 360, 180, 60, 30, 15].filter(m => m * pxPerMin >= 55).pop() || 720;
+    for (let ms = Math.floor(left / (st * 60e3)) * st * 60e3; ms <= right + st * 60e3; ms += st * 60e3) { const d = new Date(ms), h = d.getUTCHours(), m = d.getUTCMinutes(); if (!h && !m) continue;
+      const x = xOf(ms, W); ctx.strokeStyle = P.line; ctx.lineWidth = m ? .4 : .7; ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, base + (m ? 4 : 6)); ctx.stroke();
+      ctx.font = (s > 2000 ? "11px" : "10px") + " system-ui"; ctx.fillStyle = P.muted; ctx.fillText(String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0"), x, base + 30); ctx.fillStyle = P.text; } }
   $("zoomLabel").textContent = level;
   // action boxes: planned = dotted, done = green; stacked so they never overlap
   const ev = current.actions.map(a => {
