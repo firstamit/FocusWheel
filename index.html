@@ -279,6 +279,11 @@ body.calm .cvdet{color:#A3ACB8}
 body.calm .cvdet input[type=date]{background:#252A31;color:#E3E6EA;border-color:#353C46;color-scheme:dark}
 body.calm .cvhint,body.calm .cvlater{color:#A3ACB8}
 body.calm .cvlater{background:transparent;border:0}
+.flybox{position:fixed;z-index:50;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 10px;border-radius:8px;font:600 13px system-ui;background:#cfe8c8;color:#1d3b17;border:1.5px solid #3f7a35;box-shadow:0 6px 18px #0004;pointer-events:none;transition:transform .85s cubic-bezier(.3,.7,.3,1),opacity .35s}
+body.calm .flybox{background:#1F2B21;color:#A8D5A2;border-color:#A8D5A2}
+#tlPop{position:fixed;z-index:40;max-width:320px;padding:10px 12px;border-radius:10px;background:#fff;color:#111;border:1px solid #40546c;box-shadow:0 8px 24px #0003;font:13px/1.45 system-ui}
+body.calm #tlPop{background:#1B1F25;color:#E3E6EA;border-color:#7D8693}
+#tlPop b{display:block;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -336,6 +341,7 @@ body.calm .cvlater{background:transparent;border:0}
 </section>
 </main>
 <div id="ghost" hidden></div>
+<div id="tlPop" hidden></div>
 
 <script>
 /* ======================================================================
@@ -375,7 +381,7 @@ const niceDate = iso => iso ? new Date(iso + "T12:00:00Z").toLocaleDateString("e
 function parse() {
   items = rows.slice(1).map((r, i) => ({
     row: i + 2, id: r[0] || "", parent: r[1] || "", name: r[2] || "", type: r[3] || "", status: r[4] || "",
-    doneDate: r[5] || "", created: r[6] || "", gap: Number(r[17]) || 0, order: Number(r[7]) || 0, box: r[8] || "", plan: r[9] || "", prio: r[15] || "", mapNode: r[16] || "", cat: r[18] || "", person: String(r[19] || "").trim().toLowerCase()
+    doneDate: r[5] || "", note: r[11] || "", created: r[6] || "", gap: Number(r[17]) || 0, order: Number(r[7]) || 0, box: r[8] || "", plan: r[9] || "", prio: r[15] || "", mapNode: r[16] || "", cat: r[18] || "", person: String(r[19] || "").trim().toLowerCase()
   })).filter(x => x.id);
   const byId = new Map(items.map(x => [x.id, x]));
   topics = items.filter(x => x.type === "category" && x.status === "open" && !x.parent)
@@ -467,7 +473,10 @@ async function write(id, changes) {
     await loadData();
   } catch (e) { status(e.message); renderAll(); }
 }
-const setDone = (a, done) => write(a.id, {E: done ? "done" : "open", F: done ? toSheet(todayISO()) : ""});
+const nowHM = () => new Date().toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"});
+/* 16 Dec 2026: the done date also keeps the time ("16.12.2026 11:58") so the timeline can show when it was finished */
+const setDone = (a, done) => write(a.id, {E: done ? "done" : "open", F: done ? toSheet(todayISO()) + " " + nowHM() : ""});
+const doneTime = a => (String(a.doneDate || "").match(/\b(\d{1,2}:\d{2})\b/) || [])[1] || "";
 const addToday = a => write(a.id, {I: "today", J: toSheet(todayISO())});
 const removeToday = a => write(a.id, toISO(a.plan) === todayISO() ? {I: "", J: ""} : {I: ""});
 
@@ -484,7 +493,17 @@ $("play").onclick = () => { playing = !playing; updateConnect(); };
 /* ---------- Small helpers to build rows ---------- */
 function checkbox(a) {
   const c = document.createElement("input"); c.type = "checkbox"; c.checked = a.status === "done";
-  c.setAttribute("aria-label", "Done: " + a.name); c.onchange = () => setDone(a, c.checked); return c;
+  c.setAttribute("aria-label", "Done: " + a.name); c.onchange = () => { if (c.checked) flyToTimeline(c, a); setDone(a, c.checked); }; return c;
+}
+/* 16 Dec 2026: a finished task flies as a small green box from its checkbox to today on the topic's timeline */
+function flyToTimeline(from, a) {
+  if ($("topic").hidden || !cv.clientWidth || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const s = from.getBoundingClientRect(), c = cv.getBoundingClientRect();
+  const tx = c.left + xOf(Date.parse(todayISO() + "T00:00:00Z") + DAY / 2, cv.clientWidth), ty = c.top + cv.clientHeight - 52 - 48;
+  const f = el("div", "flybox", "✓ " + a.name); document.body.append(f);
+  f.style.left = s.left + "px"; f.style.top = s.top + "px";
+  requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transform = `translate(${tx - s.left - f.offsetWidth / 2}px, ${ty - s.top}px) scale(.85)`; }));
+  setTimeout(() => { f.style.opacity = "0"; }, 900); setTimeout(() => f.remove(), 1300);
 }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
@@ -842,6 +861,18 @@ cv.addEventListener("pointermove", e => {
     drawTimeline();
   }
 });
+let tapStart = null;
+cv.addEventListener("pointerdown", e => { tapStart = {x: e.clientX, y: e.clientY}; $("tlPop").hidden = true; });
+cv.addEventListener("pointerup", e => {
+  if (!tapStart || Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) > 6) return;
+  const b = cv.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top;
+  const h = (tl.hits || []).find(q => px >= q.x && px <= q.x + q.w && py >= q.y && py <= q.y + q.h); if (!h) return;
+  const a = h.a, p = $("tlPop"); p.innerHTML = "";
+  p.append(el("b", "", a.name), el("div", "", a.status === "done" ? "Done " + toSheet(toISO(a.doneDate)) + (doneTime(a) ? " at " + doneTime(a) : "") : "Planned " + (toSheet(toISO(a.plan)) || "today")));
+  if (a.note) p.append(el("div", "", a.note));
+  p.hidden = false; p.style.left = Math.min(innerWidth - 330, Math.max(8, e.clientX - 40)) + "px"; p.style.top = Math.max(8, e.clientY - p.offsetHeight - 12) + "px";
+});
+document.addEventListener("pointerdown", e => { if (e.target !== cv && !$("tlPop").contains(e.target)) $("tlPop").hidden = true; });
 const ptrUp = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (ptrs.size === 1) panLast = {x: [...ptrs.values()][0], t: performance.now()}; };
 cv.addEventListener("pointerup", ptrUp); cv.addEventListener("pointercancel", ptrUp);
 cv.addEventListener("wheel", e => { e.preventDefault(); const box = cv.getBoundingClientRect();
@@ -903,11 +934,13 @@ function drawTimeline() {
     const d = a.status === "done" ? toISO(a.doneDate) : (toISO(a.plan) || (a.box === "today" ? todayISO() : ""));
     return d ? {a, ms: Date.parse(d + "T00:00:00Z") + DAY / 2, done: a.status === "done"} : null;
   }).filter(Boolean).sort((p, q) => p.ms - q.ms);
-  const lanes = [], bh = 26, gap = 6; ctx.font = "600 12px system-ui"; ctx.textBaseline = "middle";
+  // 16 Dec 2026: when the timeline is squeezed (zoomed out), the boxes and their text get smaller too
+  const k = Math.max(0.6, Math.min(1, s / 30)), fs = Math.round(12 * k * 10) / 10;
+  const lanes = [], bh = Math.round(26 * k), gap = 6; ctx.font = "600 " + fs + "px system-ui"; ctx.textBaseline = "middle"; tl.hits = [];
   for (const e of ev) {
     const x = xOf(e.ms, W); if (x < -260 || x > W + 260) continue;
-    const label = (e.done ? "✓ " : isHigh(e.a) ? "★ " : "") + e.a.name;
-    const bw = Math.min(220, ctx.measureText(label).width + 16);
+    const label = (e.done ? "✓ " : isHigh(e.a) ? "★ " : "") + e.a.name + (e.done && doneTime(e.a) ? " · " + doneTime(e.a) : "");
+    const bw = Math.min(220 * k, ctx.measureText(label).width + 16 * k);
     let lane = 0; while (lanes[lane] != null && x - bw / 2 < lanes[lane] + gap) lane++; lanes[lane] = x + bw / 2;
     const y = base - 22 - bh - lane * (bh + gap); if (y < 24) continue;
     ctx.strokeStyle = e.done ? P.done : P.line; ctx.lineWidth = 1.2;
@@ -915,7 +948,7 @@ function drawTimeline() {
     ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, y + bh); ctx.stroke();
     ctx.fillStyle = e.done ? P.doneFill : P.planFill; ctx.fillRect(x - bw / 2, y, bw, bh); ctx.strokeRect(x - bw / 2, y, bw, bh); ctx.setLineDash([]);
     ctx.fillStyle = P.text; let t = label; while (t.length > 2 && ctx.measureText(t).width > bw - 10) t = t.slice(0, -2) + "…";
-    ctx.fillText(t, x, y + bh / 2);
+    ctx.fillText(t, x, y + bh / 2); tl.hits.push({x: x - bw / 2, y, w: bw, h: bh, a: e.a});
     ctx.fillStyle = e.done ? P.done : P.line; ctx.beginPath(); ctx.arc(x, base, 3.5, 0, Math.PI * 2); ctx.fill();
   }
   ctx.textBaseline = "alphabetic";
