@@ -420,7 +420,7 @@ function connect() {
   if (DEMO) return;
   if (!window.google?.accounts?.oauth2) { status("Google sign-in is still loading. Try again in a moment."); return; }
   tokenClient = tokenClient || google.accounts.oauth2.initTokenClient({
-    client_id: CLIENT_ID, scope: "https://www.googleapis.com/auth/spreadsheets",
+    client_id: CLIENT_ID, scope: "https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.readonly",
     callback: r => {
       if (r.error) { status("Sign-in failed: " + r.error); return; }
       token = r.access_token;

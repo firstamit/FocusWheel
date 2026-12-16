@@ -30,8 +30,11 @@ h1{font-size:clamp(24px,3.2vw,34px);margin:10px 0 2px}
 .sec .tp{background:#2a2410;color:#FAC775}.sec .ta{background:#10261a;color:#7EE787}
 .note{color:var(--mut);font-size:14px;margin:4px 0 0}
 .views{display:flex;align-items:stretch}.view{overflow:hidden}.vL{flex:0 0 50%}.vR{flex:1 1 0}.divider{flex:0 0 26px;width:26px;background:none;cursor:col-resize;position:relative;touch-action:none}.divider::before{content:"";position:absolute;left:12px;top:0;bottom:0;width:2px;background:#3a3a40;border-radius:2px}.divider span{position:absolute;left:3px;top:50%;width:20px;height:56px;margin-top:-28px;border-radius:10px;background:#26262b;border:1px solid #4a4a52;display:flex;align-items:center;justify-content:center;color:#a3a3a3;font-size:12px}.divider:hover span,.divider:focus span{border-color:#8a8a93;color:#f2f2f2}[hidden]{display:none!important}
-svg.clk{display:block;width:100%;height:auto;touch-action:pan-x pan-y;cursor:grab;border:1px solid #1f1f23;border-radius:14px}
-#secAct svg.clk{border-color:#1d3a27}
+/* 16 Dec 2026: curved clock removed from view; only the box clock is shown, full width */
+.views .vR,.views .divider{display:none!important}.views .vL{flex:1 1 100%!important;width:100%!important;max-width:100%!important}
+/* 16 Dec 2026: no frame; the clocks fill the whole screen height below the buttons, and the whole drawing always fits */
+svg.clk{display:block;width:100%;height:calc(100vh - 190px);min-height:420px;touch-action:pan-x pan-y;cursor:grab;border:0}
+
 .vhr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.zb{display:flex;gap:6px}.z{min-width:44px;justify-content:center}
 .vh{font-size:20px;margin:14px 0 6px;white-space:nowrap}
 .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
@@ -44,6 +47,8 @@ svg.clk{display:block;width:100%;height:auto;touch-action:pan-x pan-y;cursor:gra
 .datel select{font:inherit;font-size:16px;background:transparent;color:inherit;border:0;padding:2px}
 .datel select option{color:#111}
 [hidden]{display:none!important}
+#atl{margin-top:14px}#atlCv{display:block;width:100%;height:min(520px,65vh);min-height:340px;background:#141416;border:1px solid #2e2e32;border-radius:14px;touch-action:none;cursor:grab}
+#atlView{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px}#atlView.open{display:flex}#atlView img{max-width:100%;max-height:75vh;border-radius:10px}
 </style>
 </head>
 <body>
@@ -92,11 +97,17 @@ svg.clk{display:block;width:100%;height:auto;touch-action:pan-x pan-y;cursor:gra
       <div class="view vR"><div class="vhr"><h3 class="vh">Curved clock</h3><span class="zb"><button class="b z" data-t="clkAcur" data-z="in" aria-label="Zoom in">+</button><button class="b z" data-t="clkAcur" data-z="out" aria-label="Zoom out">−</button><button class="b z" data-t="clkAcur" data-z="reset">Reset</button></span></div><svg class="clk" id="clkAcur" viewBox="0 0 2600 1640" role="img" aria-label="Actual, curved clock"></svg></div>
     </div>
     <div class="list" id="listA" hidden></div>
+    <div id="atl" hidden>
+      <div class="vhr"><h3 class="vh">Day timeline <span class="tag ta">photos, water, walks</span></h3><span class="zb"><button class="b" id="atlOut" aria-label="Zoom out">−</button><button class="b" id="atlDay">Whole day</button><button class="b" id="atlIn" aria-label="Zoom in">+</button></span></div>
+      <canvas id="atlCv"></canvas>
+      <p class="sub">Tap a photo to see it big · Drag to move · Pinch or scroll to zoom</p>
+    </div>
     </div>
     <div class="empty" id="actEmpty" hidden>Nothing logged yet for this day. Tell Claude what you did and when, and it will be added here.</div>
   </section>
   </div>
 </div>
+<div id="atlView"><img id="atlBig" alt=""><div id="atlTxt"></div><button class="b" id="atlClose">Close</button></div>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 {
@@ -114,7 +125,7 @@ const gate=document.getElementById('gate'),gateMsg=document.getElementById('gate
 function showGate(msg){gate.hidden=false;gateMsg.textContent=msg||'';document.getElementById('main').hidden=true;}
 function connect(){
   if(!window.google?.accounts?.oauth2){gateMsg.textContent='Google sign-in is still loading. Try again in a moment.';return;}
-  tokenClient=tokenClient||google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/spreadsheets',
+  tokenClient=tokenClient||google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.readonly',
     callback:r=>{if(r.error){gateMsg.textContent='Sign-in failed: '+r.error;return;}token=r.access_token;
       try{localStorage.setItem('fw.token',JSON.stringify({token,exp:Date.now()+(Number(r.expires_in||3600)-60)*1000}));}catch(e){}load();},
     error_callback:e=>gateMsg.textContent='Sign-in did not finish: '+(e.message||e.type)});
@@ -148,6 +159,7 @@ async function load(){
       PLANS[k]=plan;}}
   // a block with loops shows its steps as the loops joined together
   Object.values(PLANS).forEach(p=>p.forEach(B=>{if(B.loops)B.steps=B.loops.flat();}));
+  Object.values(ACTUAL).forEach(a=>(a.blocks||[]).forEach(B=>{if(B.loops)B.steps=B.loops.flat();if(!B.steps)B.steps=[];}));
   if(!Object.keys(PLANS).length&&!Object.keys(ACTUAL).length){showGate('The sheet tab "Day Planner Data" has no rows yet.');return;}
   gate.hidden=true;document.getElementById('main').hidden=false;
   document.querySelectorAll('.priv').forEach(e=>e.hidden=false);
@@ -235,11 +247,17 @@ function placeLoop(W,x,y,ux,uy,start,base,steps,cnt,own){
   {const d=best.disc;let hr=d[2];best.rects.forEach(r=>{hr=Math.max(hr,Math.hypot(r[0]-d[0],r[1]-d[1])+Math.hypot(r[2],r[3])/2);});HALOS.push([d[0],d[1],hr+10]);}
   W.rects.push(...best.rects);W.discs.push(best.disc);W.segs.push(best.stem);return best;}
 const occOf=W=>W.rects.map(r=>[r[0],r[1],Math.hypot(r[2],r[3])/2]).concat(W.discs.map(d=>[d[0],d[1],d[2]]));
+const PHOTO=new Map();let PHN=0,PHT=0,CURWATER=[];
 const drawLoop=(out,B,ox,oy,ux,uy,lr,mk,placed)=>{
   const lx=ox+ux*lr, ly=oy+uy*lr, base=Math.atan2(oy-ly,ox-lx), n=(B.total||B.steps.length)+1;
   const Q=i=>[lx+lr*Math.cos(base+i*2*Math.PI/n),ly+lr*Math.sin(base+i*2*Math.PI/n)];
   // an open loop (B.total set) draws arrows only up to the last step done, so the circle stays half-finished
   const nArc=B.total?B.steps.length:n;
+  // 16 Dec 2026: a block with a photo (B.img = Google Drive file id) shows the photo inside its circle
+  if(B.img){const u=PHOTO.get(B.img);if(u){const cid='ph'+(++PHN);const pr=lr*0.78;
+      out.s+=`<clipPath id="${cid}"><circle cx="${f(lx)}" cy="${f(ly)}" r="${f(pr)}"/></clipPath><image href="${u}" x="${f(lx-pr)}" y="${f(ly-pr)}" width="${f(pr*2)}" height="${f(pr*2)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${cid})"/><circle cx="${f(lx)}" cy="${f(ly)}" r="${f(pr)}" fill="none" stroke="${B.c||'#d0d0d0'}" stroke-width="2"/>`;}
+    else if(!PHOTO.has(B.img)){PHOTO.set(B.img,null);ATL.driveUrl&&ATL.driveUrl(B.img).then(x=>{if(x){PHOTO.set(B.img,x);clearTimeout(PHT);PHT=setTimeout(()=>showDay(DAY),50);}});}}
+  if(B.icon&&!B.img)out.s+=`<text x="${f(lx)}" y="${f(ly+lr*0.25)}" text-anchor="middle" font-size="${f(lr*0.8)}">${esc(B.icon)}</text>`;
   for(let i=0;i<nArc;i++){const [x1,y1]=Q(i+0.22),[x2,y2]=Q(i+0.78);out.s+=`<path d="M${f(x1)} ${f(y1)}A${lr} ${lr} 0 0 1 ${f(x2)} ${f(y2)}" fill="none" stroke="#d0d0d0" stroke-width="2" marker-end="url(#${mk})"/>`;}
   B.steps.forEach((st,i)=>{const [sx,sy]=Q(i+1);const parts=wrapStep(st);
     const [w,h]=stepSize(st);
@@ -289,6 +307,13 @@ const o={s:marker(mk)}; let id=0; const CL=[{cx:L.cx,cy:L.cy,r:RAD+BW/2+10},{cx:
   for(let i=0;i<12;i++){const [tx,ty]=P(k,i,k.r-BW/2-28);o.s+=`<text x="${f(tx)}" y="${f(ty+6)}" text-anchor="middle" fill="#a3a3a3" font-size="19">${hourLabel(k,pm,i)}</text>`;}
   o.s+=`<text x="${k.cx}" y="${k.cy-6}" text-anchor="middle" fill="#f2f2f2" font-size="34" font-weight="700">${pm?'NIGHT':'DAY'}</text><text x="${k.cx}" y="${k.cy+26}" text-anchor="middle" fill="#a3a3a3" font-size="19">${pm?'18:00 – 6:00':'6:00 – 18:00'}</text>`;
 });
+// 16 Dec 2026: glasses of water stick out of the clock like pointers, at the time I drank them (actual only)
+if(sx==='A'&&CURWATER.length)CURWATER.forEach(w=>{const k=(w.at>=6&&w.at<18)?L:R,[x0,y0]=P(k,w.at,k.r+BW/2+2),[x1,y1]=P(k,w.at,k.r+BW/2+70);
+  o.s+=`<line x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}" stroke="#58a6ff" stroke-width="2"/>`;
+  const amt=Math.max(0.25,Math.min(4,w.glasses||1)),n=Math.ceil(amt),gw=22,gh=30,tot=n*gw+(n-1)*6;
+  for(let i=0;i<n;i++){const gx=x1-tot/2+i*(gw+6),gy=y1-gh/2,fl=Math.min(1,amt-i),wh=gh*0.72*fl,ins=3;
+    o.s+=`<path d="M${f(gx+ins+(gw-2*ins)*0)} ${f(gy+gh-wh)}L${f(gx+gw-ins*(wh/gh))} ${f(gy+gh-wh)}L${f(gx+gw-ins)} ${f(gy+gh)}L${f(gx+ins)} ${f(gy+gh)}Z" fill="#58a6ff" fill-opacity=".6"/><path d="M${f(gx)} ${f(gy)}L${f(gx+gw)} ${f(gy)}L${f(gx+gw-ins)} ${f(gy+gh)}L${f(gx+ins)} ${f(gy+gh)}Z" fill="none" stroke="#cfe6ff" stroke-width="2"/>`;}
+  o.s+=`<text x="${f(x1)}" y="${f(y1+gh/2+18)}" text-anchor="middle" fill="#a3a3a3" font-size="14">${fmt(w.at)}</text>`;});
 blocks.forEach(B=>{
   const k=K(B),r1=k.r-BW/2,r2=k.r+BW/2;
   o.s+=`<path d="${band(k,B.from,B.to,r1,r2)}" fill="#141416" stroke="${B.c}" stroke-width="2.5" ${B.g?'stroke-dasharray="7 5"':''}/>`;
@@ -297,7 +322,7 @@ blocks.forEach(B=>{
   o.s+=`<path id="${nm}" d="${arc(k,B.from,B.to,low?k.r-1:k.r+7,low)}" fill="none"/><path id="${tm}" d="${arc(k,B.from,B.to,low?k.r+17:k.r-13,low)}" fill="none"/>`;
   o.s+=`<text fill="${B.g?'#c8c8cf':'#f2f2f2'}" font-size="${short?14:17}" font-weight="700"><textPath href="#${nm}" startOffset="50%" text-anchor="middle">${esc(B.name)}${B.g?' ?':''}</textPath></text>`;
   if(!short) o.s+=`<text fill="#a3a3a3" font-size="13"><textPath href="#${tm}" startOffset="50%" text-anchor="middle">${fmt(B.from)} – ${fmt(B.to)}</textPath></text>`;
-  if(B.loops){const a0=A(mid);const [ex0,ey0]=P(k,mid,r2);B.loops.forEach((st,j)=>{const ang=a0+(j?0.75:-0.75),S={steps:st,c:B.c},q=placeLoop(W2,ex0,ey0,Math.cos(ang),Math.sin(ang),0,70,st);
+  if(B.loops){const a0=A(mid);const [ex0,ey0]=P(k,mid,r2);B.loops.forEach((st,j)=>{const ang=a0+(j?0.75:-0.75),S={steps:st,c:B.c,img:j===(B.imgLoop||0)?B.img:undefined,icon:j===(B.imgLoop||0)?B.icon:undefined},q=placeLoop(W2,ex0,ey0,Math.cos(ang),Math.sin(ang),0,70,st);
     o.s+=`<line x1="${f(ex0)}" y1="${f(ey0)}" x2="${f(q.ox)}" y2="${f(q.oy)}" stroke="${B.c}" stroke-width="2"/><circle cx="${f(q.ox)}" cy="${f(q.oy)}" r="6" fill="${B.c}"/>`;drawLoop(o,S,q.ox,q.oy,q.vx,q.vy,q.lr,mk);});return;}
   // 16 Dec 2026: a block with only one item (or none) gets no circle
   if(B.steps.length<=1&&!B.total) return;
@@ -334,6 +359,13 @@ blocks.forEach(B=>{const k=K(B),gap=0;
 let capS='';
 const placed=[[LC.cx,LC.cy,230,90],[RC.cx,RC.cy,230,90]];
 const later=[], CLK=[LC,RC], W={clocks:[{cx:LC.cx,cy:LC.cy,r:LC.r+PIPE/2+6},{cx:RC.cx,cy:RC.cy,r:RC.r+PIPE/2+6}],rects:[],discs:[],segs:[]};
+// 16 Dec 2026: glasses of water stick out of the clock like pointers, at the time I drank them (actual only)
+if(sx==='A'&&CURWATER.length)CURWATER.forEach(w=>{const k=(w.at>=6&&w.at<18)?LC:RC,[x0,y0]=P(k,w.at,k.r+PIPE/2+2),[x1,y1]=P(k,w.at,k.r+PIPE/2+95);
+  const amt=Math.max(0.25,Math.min(4,w.glasses||1)),n=Math.ceil(amt),gw=24,gh=32,tot=n*gw+(n-1)*6;
+  capS+=`<line x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}" stroke="#58a6ff" stroke-width="2.4"/>`;
+  for(let i=0;i<n;i++){const gx=x1-tot/2+i*(gw+6),gy=y1-gh/2,fl=Math.min(1,amt-i),wh=gh*0.72*fl,ins=4;
+    capS+=`<path d="M${f(gx+ins*(1-wh/gh))} ${f(gy+gh-wh)}L${f(gx+gw-ins*(1-wh/gh))} ${f(gy+gh-wh)}L${f(gx+gw-ins)} ${f(gy+gh)}L${f(gx+ins)} ${f(gy+gh)}Z" fill="#58a6ff" fill-opacity=".65"/><path d="M${f(gx)} ${f(gy)}L${f(gx+gw)} ${f(gy)}L${f(gx+gw-ins)} ${f(gy+gh)}L${f(gx+ins)} ${f(gy+gh)}Z" fill="#0b0b0c" fill-opacity=".01" stroke="#cfe6ff" stroke-width="2"/>`;}
+  placed.push([x1,y1,tot+20,gh+20]);W.rects.push([x1,y1,tot+20,gh+20]);});
 const bl=blocks.map(B=>B.steps.length||B.cont?B:Object.assign({},B,{steps:[B.name]}));
 const lrOf=B=>{const s=B.total||B.steps.length;return Math.max(130,30*(s+1)+30);};
 const groups=[];
@@ -349,7 +381,7 @@ const boxSvg=(x,y,w,B,name,from,to,onLine,k,tm,sc=1)=>{const BH0=BH;{const BH=BH
 }};
 const loopFrom=(B,x,y,ux,uy,half,own)=>{if(B.cont)return;if(!B.loops&&B.steps.length<=1&&!B.total)return;const one=(S,vx0,vy0,base)=>{const q=placeLoop(W,x,y,vx0,vy0,half,base,S.steps,S.total,own);
     o.s+=`<line x1="${f(q.stem[0])}" y1="${f(q.stem[1])}" x2="${f(q.ox)}" y2="${f(q.oy)}" stroke="${S.c}" stroke-width="2"/><circle cx="${f(q.ox)}" cy="${f(q.oy)}" r="6" fill="${S.c}"/>`;drawLoop(o,S,q.ox,q.oy,q.vx,q.vy,q.lr,mk);};
-  if(B.loops){B.loops.forEach((st,j)=>{const an=Math.atan2(uy,ux)+(j?0.75:-0.75);one({steps:st,c:B.c},Math.cos(an),Math.sin(an),half+70);});return;}
+  if(B.loops){B.loops.forEach((st,j)=>{const an=Math.atan2(uy,ux)+(j?0.75:-0.75);one({steps:st,c:B.c,img:j===(B.imgLoop||0)?B.img:undefined,icon:j===(B.imgLoop||0)?B.icon:undefined},Math.cos(an),Math.sin(an),half+70);});return;}
   one(B,ux,uy,half+30);};
 // pass 1: every box that sits on or just outside the clock line is known before anything else is placed
 const geo=new Map();
@@ -392,6 +424,88 @@ if(!LOOPFAIL)break;}
 }
 const listHtml=bl=>bl.map(B=>`<div class="it" style="--c:${B.c}"><b>${esc(B.name)}${B.g?' <span class="t">(guessed time)</span>':''}</b><span class="t">${B.k} · ${fmt(B.from)} – ${fmt(B.to)}</span>${B.steps.length?'<ol>'+B.steps.map((t,i)=>'<li>'+esc(t)+(B.sub&&B.sub[i]?' <span class="t">→ '+esc(B.sub[i].join(', '))+'</span>':'')+'</li>').join('')+'</ol>':''}</div>`).join('');
 
+
+// ---------- 16 Dec 2026: Day timeline in the Actual section (same zoom rules as My Meal Photos) ----------
+// act.items: [{type:"photo"|"water"|"walk", from:hour, to:hour (optional), kind, note, img:"asset id", glasses}]
+// One row only. Each box is limited only by its two neighbours, so it shrinks when crowded and grows to full size when zoomed in.
+const ATL={cv:document.getElementById('atlCv'),items:[],day:null,center:0,ppd:1,target:null,vel:0,hits:[],thumbs:new Map()};
+(function(){const A=ATL,cv=A.cv,ctx=cv.getContext('2d'),DAYMS=86400000,MAXK=1280/86;
+ const P={line:"#4A5361",text:"#E6EDF3",muted:"#A3ACB8",photo:"#3fb950",water:"#58a6ff",walk:"#56d4bc"};
+ const pad=n=>String(n).padStart(2,'0'),hhmm=h=>{const m=Math.round(h*60);return pad(Math.floor(m/60)%24)+':'+pad(m%60)};
+ const msH=h=>Date.parse(A.day+'T00:00:00Z')+h*3600e3;
+ const xOf=(ms,W)=>W/2+(ms-A.center)/DAYMS*A.ppd, msOf=(x,W)=>A.center+(x-W/2)/A.ppd*DAYMS;
+ function fitDay(){const W=cv.clientWidth||800;const it=A.items;if(!it.length)return;let a=Math.min(...it.map(i=>i.from)),b=Math.max(...it.map(i=>i.to||i.from));a=Math.max(0,a-0.75);b=Math.min(24,b+0.75);
+   A.target={center:msH((a+b)/2),ppd:Math.max(60,(W-40)/((b-a)/24))};}
+ A.show=(day,items)=>{A.day=day;A.items=(items||[]).filter(i=>i&&typeof i.from==='number');document.getElementById('atl').hidden=!A.items.length;
+   if(!A.items.length)return;const W=cv.clientWidth||800;let a=Math.min(...A.items.map(i=>i.from)),b=Math.max(...A.items.map(i=>i.to||i.from));a=Math.max(0,a-0.75);b=Math.min(24,b+0.75);
+   A.center=msH((a+b)/2);A.ppd=Math.max(60,(W-40)/((b-a)/24));A.target=null;draw();};
+ // photos live in my own Google Drive (folder "Meal Photos") and load with MY Google sign-in (Drive, read only),
+ // so nobody else who opens this page can see them
+ const findB64=o=>{if(!o)return null;if(typeof o==='string'){if(o.length>200&&/^[A-Za-z0-9+/=\s]+$/.test(o.slice(0,200)))return o;try{return findB64(JSON.parse(o))}catch(e){return null}}
+   if(typeof o==='object'){for(const v of Object.values(o)){const r=findB64(v);if(r)return r}}return null};
+ A.urls=new Map();A.driveUrl=id=>driveUrl(id);
+ async function driveUrl(id){if(A.urls.has(id))return A.urls.get(id);const pr=(async()=>{if(!token)return null;
+   const res=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(id)+'?alt=media',{headers:{Authorization:'Bearer '+token}});
+   if(!res.ok)return null;return URL.createObjectURL(await res.blob())})().catch(()=>null);
+   A.urls.set(id,pr);return pr}
+ const thumb=id=>{let t=A.thumbs.get(id);if(!t){t=new Image();t.onload=draw;A.thumbs.set(id,t);driveUrl(id).then(u=>{if(u)t.src=u})}return t.complete&&t.naturalWidth?t:null};
+ const rr=(x,y,w,h,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()};
+ function glasses(cx,top,w,h,n){const amt=Math.max(0.25,Math.min(4,n));n=Math.ceil(amt);const gw=Math.min(w*0.42,(w-8)/n-4),gh=Math.min(h*0.8,gw*1.35),gap=(w-n*gw)/(n+1);
+   for(let i=0;i<n;i++){const x0=cx-w/2+gap+i*(gw+gap),y0=top+(h-gh)/2,ins=gw*0.14;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+gw,y0);ctx.lineTo(x0+gw-ins,y0+gh);ctx.lineTo(x0+ins,y0+gh);ctx.closePath();
+     const f=Math.min(1,amt-i),wh=gh*0.7*f;ctx.save();ctx.clip();ctx.fillStyle="rgba(88,166,255,.55)";ctx.fillRect(x0,y0+gh-wh,gw,wh);ctx.restore();ctx.strokeStyle="#cfe6ff";ctx.lineWidth=Math.max(1,gw/22);ctx.stroke()}}
+ function draw(){if(!A.items.length)return;const W=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;if(!W)return;
+  if(cv.width!==Math.round(W*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r)}
+  ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,W,H);const base=H-46,s=A.ppd,left=msOf(0,W),right=msOf(W,W);
+  ctx.strokeStyle=P.line;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,base);ctx.lineTo(W,base);ctx.stroke();ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  const pxMin=s/1440,st=[360,180,60,30,15,5].filter(m=>m*pxMin>=55).pop()||360;
+  for(let ms=Math.floor(left/(st*60e3))*st*60e3;ms<=right+st*60e3;ms+=st*60e3){const d=new Date(ms),h=d.getUTCHours(),m=d.getUTCMinutes(),x=xOf(ms,W);
+    ctx.strokeStyle=P.line;ctx.lineWidth=m?.5:.9;ctx.beginPath();ctx.moveTo(x,base);ctx.lineTo(x,base+(m?4:7));ctx.stroke();ctx.fillStyle=P.muted;ctx.font='11px system-ui';ctx.fillText(pad(h)+':'+pad(m),x,base+22);}
+  const ev=A.items.map(i=>({i,ms:i.to?(msH(i.from)+msH(i.to))/2:msH(i.from)})).sort((a,b)=>a.ms-b.ms);
+  const zk=s<=2880?s/2880:Math.min(MAXK,Math.sqrt(s/2880)),BASEW={walk:86,water:60,photo:86},CAP={walk:1.5,water:1.5,photo:MAXK};
+  const tp=i=>i.type==='walk'?'walk':i.type==='water'?'water':'photo';
+  const xs=ev.map(e=>xOf(e.ms,W)),pk=[];for(let j=1;j<ev.length;j++)pk[j]=(xs[j]-xs[j-1]-6)/((BASEW[tp(ev[j-1].i)]+BASEW[tp(ev[j].i)])/2+6);
+  const sz=ev.map((e,j)=>{const t=tp(e.i);let k=Math.min(zk,CAP[t]);if(j>0)k=Math.min(k,pk[j]);if(j<ev.length-1)k=Math.min(k,pk[j+1]);k=Math.max(0.12,k);
+    const iw=Math.round(BASEW[t]*k),show=k>=0.45,lab=show?Math.round(16*Math.min(k,1.6))+4:0;return{t,k,iw,show,lab,bh:iw+lab+6}});
+  const maxBh=Math.max(0,...sz.filter((z,j)=>xs[j]>-300&&xs[j]<W+300).map(z=>z.bh)),need=maxBh+22+46+30;
+  const want=need>Math.max(340,Math.min(520,innerHeight*0.65))?need+'px':'';if(cv.style.height!==want){cv.style.height=want;requestAnimationFrame(draw);}
+  const bottom=base-22;A.hits=[];ctx.textBaseline='middle';
+  for(const T of ['photo','water','walk'])ev.forEach((e,j)=>{const z=sz[j];if(z.t!==T)return;const x=xs[j];if(x<-300||x>W+300)return;const it=e.i,k=z.k,iw=z.iw,ih=iw,bw=iw+6,bh=z.bh,y=bottom-bh,col=P[T];
+    ctx.strokeStyle=col;ctx.lineWidth=1.3;
+    if(it.to){const xa=xOf(msH(it.from),W),xb=xOf(msH(it.to),W),yb=base-10;ctx.globalAlpha=.3;ctx.fillStyle=col;ctx.fillRect(xa,base-3,Math.max(1,xb-xa),6);ctx.globalAlpha=1;
+      ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(xa,base);ctx.lineTo(xa,yb);ctx.lineTo(xb,yb);ctx.lineTo(xb,base);ctx.stroke();ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x,yb);ctx.lineTo(x,y+bh);ctx.stroke();
+      ctx.fillStyle=col;ctx.beginPath();ctx.arc(xa,base,3.5,0,7);ctx.fill();ctx.beginPath();ctx.arc(xb,base,3.5,0,7);ctx.fill();}
+    else{ctx.beginPath();ctx.moveTo(x,base);ctx.lineTo(x,y+bh);ctx.stroke();ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,base,3.5,0,7);ctx.fill();}
+    ctx.fillStyle='#0d1117';rr(x-bw/2,y,bw,bh,Math.max(2,7*k));ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.3;ctx.stroke();
+    if(T==='water')glasses(x,y+3,iw,ih,it.glasses||1);
+    else if(T==='walk'){ctx.fillStyle=P.text;ctx.font=Math.round(ih*0.66)+'px system-ui';ctx.fillText('🚶',x,y+3+ih/2+1);}
+    else{const im=it.img&&thumb(it.img);ctx.save();rr(x-iw/2,y+3,iw,ih,Math.max(1,5*k));ctx.clip();
+      if(im){const sc=Math.max(iw/im.naturalWidth,ih/im.naturalHeight),dw=im.naturalWidth*sc,dh=im.naturalHeight*sc;ctx.drawImage(im,x-dw/2,y+3+ih/2-dh/2,dw,dh)}else{ctx.fillStyle='#21262d';ctx.fillRect(x-iw/2,y+3,iw,ih)}ctx.restore();}
+    if(z.show){ctx.fillStyle=P.text;ctx.font='600 '+Math.max(9,Math.round(11*Math.min(k,1.6)))+'px system-ui';let t=T==='water'?hhmm(it.from):hhmm(it.from)+(it.to?'–'+hhmm(it.to):'')+(T==='photo'?' '+(it.kind||''):'');
+      while(t.length>2&&ctx.measureText(t).width>bw-4)t=t.slice(0,-2)+'…';ctx.fillText(t,x,y+3+ih+z.lab/2+1);}
+    A.hits.push({x:x-Math.max(bw,16)/2,y:y-4,w:Math.max(bw,16),h:bh+8,it});});
+  ctx.textBaseline='alphabetic';}
+ A.draw=draw;
+ const ZMAX=24*600,ptrs=new Map();let pinch=null,last=null,tap=null;
+ const zoomAt=(f,x)=>{const W=cv.clientWidth,at=msOf(x,W);A.ppd=Math.max(30,Math.min(ZMAX,A.ppd*f));A.center=at-(x-W/2)/A.ppd*DAYMS;draw()};
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,e.clientX);A.vel=0;A.target=null;last={x:e.clientX,t:performance.now()};tap={x:e.clientX,y:e.clientY};if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.abs(a-b),ppd:A.ppd}}});
+ cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const prev=ptrs.get(e.pointerId);ptrs.set(e.pointerId,e.clientX);const bx=cv.getBoundingClientRect();
+  if(ptrs.size>=2&&pinch){const[a,b]=[...ptrs.values()],d=Math.abs(a-b);if(pinch.d>10&&d>10)zoomAt((pinch.ppd*d/pinch.d)/A.ppd,(a+b)/2-bx.left)}
+  else if(ptrs.size===1){const dx=e.clientX-prev,now=performance.now();A.center-=dx/A.ppd*DAYMS;A.vel=dx/Math.max(1,now-last.t)*0.7+A.vel*0.3;last={x:e.clientX,t:now};draw()}});
+ const up=e=>{if(tap&&e.type==='pointerup'&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<=6){const b=cv.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;const h=A.hits.find(q=>px>=q.x&&px<=q.x+q.w&&py>=q.y&&py<=q.y+q.h);if(h)openIt(h.it)}tap=null;
+   ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(ptrs.size===1)last={x:[...ptrs.values()][0],t:performance.now()}};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',e=>{e.preventDefault();const b=cv.getBoundingClientRect();if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){A.center+=e.deltaX/A.ppd*DAYMS;draw()}else zoomAt(Math.exp(-e.deltaY*0.0022),e.clientX-b.left)},{passive:false});
+ document.getElementById('atlIn').onclick=()=>{A.target={ppd:Math.min(ZMAX,A.ppd*1.8)}};document.getElementById('atlOut').onclick=()=>{A.target={ppd:Math.max(30,A.ppd/1.8)}};document.getElementById('atlDay').onclick=fitDay;
+ (function frame(){let ch=false;if(A.target){const k=.18;if(A.target.ppd){A.ppd+=(A.target.ppd-A.ppd)*k;if(Math.abs(A.target.ppd-A.ppd)<A.target.ppd*.005)A.ppd=A.target.ppd}
+   if(A.target.center!=null){A.center+=(A.target.center-A.center)*k;if(Math.abs(A.target.center-A.center)<DAYMS/2000)A.center=A.target.center}
+   if((!A.target.ppd||A.ppd===A.target.ppd)&&(A.target.center==null||A.center===A.target.center))A.target=null;ch=true}
+   else if(!ptrs.size&&Math.abs(A.vel)>0.01){A.center-=A.vel*16/A.ppd*DAYMS;A.vel*=.92;ch=true}if(ch)draw();requestAnimationFrame(frame)})();
+ new ResizeObserver(()=>draw()).observe(cv);
+ function openIt(it){const big=document.getElementById('atlBig');if(it.img){big.style.display='';big.removeAttribute('src');driveUrl(it.img).then(u=>{if(u)big.src=u})}else{big.style.display='none';big.removeAttribute('src')}
+   const what=it.type==='water'?'💧 '+(it.glasses||1)+' glass'+((it.glasses||1)>1?'es':'')+' of water':it.type==='walk'?'🚶 Walk':(it.kind||'');
+   document.getElementById('atlTxt').textContent=hhmm(it.from)+(it.to?' – '+hhmm(it.to):'')+' · '+what+(it.note?' · '+it.note:'');document.getElementById('atlView').classList.add('open')}
+ document.getElementById('atlClose').onclick=()=>document.getElementById('atlView').classList.remove('open');
+})();
 // ---------- show one day; the date pills and the dropdown switch days without reloading ----------
 function showDay(k){DAY=k;try{history.replaceState(null,'','#'+k);}catch(e){}
  const plan=PLANS[k]||[], act=ACTUAL[k];
@@ -401,8 +515,8 @@ function showDay(k){DAY=k;try{history.replaceState(null,'','#'+k);}catch(e){}
  if(plan.length){drawDay(plan,'clkPcur','clkPbox','P');}else{['clkPcur','clkPbox'].forEach(i=>document.getElementById(i).innerHTML='');}
  document.getElementById('listP').innerHTML=listHtml(plan);
  document.getElementById('planEmpty').hidden=!!plan.length;
- if(act){drawDay(act.blocks,'clkAcur','clkAbox','A');document.getElementById('listA').innerHTML=listHtml(act.blocks);document.getElementById('actNote').textContent=act.note;document.getElementById('actBody').hidden=false;document.getElementById('actEmpty').hidden=true;}
- else{document.getElementById('actBody').hidden=true;document.getElementById('actEmpty').hidden=false;document.getElementById('actNote').textContent='';}
+ if(act){CURWATER=act.water||[];drawDay(act.blocks,'clkAcur','clkAbox','A');document.getElementById('listA').innerHTML=listHtml(act.blocks);document.getElementById('actNote').textContent=act.note;document.getElementById('actBody').hidden=false;document.getElementById('actEmpty').hidden=true;ATL.show(k,act.items);}
+ else{ATL.show(k,[]);document.getElementById('actBody').hidden=true;document.getElementById('actEmpty').hidden=false;document.getElementById('actNote').textContent='';}
 }
 document.getElementById('datePills').innerHTML=`<button class="tab dnav" type="button" data-step="-1" aria-label="Previous day">◀</button>`+DATES.map(k=>`<button class="tab dp" type="button" data-d="${k}" role="tab">${dayLabel(k)}${ACTUAL[k]?' ✓':''}</button>`).join('')+`<button class="tab dnav" type="button" data-step="1" aria-label="Next day">▶</button>`;
 document.querySelectorAll('.dp').forEach(b=>b.addEventListener('click',()=>showDay(b.dataset.d)));
