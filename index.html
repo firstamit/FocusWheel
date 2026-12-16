@@ -233,6 +233,51 @@ body.calm .calday.today{border:1px solid #8FB8C9}body.calm .calday .dn{color:#A3
 body.calm .calev{background:#252A31;color:#E3E6EA;border-color:#7D8693}
 body.calm .calev.done{background:#1F2B21;color:#C9E6C4;border-color:#4A6B47}
 body.calm #calCtl b{color:#E3E6EA}
+/* ---------- Top 3 + categories (16 Dec 2026): calm, Apple-like ---------- */
+.boxes .box.catbox{display:block;grid-column:1/-1;padding:14px 14px 16px;max-height:none;overflow:visible}
+.catbox .cvbox{flex:none}
+.cvseg{display:flex;background:#e4eaf1;border-radius:9px;padding:3px;gap:2px;margin:0 0 16px}
+.cvseg button{flex:1;border:0;background:transparent;font-size:13px;padding:6px 0;border-radius:7px;color:#4a5b6e}
+.cvseg button.on{background:#fff;color:#111;font-weight:600;box-shadow:0 1px 3px #0002}
+.cvlbl{display:flex;justify-content:space-between;font-size:12px;color:#5a6b80;margin:0 4px 6px}
+.cvlbl.toplbl span:first-child{color:#2f5f8f;font-weight:600}
+.cvbox{background:#fff;border:1px solid #dbe3ec;border-radius:12px;margin-bottom:14px;overflow:hidden}
+.cvbox.cvtop{border:1.5px solid #7da2c8;background:#eef4fb}
+.cvbox.cvdim .cvtxt{color:#6b7a8c}
+.cvrow{border-top:1px solid #e6ecf2;transition:opacity .35s}.cvrow:first-child{border-top:0}
+.cvmain{display:flex;align-items:center;gap:9px;padding:10px 12px}
+.cvmain input[type=checkbox]{border-radius:50%;margin:0}
+.cvtxt{flex:1;min-width:0;font-size:14px;line-height:1.35;cursor:pointer;overflow-wrap:anywhere}
+.cvtags{display:flex;gap:4px;flex-shrink:0}
+.cvtag{font-size:11px;border-radius:6px;padding:2px 7px;white-space:nowrap;background:#e9eef4;color:#56677a}
+.cvtag.papa{background:#e1edfb;color:#1f5c99}
+.cvtag.mummy{background:#efe8fb;color:#5b3fa0}
+.cvpin{border:0;background:transparent;font-size:17px;line-height:1;padding:2px 4px;color:#9aabbd;flex-shrink:0}
+.cvpin.on,button.cvpin.on{color:#2f6fae;background:transparent;border:0;box-shadow:none}
+.cvdet{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 12px 10px 39px;font-size:12px;color:#5a6b80}
+.cvdet[hidden]{display:none}
+.cvdet input[type=date]{font:inherit;font-size:12px;border:1px solid #c6d2df;border-radius:6px;padding:3px 4px;background:#fff;color:#111}
+.cvdet button{font-size:11px;padding:4px 8px}
+.cvhint{font-size:13px;color:#6b7a8c;padding:12px}
+.cvlater{border:0;background:transparent;font-size:13px;color:#5a6b80;padding:6px 4px 10px}
+body.calm .catbox{background:#1E2228}
+body.calm .cvseg{background:#16191d}
+body.calm .cvseg button{background:transparent;color:#A3ACB8;border:0}
+body.calm .cvseg button.on{background:#2A3038;color:#E3E6EA;box-shadow:none}
+body.calm .cvlbl{color:#A3ACB8}body.calm .cvlbl.toplbl span:first-child{color:#8FB8C9}
+body.calm .cvbox{background:#232830;border-color:#2E343D}
+body.calm .cvbox.cvtop{background:#1D2A31;border-color:#5F8EA3}
+body.calm .cvrow{border-top-color:#2E343D}
+body.calm .cvtxt{color:#E3E6EA}body.calm .cvbox.cvdim .cvtxt{color:#8A939F}
+body.calm .cvtag{background:#2A3038;color:#A3ACB8}
+body.calm .cvtag.papa{background:#1F3242;color:#9CC7EA}
+body.calm .cvtag.mummy{background:#2B2540;color:#C7B6F0}
+body.calm .cvpin,body.calm .cvpin.on{background:transparent;color:#6B7480;border:0}body.calm .cvpin.on{color:#8FB8C9}
+.cvmain input[type=checkbox],body.calm .cvmain input[type=checkbox]{border-radius:50%;width:20px;height:20px;flex:0 0 20px}
+body.calm .cvdet{color:#A3ACB8}
+body.calm .cvdet input[type=date]{background:#252A31;color:#E3E6EA;border-color:#353C46;color-scheme:dark}
+body.calm .cvhint,body.calm .cvlater{color:#A3ACB8}
+body.calm .cvlater{background:transparent;border:0}
 </style>
 </head>
 <body>
@@ -268,8 +313,9 @@ body.calm #calCtl b{color:#E3E6EA}
       <div id="mapTree"><svg></svg><div id="mapCard" hidden></div></div>
     </div>
     <div class="boxes">
-      <div class="box"><h3>★ High priority</h3><div id="highList" class="list scrolly"></div></div>
-      <div class="box"><h3>Normal</h3><div id="normalList" class="list scrolly"></div></div>
+      <div class="box" id="highBox"><h3>★ High priority</h3><div id="highList" class="list scrolly"></div></div>
+      <div class="box" id="normalBox"><h3>Normal</h3><div id="normalList" class="list scrolly"></div></div>
+      <div class="box catbox" id="catView" hidden></div>
     </div>
   </div>
   <div class="tlhead">
@@ -295,7 +341,8 @@ body.calm #calCtl b{color:#E3E6EA}
    My Focus Wheel
    Data: Google Sheet "Topic Timers Log", tab "Actions" (the only source).
    Columns used: A Id, B Parent, C Name, D Type, E Status, F Done date,
-   H Order, I Box (today/day/small/drop), J Planned day, P Focus Wheel Priority.
+   H Order, I Box (today/day/small/drop), J Planned day, P Focus Wheel Priority
+   (high/normal, or top/normal/later), S Category, T Person (papa/mummy/both).
    Topics = rows with Type "category", Status "open" and no Parent.
    Nothing about your actions is stored in this file. Open with ?demo
    to try it with made-up data (no sign-in, nothing saved).
@@ -327,7 +374,7 @@ const niceDate = iso => iso ? new Date(iso + "T12:00:00Z").toLocaleDateString("e
 function parse() {
   items = rows.slice(1).map((r, i) => ({
     row: i + 2, id: r[0] || "", parent: r[1] || "", name: r[2] || "", type: r[3] || "", status: r[4] || "",
-    doneDate: r[5] || "", created: r[6] || "", gap: Number(r[17]) || 0, order: Number(r[7]) || 0, box: r[8] || "", plan: r[9] || "", prio: r[15] || "", mapNode: r[16] || ""
+    doneDate: r[5] || "", created: r[6] || "", gap: Number(r[17]) || 0, order: Number(r[7]) || 0, box: r[8] || "", plan: r[9] || "", prio: r[15] || "", mapNode: r[16] || "", cat: r[18] || "", person: String(r[19] || "").trim().toLowerCase()
   })).filter(x => x.id);
   const byId = new Map(items.map(x => [x.id, x]));
   topics = items.filter(x => x.type === "category" && x.status === "open" && !x.parent)
@@ -342,7 +389,9 @@ function parse() {
   }
   if (other.actions.length) topics.push(other);
 }
-const isHigh = a => a.prio === "high" || (a.prio !== "normal" && (a.box === "today" || !!toISO(a.plan)));
+const isHigh = a => a.prio === "high" || a.prio === "top" || (a.prio !== "normal" && a.prio !== "later" && (a.box === "today" || !!toISO(a.plan)));
+/* A topic whose actions have a Category (column S) gets the new look: Top 3 lane, category boxes, Later (16 Dec 2026) */
+const usesCats = t => !!t && t.actions.some(a => a.status === "open" && a.cat);
 const isToday = a => a.status === "open" && (a.box === "today" || toISO(a.plan) === todayISO());
 const doneToday = a => a.status === "done" && toISO(a.doneDate) === todayISO() && (a.box === "today" || toISO(a.plan) === todayISO());
 const topicOf = a => topics.find(t => t.actions.includes(a));
@@ -394,7 +443,7 @@ async function api(path, opts = {}) {
 async function loadData() {
   try {
     status("Loading…");
-    rows = DEMO ? (rows.length ? rows : demoRows()) : (await getVals("Actions!A:Q"));
+    rows = DEMO ? (rows.length ? rows : demoRows()) : (await getVals("Actions!A:T"));
     parse(); mapNodes = null; updateConnect(); renderAll();
     status(DEMO ? "Demo data (made up). Nothing is saved." : "Loaded from your sheet at " + new Date().toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"}) + ".");
   } catch (e) { status(e.message); updateConnect(); }
@@ -403,7 +452,7 @@ async function loadData() {
 async function write(id, changes) {
   try {
     if (DEMO) {
-      const r = rows.find(r => r[0] === id), col = {E: 4, F: 5, I: 8, J: 9, P: 15, Q: 16};
+      const r = rows.find(r => r[0] === id), col = {E: 4, F: 5, I: 8, J: 9, P: 15, Q: 16, S: 18, T: 19};
       for (const k in changes) r[col[k]] = changes[k];
     } else {
       status("Saving…");
@@ -463,7 +512,7 @@ function renderWheel() {
     const big = view.expanded === t.id;
     const c = el("div", "card" + (big ? " big" : "") + (glowTopic === t.id ? " receive" : "")); c.dataset.topic = t.id;
     c.style.setProperty("--tc", SOFT[topics.indexOf(t) % SOFT.length]);
-    c.append(el("b", "", t.name), el("small", "", high.length + " high · " + open.length + " open"));
+    c.append(el("b", "", t.name), el("small", "", high.length + (usesCats(t) ? " top · " : " high · ") + open.length + " open"));
     const u = urgency(t); if (u) { const bar = el("div", "ubar " + u.cls); bar.title = u.tip; const f = el("i"); f.style.width = u.pct + "%"; bar.append(f); c.append(bar); }
     if (big) {
       const box = el("div", "chips scrolly");
@@ -471,8 +520,15 @@ function renderWheel() {
         const ch = el("div", "chip " + cls + (isToday(a) ? " ontoday" : ""), (isToday(a) ? "✓ " : "") + a.name);
         ch.onpointerdown = e => startChipDrag(e, a); box.append(ch);
       });
+      if (usesCats(t)) {
+        const top = open.filter(a => a.prio === "top"), rest = open.filter(a => a.prio !== "top" && a.prio !== "later");
+        if (top.length) { box.append(el("h4", "", "Top 3 now")); addChips(top, "high"); }
+        for (const [cat, list] of catGroups(rest)) { box.append(el("h4", "", cat)); addChips(list, "normal"); }
+        const later = open.filter(a => a.prio === "later").length; if (later) box.append(el("div", "more", "Later · " + later));
+      } else {
       if (high.length) { box.append(el("h4", "", "★ High priority")); addChips(high, "high"); }
       if (normal.length) { box.append(el("h4", "", "Normal")); addChips(normal, "normal"); }
+      }
       if (!open.length) box.append(el("div", "more", "No open actions"));
       const ob = el("button", "openbtn", "Open topic: plan and timeline ›"); ob.dataset.open = t.id;
       c.append(box, ob);
@@ -624,6 +680,75 @@ function flyHome(a, rowEl) {
 }
 const overStage = ev => { const b = stage.getBoundingClientRect(); return ev.clientX >= b.left && ev.clientX <= b.right && ev.clientY >= b.top && ev.clientY <= b.bottom; };
 
+/* ---------- Categories + Top 3 (16 Dec 2026) ----------
+   Column P: "top" (max 3, shown first), "normal", "later" (folded at the bottom).
+   Column S: category, e.g. Info to give, Follow-up, Ask doctor, My actions.
+   Column T: person (papa, mummy, both). No tag for "both". */
+const CAT_ORDER = ["Info to give", "Follow-up", "Ask doctor", "My actions"];
+const PERSON_NAME = {both: "Both", papa: "Papa", mummy: "Mummy"};
+function catGroups(list) {
+  const m = new Map();
+  for (const a of list) { const c = a.cat || "Other"; if (!m.has(c)) m.set(c, []); m.get(c).push(a); }
+  const rank = c => { const i = CAT_ORDER.indexOf(c); return i < 0 ? (c === "Other" ? 99 : 50) : i; };
+  return [...m.entries()].sort((x, y) => rank(x[0]) - rank(y[0]));
+}
+function renderCat(open) {
+  const v = $("catView"); v.replaceChildren();
+  const persons = ["both", "papa", "mummy"].filter(p => open.some(a => a.person === p));
+  let pf = view.personFilter || "all"; if (pf !== "all" && !persons.includes(pf)) pf = "all";
+  if (persons.length > 1) {
+    const seg = el("div", "cvseg");
+    for (const p of ["all", ...persons]) {
+      const b = el("button", p === pf ? "on" : "", p === "all" ? "All" : PERSON_NAME[p]);
+      b.onclick = () => { view.personFilter = p; saveView(); renderCat(open); }; seg.append(b);
+    }
+    v.append(seg);
+  }
+  const shown = open.filter(a => pf === "all" || a.person === pf);
+  const topAll = open.filter(a => a.prio === "top").length;
+  const top = shown.filter(a => a.prio === "top"), later = shown.filter(a => a.prio === "later");
+  const rest = shown.filter(a => a.prio !== "top" && a.prio !== "later");
+  const lbl = (left, right, cls) => { const h = el("div", "cvlbl" + (cls ? " " + cls : "")); h.append(el("span", "", left), el("span", "", right)); return h; };
+  const ctx = {pf, topAll, open};
+  v.append(lbl("Top 3 now", topAll + " of 3", "toplbl"));
+  const tb = el("div", "cvbox cvtop");
+  if (top.length) top.forEach(a => tb.append(catRow(a, ctx, true))); else tb.append(el("div", "cvhint", "Tap ☆ on a task to put it here"));
+  v.append(tb);
+  for (const [cat, list] of catGroups(rest)) {
+    v.append(lbl(cat, String(list.length)));
+    const b = el("div", "cvbox"); list.forEach(a => b.append(catRow(a, ctx, false))); v.append(b);
+  }
+  if (later.length) {
+    const t = el("button", "cvlater", (view.laterOpen ? "▾ " : "▸ ") + "Later · " + later.length);
+    t.onclick = () => { view.laterOpen = !view.laterOpen; saveView(); renderCat(open); }; v.append(t);
+    if (view.laterOpen) { const b = el("div", "cvbox cvdim"); later.forEach(a => b.append(catRow(a, ctx, false))); v.append(b); }
+  }
+  if (!shown.length) v.append(el("div", "empty", "No open actions"));
+}
+function catRow(a, ctx, inTop) {
+  const r = el("div", "cvrow"), main = el("div", "cvmain"), t = el("div", "cvtxt", a.name);
+  const tags = el("span", "cvtags");
+  if (inTop && a.cat) tags.append(el("span", "cvtag", a.cat));
+  if (ctx.pf === "all" && (a.person === "papa" || a.person === "mummy")) tags.append(el("span", "cvtag " + a.person, PERSON_NAME[a.person]));
+  const pin = el("button", "cvpin" + (inTop ? " on" : ""), inTop ? "★" : "☆");
+  pin.title = inTop ? "Take out of Top 3" : "Put in Top 3"; pin.setAttribute("aria-label", pin.title);
+  pin.onclick = () => {
+    if (inTop) return write(a.id, {P: "normal"});
+    if (ctx.topAll >= 3) { status("Top 3 is full. Take one out first: tap its ★."); return; }
+    write(a.id, {P: "top"});
+  };
+  main.append(checkbox(a), t, tags, pin);
+  const det = el("div", "cvdet"); det.hidden = true;
+  const plan = toISO(a.plan) || (a.box === "today" ? todayISO() : "");
+  const d = el("input"); d.type = "date"; d.value = plan; d.setAttribute("aria-label", "Plan date for " + a.name);
+  d.onchange = () => { if (d.value) tl.center = Date.parse(d.value + "T00:00:00Z"); write(a.id, d.value ? {J: toSheet(d.value), I: a.box === "today" && d.value !== todayISO() ? "day" : a.box} : {J: ""}); };
+  const lt = el("button", "", a.prio === "later" ? "Bring back from Later" : "Move to Later");
+  lt.onclick = () => write(a.id, {P: a.prio === "later" ? "normal" : "later"});
+  det.append(el("span", "", plan ? "Planned: " + niceDate(plan) : "Not planned yet"), d, lt);
+  t.onclick = () => { det.hidden = !det.hidden; };
+  r.append(main, det); return r;
+}
+
 /* ---------- Topic screen ---------- */
 let current = null;
 function openTopic(id, keepPlace) {
@@ -635,7 +760,10 @@ function openTopic(id, keepPlace) {
   $("topicName").textContent = current.name;
   for (const k of ["highList", "normalList"]) $(k).replaceChildren();
   const open = current.actions.filter(a => a.status === "open");
-  for (const a of open) {
+  const cats = usesCats(current);
+  $("highBox").hidden = cats; $("normalBox").hidden = cats; $("catView").hidden = !cats;
+  if (cats) renderCat(open);
+  for (const a of cats ? [] : open) {
     const r = el("div", "row"), t = el("div", "txt", a.name);
     const plan = toISO(a.plan) || (a.box === "today" ? todayISO() : "");
     t.append(el("span", "meta", plan ? "Planned: " + niceDate(plan) : "Not planned yet"));
@@ -646,7 +774,7 @@ function openTopic(id, keepPlace) {
     ctl.append(star, d); t.append(ctl); r.append(checkbox(a), t);
     $(isHigh(a) ? "highList" : "normalList").append(r);
   }
-  for (const k of ["highList", "normalList"]) if (!$(k).children.length) $(k).append(el("div", "empty", "No open actions"));
+  if (!cats) for (const k of ["highList", "normalList"]) if (!$(k).children.length) $(k).append(el("div", "empty", "No open actions"));
   setMode(view.tlMode === "cal" ? "cal" : "tl"); showMap();
 }
 /* Timeline or Calendar for the topic (the choice is remembered) */
@@ -938,7 +1066,15 @@ function demoRows() {
     ["d9", "c.learn", "JavaScript callbacks – chapter 1", "action", "open", "", "", "1", "", add(2), "", "", "", "", "", "high"],
     ["d10", "c.learn", "Promises – chapter 3", "action", "open", "", "", "2", "", add(40)],
     ["d11", "c.money", "Compare electricity tariffs", "action", "open", "", "", "1", "", "", "", "", "", "", "", "high"],
-    ["d12", "c.family", "Video call with parents", "action", "open", "", "", "1", "", add(5), "", "", "", "", "", "high"],
+    ["f1", "c.family", "Tell them the diabetes mistakes", "action", "open", "", "", "1", "", "", "", "", "", "", "", "top", "", "", "Info to give", "both"],
+    ["f2", "c.family", "Glucometer, HbA1c every 3 months", "action", "open", "", "", "2", "", "", "", "", "", "", "", "top", "", "", "Follow-up", "both"],
+    ["f3", "c.family", "Hindi \"Outlive\" book", "action", "open", "", "", "3", "", "", "", "", "", "", "", "top", "", "", "Info to give", "both"],
+    ["f4", "c.family", "Sarcopenia video", "action", "open", "", "", "4", "", "", "", "", "", "", "", "normal", "", "", "Info to give", "both"],
+    ["f5", "c.family", "Building wealth with AI", "action", "open", "", "", "5", "", "", "", "", "", "", "", "normal", "", "", "Info to give", "mummy"],
+    ["f6", "c.family", "Walking after meals, her exact food", "action", "open", "", "", "6", "", "", "", "", "", "", "", "normal", "", "", "Follow-up", "mummy"],
+    ["f7", "c.family", "CGM with pacemaker?", "action", "open", "", "", "7", "", "", "", "", "", "", "", "normal", "", "", "Ask doctor", "papa"],
+    ["f8", "c.family", "Buy a food weighing machine", "action", "open", "", "", "8", "", "", "", "", "", "", "", "normal", "", "", "My actions", "mummy"],
+    ["f9", "c.family", "Choose a safe treadmill", "action", "open", "", "", "9", "", "", "", "", "", "", "", "later", "", "", "My actions", "both"],
     ["d13", "c.apps", "Finish the Focus Wheel", "action", "open", "", "", "1", "today", toSheet(t), "", "", "", "", "", "high"],
     ["d14", "c.buy", "Fruit", "action", "open", "", "", "1"], ["d15", "c.buy", "Olive oil", "action", "open", "", "", "2"]];
 }
