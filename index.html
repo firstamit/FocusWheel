@@ -283,7 +283,12 @@ body.calm .cvlater{background:transparent;border:0}
 body.calm .flybox{background:#1F2B21;color:#A8D5A2;border-color:#A8D5A2}
 
 .detx{float:right;padding:0 8px;font-size:18px;line-height:1.2}
-#detailBox{display:flex;flex-direction:column}#detailBox[hidden]{display:none}.detbody{overflow:auto;display:flex;flex-direction:column;gap:6px}.detname{font-weight:700;font-size:15px}.detrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}.detlab{color:#55697f;font-size:12px;min-width:70px}body.calm .detlab{color:#A3ACB8}.detsteps{margin:0;padding-left:18px;font-size:13px}.detnotes{width:100%;min-height:90px;box-sizing:border-box;font:13px/1.4 system-ui;border-radius:8px;padding:8px;border:1px solid #9fb3c8;background:transparent;color:inherit}
+.bubble{position:fixed;z-index:45;width:300px;max-height:60vh;display:flex;flex-direction:column;padding:10px 12px;border-radius:14px;background:#fff;color:#111;border:1.5px solid #426f9b;box-shadow:0 10px 28px #0004}
+.bubble::after{content:"";position:absolute;left:calc(var(--tail,150px) - 9px);bottom:-9px;width:16px;height:16px;background:inherit;border-right:1.5px solid #426f9b;border-bottom:1.5px solid #426f9b;transform:rotate(45deg)}
+.bubble.below::after{bottom:auto;top:-9px;transform:rotate(225deg)}
+body.calm .bubble{background:#1B1F25;color:#E3E6EA;border-color:#8FB8C9}body.calm .bubble::after{border-color:#8FB8C9}
+.bubble h3{margin:0 0 6px;font-size:14px}
+#detailBox[hidden]{display:none}.detbody{overflow:auto;display:flex;flex-direction:column;gap:6px}.detname{font-weight:700;font-size:15px}.detrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}.detlab{color:#55697f;font-size:12px;min-width:70px}body.calm .detlab{color:#A3ACB8}.detsteps{margin:0;padding-left:18px;font-size:13px}.detnotes{width:100%;min-height:90px;box-sizing:border-box;font:13px/1.4 system-ui;border-radius:8px;padding:8px;border:1px solid #9fb3c8;background:transparent;color:inherit}
 #tlPop{position:fixed;z-index:40;max-width:320px;padding:10px 12px;border-radius:10px;background:#fff;color:#111;border:1px solid #40546c;box-shadow:0 8px 24px #0003;font:13px/1.45 system-ui}
 body.calm #tlPop{background:#1B1F25;color:#E3E6EA;border-color:#7D8693}
 #tlPop b{display:block;margin-bottom:4px}
@@ -322,7 +327,6 @@ body.calm #tlPop{background:#1B1F25;color:#E3E6EA;border-color:#7D8693}
       <div id="mapTree"><svg></svg><div id="mapCard" hidden></div></div>
     </div>
     <div class="boxes">
-      <div class="box" id="detailBox" hidden></div>
       <div class="box" id="highBox"><h3>★ High priority</h3><div id="highList" class="list scrolly"></div></div>
       <div class="box" id="normalBox"><h3>Normal</h3><div id="normalList" class="list scrolly"></div></div>
       <div class="box catbox" id="catView" hidden></div>
@@ -345,6 +349,7 @@ body.calm #tlPop{background:#1B1F25;color:#E3E6EA;border-color:#7D8693}
 </section>
 </main>
 <div id="ghost" hidden></div>
+<div id="detailBox" class="bubble" hidden></div>
 
 <script>
 /* ======================================================================
@@ -799,6 +804,12 @@ function openTopic(id, keepPlace) {
     ctl.append(star, d); t.append(ctl); r.append(checkbox(a), t);
     $(isHigh(a) ? "highList" : "normalList").append(r);
   }
+  // 16 Dec 2026: tasks finished today stay in their list with a green tick, at the bottom
+  if (!cats) for (const a of current.actions.filter(x => x.status === "done" && toISO(x.doneDate) === todayISO())) {
+    const r = el("div", "row done"), t = el("div", "txt", a.name);
+    t.append(el("span", "meta", "Done today" + (doneTime(a) ? " at " + doneTime(a) : "")));
+    r.append(checkbox(a), t); $(a.prio === "high" || a.prio === "top" || a.box === "today" ? "highList" : "normalList").append(r);
+  }
   if (!cats) for (const k of ["highList", "normalList"]) if (!$(k).children.length) $(k).append(el("div", "empty", "No open actions"));
   setMode(view.tlMode === "cal" ? "cal" : "tl"); showMap();
 }
@@ -872,13 +883,13 @@ cv.addEventListener("pointerup", e => {
   if (!tapStart || Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) > 6) return;
   const b = cv.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top;
   const h = (tl.hits || []).find(q => px >= q.x && px <= q.x + q.w && py >= q.y && py <= q.y + q.h); if (!h) return;
-  showDetails(h.a);
+  showDetails(h.a, {x: b.left + h.x + h.w / 2, y: b.top + h.y});
 });
 /* 16 Dec 2026: tapping a box on the timeline opens its details in the right column (in place of High priority);
    tapping anywhere else closes it again. Notes are saved in column U of the Actions tab. */
-let detailId = null;
-function showDetails(a) {
-  detailId = a.id; const d = $("detailBox"); d.innerHTML = "";
+let detailId = null, detailAt = null;
+function showDetails(a, at) {
+  detailId = a.id; if (at) detailAt = at; const d = $("detailBox"); d.innerHTML = "";
   const done = a.status === "done";
   const x = el("button", "detx", "×"); x.setAttribute("aria-label", "Close details"); x.onclick = closeDetails;
   const h = el("h3", "", done ? "✓ Done" : isHigh(a) ? "★ Planned" : "Planned"); h.append(x); d.append(h);
@@ -899,12 +910,15 @@ function showDetails(a) {
   body.append(el("div", "detlab", "My notes"));
   const n = document.createElement("textarea"); n.className = "detnotes"; n.value = a.notes; n.placeholder = "Write a note…";
   n.onchange = () => write(a.id, {U: n.value}); body.append(n);
-  ["highBox", "catView"].forEach(id => { const b = $(id); b.dataset.wasHidden = b.hidden ? "1" : ""; b.hidden = true; });
-  d.hidden = false;
+  // 16 Dec 2026: a chat-bubble above the tapped box; the High priority column stays visible
+  d.hidden = false; const p = detailAt || {x: innerWidth / 2, y: innerHeight / 2};
+  const w = d.offsetWidth, hgt = d.offsetHeight, left = Math.min(innerWidth - w - 8, Math.max(8, p.x - w / 2));
+  const above = p.y - hgt - 14 > 8; d.classList.toggle("below", !above);
+  d.style.left = left + "px"; d.style.top = (above ? p.y - hgt - 14 : p.y + 40) + "px";
+  d.style.setProperty("--tail", Math.max(16, Math.min(w - 16, p.x - left)) + "px");
 }
 function closeDetails() {
-  if ($("detailBox").hidden) return; detailId = null; $("detailBox").hidden = true;
-  ["highBox", "catView"].forEach(id => { const b = $(id); b.hidden = b.dataset.wasHidden === "1"; });
+  if ($("detailBox").hidden) return; detailId = null; detailAt = null; $("detailBox").hidden = true;
 }
 document.addEventListener("pointerdown", e => { if (e.target !== cv && !$("detailBox").contains(e.target)) closeDetails(); });
 const ptrUp = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (ptrs.size === 1) panLast = {x: [...ptrs.values()][0], t: performance.now()}; };
