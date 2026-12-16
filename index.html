@@ -288,7 +288,8 @@ body.calm .flybox{background:#1F2B21;color:#A8D5A2;border-color:#A8D5A2}
 .bubble.below::after{bottom:auto;top:-9px;transform:rotate(225deg)}
 body.calm .bubble{background:#1B1F25;color:#E3E6EA;border-color:#8FB8C9}body.calm .bubble::after{border-color:#8FB8C9}
 .bubble h3{margin:0 0 6px;font-size:14px}
-#detailBox[hidden]{display:none}.detbody{overflow:auto;display:flex;flex-direction:column;gap:6px}.detname{font-weight:700;font-size:15px}.detrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}.detlab{color:#55697f;font-size:12px;min-width:70px}body.calm .detlab{color:#A3ACB8}.detsteps{margin:0;padding-left:18px;font-size:13px}.detnotes{width:100%;min-height:90px;box-sizing:border-box;font:13px/1.4 system-ui;border-radius:8px;padding:8px;border:1px solid #9fb3c8;background:transparent;color:inherit}
+#detailBox[hidden]{display:none}.detbody{overflow:auto;display:flex;flex-direction:column;gap:6px}.detname{font-weight:700;font-size:15px}.detrow input[type=date],.detrow input[type=time]{font:inherit;font-size:12px;border:1px solid #a7b8cc;border-radius:6px;padding:3px 4px;background:transparent;color:inherit;color-scheme:light dark}
+.detrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}.detlab{color:#55697f;font-size:12px;min-width:70px}body.calm .detlab{color:#A3ACB8}.detsteps{margin:0;padding-left:18px;font-size:13px}.detnotes{width:100%;min-height:90px;box-sizing:border-box;font:13px/1.4 system-ui;border-radius:8px;padding:8px;border:1px solid #9fb3c8;background:transparent;color:inherit}
 #tlPop{position:fixed;z-index:40;max-width:320px;padding:10px 12px;border-radius:10px;background:#fff;color:#111;border:1px solid #40546c;box-shadow:0 8px 24px #0003;font:13px/1.45 system-ui}
 body.calm #tlPop{background:#1B1F25;color:#E3E6EA;border-color:#7D8693}
 #tlPop b{display:block;margin-bottom:4px}
@@ -911,7 +912,14 @@ function showDetails(a, at) {
     t.onchange = () => { if (t.value) write(a.id, {F: toSheet(toISO(a.doneDate) || todayISO()) + " " + t.value}); };
     r.append(t); body.append(r);
   }
-  row("Planned", niceDate(toISO(a.plan)));
+  if (done) row("Planned", niceDate(toISO(a.plan)));
+  else { // 16 Dec 2026: date and time pickers in the bubble; the box moves to that spot
+    const r = el("div", "detrow"); r.append(el("span", "detlab", "Planned"));
+    const d = document.createElement("input"); d.type = "date"; d.value = toISO(a.plan) || (a.box === "today" ? todayISO() : ""); d.setAttribute("aria-label", "Plan date");
+    const tm = timeBox(a, d);
+    d.onchange = () => { if (d.value) { tl.center = Date.parse(d.value + "T00:00:00Z"); detailAt = null; } write(a.id, d.value ? {J: toSheet(d.value) + (tm.value ? " " + tm.value : ""), I: a.box === "today" && d.value !== todayISO() ? "day" : a.box} : {J: ""}); };
+    r.append(d, tm); body.append(r);
+  }
   row("Priority", a.prio === "top" ? "Top 3" : a.prio);
   row("Group", [a.cat, a.person && PERSON_NAME[a.person]].filter(Boolean).join(" · "));
   row("Gain", a.gainWords); row("Loss if not done", a.lossWords); row("Note", a.note);
