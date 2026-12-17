@@ -154,6 +154,15 @@ async function load(){
     for(let x=new Date(s[0],s[1]-1,s[2]+1);x<=end;x.setDate(x.getDate()+1)){const k=keyOf(x);
       const plan=JSON.parse(JSON.stringify(def));
       // 17 Dec 2026: no full bath in the plan any more (brushing teeth and washing the face instead)
+      // 17 Dec 2026: sleep moves earlier in half-hour steps (8 hours of sleep kept, so the stool stays soft):
+      // until 21 Dec asleep 23:30 / up 7:30; from 22 Dec asleep 23:00 / up 7:00; from 28 Dec asleep 22:30 / up 6:30
+      {const kk=keyOf(x),sh=kk>='2026-12-28'?1:kk>='2026-12-22'?0.5:0;
+       if(sh){const hm=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return H+':'+String(M).padStart(2,'0');};
+        plan.forEach(B=>{
+          if(B.name==='Morning routine'){B.from-=sh;B.to-=sh;}
+          if(B.name==='Sleep'&&B.from===0){B.to-=sh;B.steps=['Wake up '+hm(7.5-sh),'Warm water + Macrogol straight after waking'];}
+          if(B.name==='Night routine'){B.from-=sh;B.to=23.5-sh;B.steps=['Brushing teeth','Cream at '+hm(23-sh),'Asleep by '+hm(23.5-sh)];}});
+        plan.push({k:PMk,from:23.5-sh,to:24,name:'Sleep',c:'#a58bff',steps:['Asleep by '+hm(23.5-sh)]});}}
       PLANS[k]=plan;}}
   // a block with loops shows its steps as the loops joined together
   Object.values(PLANS).forEach(p=>p.forEach(B=>{if(B.loops)B.steps=B.loops.flat();}));
