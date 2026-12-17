@@ -159,7 +159,8 @@ async function load(){
       {const kk=keyOf(x),sh=kk>='2026-12-28'?1:kk>='2026-12-22'?0.5:0;
        if(sh){const hm=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return H+':'+String(M).padStart(2,'0');};
         plan.forEach(B=>{
-          if(B.name==='Morning routine'){B.from-=sh;B.to-=sh;}
+          // meals, walks, cooking and the morning routine move with the sleep (17 Dec 2026)
+          if(B.name!=='Sleep'&&B.name!=='Night routine'){B.from-=sh;B.to-=sh;}
           if(B.name==='Sleep'&&B.from===0){B.to-=sh;B.steps=['Wake up '+hm(7.5-sh),'Warm water + Macrogol straight after waking'];}
           if(B.name==='Night routine'){B.from-=sh;B.to=23.5-sh;B.steps=['Brushing teeth','Cream at '+hm(23-sh),'Asleep by '+hm(23.5-sh)];}});
         plan.push({k:PMk,from:23.5-sh,to:24,name:'Sleep',c:'#a58bff',steps:['Asleep by '+hm(23.5-sh)]});}}
