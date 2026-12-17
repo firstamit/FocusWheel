@@ -153,9 +153,7 @@ async function load(){
     const s=own.length?own[own.length-1].split('-').map(Number):[d.getFullYear(),d.getMonth()+1,d.getDate()-1];
     for(let x=new Date(s[0],s[1]-1,s[2]+1);x<=end;x.setDate(x.getDate()+1)){const k=keyOf(x);
       const plan=JSON.parse(JSON.stringify(def));
-      // full bath every three days, straight after the evening walk (counting from 7 Dec 2026)
-      const n=Math.round((new Date(x.getFullYear(),x.getMonth(),x.getDate())-new Date(2026,11,7))/864e5);
-      if(n>=0&&n%3===0)plan.push({k:PMk,from:19,to:19.5,name:'Bath',c:'#39c5cf',steps:['Clothes and bath things ready before dinner','Full bath straight after the walk','Next bath in 3 days']});
+      // 17 Dec 2026: no full bath in the plan any more (brushing teeth and washing the face instead)
       PLANS[k]=plan;}}
   // a block with loops shows its steps as the loops joined together
   Object.values(PLANS).forEach(p=>p.forEach(B=>{if(B.loops)B.steps=B.loops.flat();}));
