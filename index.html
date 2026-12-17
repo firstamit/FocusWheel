@@ -254,6 +254,7 @@ body.calm #calCtl b{color:#E3E6EA}
 .cvtag{font-size:11px;border-radius:6px;padding:2px 7px;white-space:nowrap;background:#e9eef4;color:#56677a}
 .cvtag.papa{background:#e1edfb;color:#1f5c99}
 .cvtag.mummy{background:#efe8fb;color:#5b3fa0}
+.cvtag.sister{background:#fbe8ef;color:#a03f6b}
 .cvpin{border:0;background:transparent;font-size:17px;line-height:1;padding:2px 4px;color:#9aabbd;flex-shrink:0}
 .cvpin.on,button.cvpin.on{color:#2f6fae;background:transparent;border:0;box-shadow:none}
 .cvdet{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 12px 10px 39px;font-size:12px;color:#5a6b80}
@@ -274,6 +275,7 @@ body.calm .cvtxt{color:#E3E6EA}body.calm .cvbox.cvdim .cvtxt{color:#8A939F}
 body.calm .cvtag{background:#2A3038;color:#A3ACB8}
 body.calm .cvtag.papa{background:#1F3242;color:#9CC7EA}
 body.calm .cvtag.mummy{background:#2B2540;color:#C7B6F0}
+body.calm .cvtag.sister{background:#40252F;color:#F0B6CC}
 body.calm .cvpin,body.calm .cvpin.on{background:transparent;color:#6B7480;border:0}body.calm .cvpin.on{color:#8FB8C9}
 .cvmain input[type=checkbox],body.calm .cvmain input[type=checkbox]{border-radius:50%;width:20px;height:20px;flex:0 0 20px}
 body.calm .cvdet{color:#A3ACB8}
@@ -729,7 +731,7 @@ const overStage = ev => { const b = stage.getBoundingClientRect(); return ev.cli
    Column S: category, e.g. Info to give, Follow-up, Ask doctor, My actions.
    Column T: person (papa, mummy, both). No tag for "both". */
 const CAT_ORDER = ["Info to give", "Follow-up", "Ask doctor", "My actions"];
-const PERSON_NAME = {both: "Both", papa: "Papa", mummy: "Mummy"};
+const PERSON_NAME = {both: "Both", papa: "Papa", mummy: "Mummy", sister: "Sister"}; // 17 Dec 2026: sister added
 function catGroups(list) {
   const m = new Map();
   for (const a of list) { const c = a.cat || "Other"; if (!m.has(c)) m.set(c, []); m.get(c).push(a); }
@@ -738,7 +740,7 @@ function catGroups(list) {
 }
 function renderCat(open) {
   const v = $("catView"); v.replaceChildren();
-  const persons = ["both", "papa", "mummy"].filter(p => open.some(a => a.person === p));
+  const persons = ["both", "papa", "mummy", "sister"].filter(p => open.some(a => a.person === p));
   let pf = view.personFilter || "all"; if (pf !== "all" && !persons.includes(pf)) pf = "all";
   if (persons.length > 1) {
     const seg = el("div", "cvseg");
@@ -773,7 +775,7 @@ function catRow(a, ctx, inTop) {
   const r = el("div", "cvrow"), main = el("div", "cvmain"), t = el("div", "cvtxt", a.name);
   const tags = el("span", "cvtags");
   if (inTop && a.cat) tags.append(el("span", "cvtag", a.cat));
-  if (ctx.pf === "all" && (a.person === "papa" || a.person === "mummy")) tags.append(el("span", "cvtag " + a.person, PERSON_NAME[a.person]));
+  if (ctx.pf === "all" && (a.person === "papa" || a.person === "mummy" || a.person === "sister")) tags.append(el("span", "cvtag " + a.person, PERSON_NAME[a.person]));
   const pin = el("button", "cvpin" + (inTop ? " on" : ""), inTop ? "★" : "☆");
   pin.title = inTop ? "Take out of Top 3" : "Put in Top 3"; pin.setAttribute("aria-label", pin.title);
   pin.onclick = () => {
