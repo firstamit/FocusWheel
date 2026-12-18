@@ -184,14 +184,16 @@ const COL={B:'#D2A8FF',G:'#7EE787',Y:'#FAC775',C:'#39C5CF',L:'#79C0FF'};
 const ASEL={k:null};
 if(!window.__aselHook){window.__aselHook=1;addEventListener('pointerdown',e=>{if(!(e.target.closest&&e.target.closest('[data-ah]')))ASEL.k=null;},true);}
 function Arrow({from,to,color='G',grow=0,side,low,fromSide,at,atStep}){const layC=useContext(Lay),layR=useRef(layC);layR.current=layC;const OV=()=>{const o=layR.current&&layR.current.bends&&layR.current.bends[from+'>'+to];return o&&!Array.isArray(o)?o:null;},EF=()=>(OV()&&OV().from)||from,ET=()=>(OV()&&OV().to)||to;const s1=useRef(null),s2=useRef(null),regM=useContext(Reg);const hit=useRef(null),h1=useRef(null),h2=useRef(null),l1=useRef(null),l2=useRef(null),endsR=useRef(null),cR=useRef(null),hd=useRef(null),midR=useRef(null),lastR=useRef(null),frz=useRef(null);const regC=useContext(Reg),scC=useContext(ScaleCtx),reg0=n=>regC.map.get(n),rectEl=el=>rectOf(el,scC.world.current,scC.get()),rect=useRect(),s=useContext(ScaleCtx),p=useRef(null),t0=useRef(performance.now()),choice=useRef(null);
- useEffect(()=>{const id=++ARWID;if(!TIPS.has(to))TIPS.set(to,[]);TIPS.get(to).push(id);let raf;const effR={k:EF()+'>'+ET()};const loop=()=>{{const ek=EF()+'>'+ET();if(ek!==effR.k){effR.k=ek;frz.current=null;FROZ.delete(from+'>'+to);lastR.current=null;t0.current=performance.now();}}/* an end moved to another box: find a fresh way *//* VALUE TO VALUE (18 Dec 2026, replaces 1.15 e): an arrow that carries a value goes from the exact box of that value to
+ useEffect(()=>{const id=++ARWID;let myKey=null;let raf;const effR={k:EF()+'>'+ET()};const loop=()=>{{const ek=EF()+'>'+ET();if(ek!==effR.k){effR.k=ek;frz.current=null;FROZ.delete(from+'>'+to);lastR.current=null;t0.current=performance.now();}}/* an end moved to another box: find a fresh way *//* VALUE TO VALUE (18 Dec 2026, replaces 1.15 e): an arrow that carries a value goes from the exact box of that value to
       the exact box where it lands (e.g. the user id object in memory -> the object slot in Promise 2), never from or to the
       big box around it. A name that wraps a value box is narrowed to that value box. */
    const tight=n=>{const e0=reg0(n);if(e0&&e0.querySelector){const v=e0.matches('.slot,.obj')?e0:e0.querySelector('.slot,.obj');if(v&&v!==e0&&v.getClientRects().length){const r=rectEl(v);if(r&&r.w)return r;}}return rect(n);};
-   const A=tight(EF()),el=p.current;let B=tight(ET());if(el){const te=reg0(ET());el.__tgt=te&&te.querySelector&&(te.matches('.slot,.obj')?te:te.querySelector('.slot,.obj'))||te;}if(el&&A&&B){const tl=TIPS.get(to)||[id],slot=Math.max(0,tl.indexOf(id)),nT=tl.length;const tEl=reg0(ET()),G=tEl&&tEl.classList&&tEl.classList.contains('box')?DEFAULTS.arrowGap:DEFAULTS.arrowGapSmall;
+   const A=tight(EF()),el=p.current;let B=tight(ET());if(el){const te=reg0(ET());el.__tgt=te&&te.querySelector&&(te.matches('.slot,.obj')?te:te.querySelector('.slot,.obj'))||te;}/* TWO ARROWS NEVER END IN THE SAME SPOT: arrows are counted per REAL target box (the value box they end at), not per name */
+   const tk=(el&&el.__tgt)||ET();if(tk!==myKey){const ol=TIPS.get(myKey);if(ol){const i=ol.indexOf(id);if(i>=0)ol.splice(i,1);}myKey=tk;if(!TIPS.has(tk))TIPS.set(tk,[]);TIPS.get(tk).push(id);}
+   if(el&&A&&B){const tl=TIPS.get(myKey)||[id],slot=Math.max(0,tl.indexOf(id)),nT=tl.length;const tEl=reg0(ET()),G=tEl&&tEl.classList&&tEl.classList.contains('box')?DEFAULTS.arrowGap:DEFAULTS.arrowGapSmall;
    /* the tip always sits just outside the edge of B that it enters, and the last curve piece always heads INTO B,
       so the arrowhead (which follows the line's last direction) always points at the box */
-   let sx,sy=A.y+A.h/2,ex,ey=Math.max(B.y+10,Math.min(B.y+B.h-10,B.y+Math.min(B.h/2,24)+(slot-(nT-1)/2)*DEFAULTS.tipSpread)),c1x,c1y,c2x,c2y;
+   let sx,sy=A.y+A.h/2,ex,ey=Math.max(B.y+10,Math.min(B.y+B.h-10,(nT>1?B.y+6+(B.h-12)*slot/(nT-1):B.y+Math.min(B.h/2,24)))),c1x,c1y,c2x,c2y;
    /* never cut through words: an arrow that starts at a word leaves from its bottom, drops below the text, then curves to its box */
    if(fromSide==='bottom'){const own=reg0(EF()),bx=own&&own.closest('.box'),br=bx?rectEl(bx):null;sx=A.x+A.w/2;sy=A.y+A.h+3;const below=br?br.y+br.h+24:sy+60;
      if(B.x>A.x){ex=B.x-G;c1x=sx;c1y=below+20;c2x=ex-90;c2y=ey;}else{ex=B.x+B.w+G;c1x=sx;c1y=below+20;c2x=ex+90;c2y=ey;}}
@@ -272,19 +274,19 @@ function Arrow({from,to,color='G',grow=0,side,low,fromSide,at,atStep}){const lay
      solveArrows();const pk=PICK.get(id),pick=cands.find(c=>c.key===pk)||cands.reduce((m,c)=>c.base<m.base?c:m);d=pick.d;pts=pick.pts;}
    ARWPTS.set(id,pts);if(!frz.current)lastR.current={d,pts};
    const hc=hd.current;if(hc){const show=fromSide!=='bottom'&&layR.current&&!layR.current.locked;const q=hAt||pts[Math.floor(pts.length/2)];hc.style.display=show?'':'none';if(show){hc.setAttribute('cx',q[0]);hc.setAttribute('cy',q[1]);hc.setAttribute('fill',bd?COL[color]:'#0d1117');}}
-   el.setAttribute('d',d);if(hit.current){hit.current.setAttribute('d',d);hit.current.style.pointerEvents=ASEL.k&&ASEL.k!==from+'>'+to?'none':'stroke';}/* while one arrow is picked, the others never cover its dots */
+   el.setAttribute('d',d);const zk=Math.max(.05,scC.get());/* dots and squares keep a finger-friendly size on screen at any zoom */if(hit.current){hit.current.setAttribute('d',d);hit.current.setAttribute('stroke-width',Math.max(18,30/zk));hit.current.style.pointerEvents=ASEL.k&&ASEL.k!==from+'>'+to?'none':'stroke';}/* while one arrow is picked, the others never cover its dots */
    {const E=endsR.current,sel=ASEL.k===from+'>'+to&&E&&pts&&pts.length>3;let C1,C2;
     if(two){C1=[E.S[0]+bd.c1[0],E.S[1]+bd.c1[1]];C2=[E.e1[0]+bd.c2[0],E.e1[1]+bd.c2[1]];}
     else if(pts&&pts.length>3){C1=pts[Math.floor(pts.length/3)];C2=pts[Math.floor(pts.length*2/3)];}
     cR.current=C1&&C2?{C1,C2}:null;
-    [[h1,C1],[h2,C2]].forEach(([r,q])=>{const c=r.current;if(!c)return;c.style.display=sel&&q?'':'none';if(sel&&q){c.setAttribute('cx',q[0]);c.setAttribute('cy',q[1]);}});
+    [[h1,C1],[h2,C2]].forEach(([r,q])=>{const c=r.current;if(!c)return;c.style.display=sel&&q?'':'none';if(sel&&q){c.setAttribute('cx',q[0]);c.setAttribute('cy',q[1]);c.setAttribute('r',Math.max(9,13/zk));c.setAttribute('stroke-width',2.5/zk);}});
     [[l1,E&&E.S,C1],[l2,E&&E.e1,C2]].forEach(([r,a,b])=>{const c=r.current;if(!c)return;c.style.display=sel&&a&&b?'':'none';if(sel&&a&&b){c.setAttribute('x1',a[0]);c.setAttribute('y1',a[1]);c.setAttribute('x2',b[0]);c.setAttribute('y2',b[1]);}});
-    [[s1,E&&E.S],[s2,E&&E.e]].forEach(([r,q])=>{const c=r.current;if(!c||c.__drag)return;c.style.display=sel&&q?'':'none';if(sel&&q){c.setAttribute('x',q[0]-7);c.setAttribute('y',q[1]-7);}});
+    [[s1,E&&E.S],[s2,E&&E.e]].forEach(([r,q])=>{const c=r.current;if(!c||c.__drag)return;c.style.display=sel&&q?'':'none';if(sel&&q){const z=Math.max(14,24/zk);c.setAttribute('width',z);c.setAttribute('height',z);c.setAttribute('rx',z/5);c.setAttribute('x',q[0]-z/2);c.setAttribute('y',q[1]-z/2);}});
     if(sel&&hd.current)hd.current.style.display='none';}
    const k=!grow?1:(VCLOCK.on&&atStep!=null?(atStep===VCLOCK.n?Math.max(0,Math.min(1,(VCLOCK.local-at)/grow)):1):Math.min(1,(performance.now()-t0.current)/(grow/s.speed()))),L=el.getTotalLength();
    if(k<1){const n=Math.floor(L*k/9),a=[];for(let i=0;i<n;i++)a.push(2,7);a.push(0,L+20);el.setAttribute('stroke-dasharray',a.join(' '));el.setAttribute('marker-end','');}
    else{el.setAttribute('stroke-dasharray','2 7');el.setAttribute('marker-end','url(#m'+color+')');}
-   el.style.opacity=1;}else if(el)el.style.opacity=0;raf=requestAnimationFrame(loop);};loop();return ()=>{cancelAnimationFrame(raf);ARWPTS.delete(id);ARW.delete(id);PICK.delete(id);const l=TIPS.get(to);if(l){const i=l.indexOf(id);if(i>=0)l.splice(i,1);}};},[from,to]);
+   el.style.opacity=1;}else if(el)el.style.opacity=0;raf=requestAnimationFrame(loop);};loop();return ()=>{cancelAnimationFrame(raf);ARWPTS.delete(id);ARW.delete(id);PICK.delete(id);const l=TIPS.get(myKey);if(l){const i=l.indexOf(id);if(i>=0)l.splice(i,1);}};},[from,to]);
  /* two curve handles: click the arrow to show them, drag each one, double-click one to go back to the automatic way */
  useEffect(()=>{const bk=from+'>'+to,toW=ev=>{const r=scC.world.current.getBoundingClientRect(),k=scC.get();return [(ev.clientX-r.left)/k,(ev.clientY-r.top)/k];};
   const pick=ev=>{ev.stopPropagation();ev.preventDefault();ASEL.k=bk;};
@@ -304,7 +306,7 @@ function Arrow({from,to,color='G',grow=0,side,low,fromSide,at,atStep}){const lay
   const target=ev=>{const names=new Map();for(const [n,el] of regM.map)if(el)names.set(el,n);let best=null;
    for(const el of document.elementsFromPoint(ev.clientX,ev.clientY)){let x=el;while(x&&!names.has(x))x=x.parentElement;if(x&&!x.classList.contains('outer')&&!x.classList.contains('pipe')&&!x.classList.contains('sep')){best={el:x,name:names.get(x)};break;}}return best;};
   const drag=end=>ev=>{ev.stopPropagation();ev.preventDefault();ASEL.k=bk;const c=ev.currentTarget;c.setPointerCapture(ev.pointerId);c.__drag=1;
-   const mv=e2=>{const w=toW(e2);c.setAttribute('x',w[0]-7);c.setAttribute('y',w[1]-7);const t=target(e2);light(t&&t.el);};
+   const mv=e2=>{const w=toW(e2),z=+c.getAttribute('width')||14;c.setAttribute('x',w[0]-z/2);c.setAttribute('y',w[1]-z/2);const t=target(e2);light(t&&t.el);};
    const up=e2=>{c.__drag=0;const t=target(e2);light(null);if(t){const o={...(OV()||{})};const other=end==='from'?ET():EF();if(t.name!==other){o[end]=t.name;delete o.c1;delete o.c2;layR.current.setBend(bk,o);}}
     c.removeEventListener('pointermove',mv);c.removeEventListener('pointerup',up);c.removeEventListener('pointercancel',up);};
    c.addEventListener('pointermove',mv);c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);};
@@ -320,8 +322,7 @@ function Arrow({from,to,color='G',grow=0,side,low,fromSide,at,atStep}){const lay
   c.addEventListener('pointerdown',dn);c.addEventListener('dblclick',dbl);return ()=>{c.removeEventListener('pointerdown',dn);c.removeEventListener('dblclick',dbl);};},[from,to]);
  return html`<g><path ref=${hit} data-ah="1" fill="none" stroke="transparent" strokeWidth="18" style=${{pointerEvents:'stroke',cursor:'pointer'}}/><path ref=${p} data-k=${from+">"+to} fill="none" stroke=${COL[color]} strokeWidth="2.4" strokeLinecap="round"/>
   <line ref=${l1} stroke=${COL[color]} strokeWidth="1" strokeDasharray="3 3" opacity=".7" style=${{display:'none',pointerEvents:'none'}}/><line ref=${l2} stroke=${COL[color]} strokeWidth="1" strokeDasharray="3 3" opacity=".7" style=${{display:'none',pointerEvents:'none'}}/>
-  <rect ref=${s1} data-ah="1" width="14" height="14" rx="3" fill="#FAC775" stroke="#111" strokeWidth="1.5" style=${{display:'none',pointerEvents:'all',cursor:'move',touchAction:'none'}}/><rect ref=${s2} data-ah="1" width="14" height="14" rx="3" fill="#FAC775" stroke="#111" strokeWidth="1.5" style=${{display:'none',pointerEvents:'all',cursor:'move',touchAction:'none'}}/>
-  <circle ref=${h1} data-ah="1" r="9" fill="#0d1117" stroke=${COL[color]} strokeWidth="2.5" style=${{display:'none',pointerEvents:'all',cursor:'grab',touchAction:'none'}}/><circle ref=${h2} data-ah="1" r="9" fill=${COL[color]} stroke="#fff" strokeWidth="1.5" style=${{display:'none',pointerEvents:'all',cursor:'grab',touchAction:'none'}}/><circle ref=${hd} r="8" stroke=${COL[color]} strokeWidth="2.5" style=${{display:'none',pointerEvents:'all',cursor:'grab',touchAction:'none'}}/></g>`;}
+  <circle ref=${h1} data-ah="1" r="9" fill="#0d1117" stroke=${COL[color]} strokeWidth="2.5" style=${{display:'none',pointerEvents:'all',cursor:'grab',touchAction:'none'}}/><circle ref=${h2} data-ah="1" r="9" fill=${COL[color]} stroke="#fff" strokeWidth="1.5" style=${{display:'none',pointerEvents:'all',cursor:'grab',touchAction:'none'}}/><rect ref=${s1} data-ah="1" width="14" height="14" rx="3" fill="#FAC775" stroke="#111" strokeWidth="1.5" style=${{display:'none',pointerEvents:'all',cursor:'move',touchAction:'none'}}/><rect ref=${s2} data-ah="1" width="14" height="14" rx="3" fill="#FAC775" stroke="#111" strokeWidth="1.5" style=${{display:'none',pointerEvents:'all',cursor:'move',touchAction:'none'}}/><circle ref=${hd} r="8" stroke=${COL[color]} strokeWidth="2.5" style=${{display:'none',pointerEvents:'all',cursor:'grab',touchAction:'none'}}/></g>`;}
 
 /* Code with JavaScript colouring */
 const KW=/^(const|let|var|async|await|function|return|new|=>)$/;
