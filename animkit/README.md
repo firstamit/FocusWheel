@@ -19,7 +19,9 @@ Just before a method is called on an object (for example `response.json()`):
 1. a dashed box blinks 3 times around the object's name in the code **and** around the box that holds the object (`const response`);
 2. then a dashed box blinks 3 times around the method in the code (`.json()`) **and** around the part of the object it works on (`body → bytes in memory`).
 
-Code: `await methodCall(fly,{object:['cRecv','vResp'],method:['cMeth','vResp.body']})`.
+The method stage also blinks every place the method takes its data from (in the await canvas: Promise 1's `body → bytes in memory` and the bytes in Playwright's memory).
+
+Code: `await methodCall(fly,{object:['cRecv','vResp'],method:['cMeth','vResp.body','p1.body','memBytes']})`.
 - Code anchors can hold smaller anchors: `{name:'cJson',text:'response.json()',parts:[{name:'cRecv',text:'response'},{name:'cMeth',text:'.json()'}]}`.
 - Every box that shows a marked value registers `<box>.<word>`, e.g. `vResp.body`.
 - Runs on the video clock, so the slider shows it exactly. Settings: `DEFAULTS.blinkTimes`, `DEFAULTS.blinkCycleMs`.
