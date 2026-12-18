@@ -6,7 +6,7 @@ and never saved under a new name. Every animation copies this file in, so the ru
 - arrows: tip just outside the box, left/right edge, outer box for a box inside a box, two curve handles per arrow,
   two end squares to snap either end onto any box; a chosen shape is used on every step
 - pipes: two pipes (out and back) into holes in the box and the server; the out pipe goes on inside the box and opens downward into the inner box (inner={into,above}); packets take pipePath()
-- flights: a moving thing is an exact copy of itself (fly('@copy:name')); every "=" uses assign(), which flies the exact value
+- flights: a moving thing is an exact copy of itself (fly('@copy:name')); every "=" uses assign(), which flies the exact value along the arrow that joins the two places
 - player: works like a video (useVideoPlayer): the slider sets the exact moment, nothing plays by itself
 - progress line on time, time left; pause default 2 s; speed list
 - check(): finds arrows inside boxes, overlapping boxes, cut-off text (for a Playwright test)

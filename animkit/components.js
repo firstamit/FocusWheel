@@ -58,7 +58,7 @@ function check(){const bad=[],add=(rule,what)=>bad.push({rule,what}),R=e=>e.getB
    Arrow    : click it for TWO curve handles (start side and end side), like a drawing program, and two small
               squares at its ends: drag an end onto any box and it snaps there.
    Flight   : a thing moving between boxes flies as an exact copy of itself (fly('@copy:name', …)), never a summary.
-   assign() : every "=" assignment flies the exact value from where it comes from, then puts it in.
+   assign() : every "=" assignment flies the exact value from where it comes from, along the arrow, then puts it in.
    Pipe     : TWO pipes (out and back) going into holes in the box and the server; packets take pipePath().
    Code     : colours JavaScript tokens (keywords, strings, functions, variables, comments).
    Flight   : a thing that really travels (packet, object) flies between named boxes.
@@ -353,7 +353,12 @@ function useFlights(){const rect=useRect(),s=useContext(ScaleCtx),[fl,setFl]=use
  const clear=()=>setFl(f=>{f.forEach(q=>q.res('cancel'));return [];});
  return {fl,fly,done,clear};}
 /* keyframes for a flight (shared by Flyer and the video player's VFlyer) */
+/* the points of a drawn arrow (world units), from its start to its tip; null if that arrow is not on screen */
+function arrowPts(from,to){const q=[...document.querySelectorAll('svg.arw path[data-k]')].find(x=>{const k=x.getAttribute('data-k'),[a,b]=k.split('>');return a===from&&(b===to||b.startsWith(to+'.')||to.startsWith(b+'.'));});
+ if(!q)return null;const L=q.getTotalLength();if(!L)return null;const o=[];for(let i=0;i<=30;i++){const pt=q.getPointAtLength(L*i/30);o.push([pt.x,pt.y]);}return o;}
 function flightKF(f,rect,reg,w,h){let even=false;const pts=[];f.path.forEach(p=>{if(Array.isArray(p)){pts.push(p);return;}
+   if(p.startsWith('@via:')){const [a,b]=p.slice(5).split('|'),q=arrowPts(a,b),R=rect(b),A=rect(a);even=true;
+    if(q){pts.push(...q);if(R)pts.push([R.x+R.w/2,R.y+R.h/2]);}else{if(A)pts.push([A.x+A.w/2,A.y+A.h/2]);if(R)pts.push([R.x+R.w/2,R.y+R.h/2]);}return;}
    if(p.startsWith('@pipe:')){const [,dir,a,b]=p.split(':'),q=pipePath(rect,reg,dir,a,b);if(q){even=true;pts.push(...q);}return;}
    const [n,dx=0,dy=0]=p.split(':');const r=rect(n);pts.push(r?[r.x+r.w/2+(+dx),r.y+r.h/2+(+dy)]:[0,0]);});
   const dist=[0];for(let i=1;i<pts.length;i++)dist.push(dist[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const L=dist[dist.length-1]||1;
@@ -373,7 +378,8 @@ const isCopy=f=>typeof f.label==='string'&&f.label.startsWith('@copy:');
 /* ASSIGN (18 Dec 2026, rule): whenever a value is given to something with "=" (const x = await …), the animation calls
    assign(fly,set,'from','to',patch). It ALWAYS flies an exact copy of the value as it looks where it comes from, then puts
    it in. A step only names the two places, so a short form or a made-up label cannot happen. */
-function assign(fly,set,from,to,patch,dur=1800){return fly('@copy:'+from,'obj',[from,to],dur).then(r=>{if(r!=='cancel')set(patch);return r;});}
+/* …and it travels along the ARROW that joins the two places (start → tip, then into the box), also when you reshaped it. */
+function assign(fly,set,from,to,patch,dur=1800){return fly('@copy:'+from,'obj',['@via:'+from+'|'+to],dur).then(r=>{if(r!=='cancel')set(patch);return r;});}
 function VFlyer({f}){const ref=useRef(null),rect=useRect(),reg=useContext(Reg);
  useLayoutEffect(()=>{const el=ref.current;copyInto(el,reg,f);const w=el.offsetWidth,h=el.offsetHeight;const an=el.animate(flightKF(f,rect,reg,w,h),{duration:f.dur,easing:'ease-in-out',fill:'both'});an.pause();let raf;
   const loop=()=>{an.currentTime=Math.max(0,Math.min(f.dur-1,VCLOCK.local-f.t0));raf=requestAnimationFrame(loop);};loop();return ()=>{cancelAnimationFrame(raf);an.cancel();};},[]);
