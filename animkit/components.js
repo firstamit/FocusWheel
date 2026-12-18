@@ -55,7 +55,10 @@ function check(){const bad=[],add=(rule,what)=>bad.push({rule,what}),R=e=>e.getB
    Scrub    : the progress line is a time line (Timeline, rule 1.16), with the time left on its right.
    check()  : finds arrows inside boxes, overlapping boxes and cut-off text (for a Playwright test).
    Player   : useVideoPlayer works like a video: steps are recorded once on a clock, the slider sets the exact moment.
-   Arrow    : click it for TWO curve handles (start side and end side), like a drawing program.
+   Arrow    : click it for TWO curve handles (start side and end side), like a drawing program, and two small
+              squares at its ends: drag an end onto any box and it snaps there.
+   Flight   : a thing moving between boxes flies as an exact copy of itself (fly('@copy:name', …)), never a summary.
+   assign() : every "=" assignment flies the exact value from where it comes from, then puts it in.
    Pipe     : TWO pipes (out and back) going into holes in the box and the server; packets take pipePath().
    Code     : colours JavaScript tokens (keywords, strings, functions, variables, comments).
    Flight   : a thing that really travels (packet, object) flies between named boxes.
@@ -176,13 +179,13 @@ const COL={B:'#D2A8FF',G:'#7EE787',Y:'#FAC775',C:'#39C5CF',L:'#79C0FF'};
    double-click a dot to go back to the automatic way. Click anywhere else to hide the dots. The shape is kept per slide. */
 const ASEL={k:null};
 if(!window.__aselHook){window.__aselHook=1;addEventListener('pointerdown',e=>{if(!(e.target.closest&&e.target.closest('[data-ah]')))ASEL.k=null;},true);}
-function Arrow({from,to,color='G',grow=0,side,low,fromSide,at,atStep}){const layC=useContext(Lay),layR=useRef(layC);layR.current=layC;const hit=useRef(null),h1=useRef(null),h2=useRef(null),l1=useRef(null),l2=useRef(null),endsR=useRef(null),cR=useRef(null),hd=useRef(null),midR=useRef(null),lastR=useRef(null),frz=useRef(null);const regC=useContext(Reg),scC=useContext(ScaleCtx),reg0=n=>regC.map.get(n),rectEl=el=>rectOf(el,scC.world.current,scC.get()),rect=useRect(),s=useContext(ScaleCtx),p=useRef(null),t0=useRef(performance.now()),choice=useRef(null);
- useEffect(()=>{const id=++ARWID;if(!TIPS.has(to))TIPS.set(to,[]);TIPS.get(to).push(id);let raf;const loop=()=>{const A=rect(from),el=p.current;let B=rect(to);{const te=reg0(to),ob=te&&te.closest&&te.closest('.box.prom,.box.var,.box.res');if(ob&&ob!==te){const r=rectEl(ob);if(r){const iy=B?B.y+B.h/2:r.y+r.h/2;B={x:r.x,y:Math.max(r.y,iy-12),w:r.w,h:24,box:r};}}}/* rule 1.15 e: aim at the OUTER box */if(el&&A&&B){const tl=TIPS.get(to)||[id],slot=Math.max(0,tl.indexOf(id)),nT=tl.length;const tEl=reg0(to),G=tEl&&tEl.classList&&tEl.classList.contains('box')?DEFAULTS.arrowGap:DEFAULTS.arrowGapSmall;
+function Arrow({from,to,color='G',grow=0,side,low,fromSide,at,atStep}){const layC=useContext(Lay),layR=useRef(layC);layR.current=layC;const OV=()=>{const o=layR.current&&layR.current.bends&&layR.current.bends[from+'>'+to];return o&&!Array.isArray(o)?o:null;},EF=()=>(OV()&&OV().from)||from,ET=()=>(OV()&&OV().to)||to;const s1=useRef(null),s2=useRef(null),regM=useContext(Reg);const hit=useRef(null),h1=useRef(null),h2=useRef(null),l1=useRef(null),l2=useRef(null),endsR=useRef(null),cR=useRef(null),hd=useRef(null),midR=useRef(null),lastR=useRef(null),frz=useRef(null);const regC=useContext(Reg),scC=useContext(ScaleCtx),reg0=n=>regC.map.get(n),rectEl=el=>rectOf(el,scC.world.current,scC.get()),rect=useRect(),s=useContext(ScaleCtx),p=useRef(null),t0=useRef(performance.now()),choice=useRef(null);
+ useEffect(()=>{const id=++ARWID;if(!TIPS.has(to))TIPS.set(to,[]);TIPS.get(to).push(id);let raf;const effR={k:EF()+'>'+ET()};const loop=()=>{{const ek=EF()+'>'+ET();if(ek!==effR.k){effR.k=ek;frz.current=null;FROZ.delete(from+'>'+to);lastR.current=null;t0.current=performance.now();}}/* an end moved to another box: find a fresh way */const A=rect(EF()),el=p.current;let B=rect(ET());{const te=reg0(ET()),ob=te&&te.closest&&te.closest('.box.prom,.box.var,.box.res');if(ob&&ob!==te){const r=rectEl(ob);if(r){const iy=B?B.y+B.h/2:r.y+r.h/2;B={x:r.x,y:Math.max(r.y,iy-12),w:r.w,h:24,box:r};}}}/* rule 1.15 e: aim at the OUTER box */if(el&&A&&B){const tl=TIPS.get(to)||[id],slot=Math.max(0,tl.indexOf(id)),nT=tl.length;const tEl=reg0(ET()),G=tEl&&tEl.classList&&tEl.classList.contains('box')?DEFAULTS.arrowGap:DEFAULTS.arrowGapSmall;
    /* the tip always sits just outside the edge of B that it enters, and the last curve piece always heads INTO B,
       so the arrowhead (which follows the line's last direction) always points at the box */
    let sx,sy=A.y+A.h/2,ex,ey=Math.max(B.y+10,Math.min(B.y+B.h-10,B.y+Math.min(B.h/2,24)+(slot-(nT-1)/2)*DEFAULTS.tipSpread)),c1x,c1y,c2x,c2y;
    /* never cut through words: an arrow that starts at a word leaves from its bottom, drops below the text, then curves to its box */
-   if(fromSide==='bottom'){const own=reg0(from),bx=own&&own.closest('.box'),br=bx?rectEl(bx):null;sx=A.x+A.w/2;sy=A.y+A.h+3;const below=br?br.y+br.h+24:sy+60;
+   if(fromSide==='bottom'){const own=reg0(EF()),bx=own&&own.closest('.box'),br=bx?rectEl(bx):null;sx=A.x+A.w/2;sy=A.y+A.h+3;const below=br?br.y+br.h+24:sy+60;
      if(B.x>A.x){ex=B.x-G;c1x=sx;c1y=below+20;c2x=ex-90;c2y=ey;}else{ex=B.x+B.w+G;c1x=sx;c1y=below+20;c2x=ex+90;c2y=ey;}}
    else if(B.x>A.x+A.w){sx=A.x+A.w+4;ex=B.x-G;const d=Math.max(60,(ex-sx)*.5);c1x=sx+d;c1y=sy;c2x=ex-d;c2y=ey;}
    else if(B.x+B.w<A.x){sx=A.x-4;ex=B.x+B.w+G;const d=Math.max(60,(sx-ex)*.5);c1x=sx-d;c1y=sy;c2x=ex+d;c2y=ey;}
@@ -202,7 +205,7 @@ function Arrow({from,to,color='G',grow=0,side,low,fromSide,at,atStep}){const lay
      d=`M${E.S[0]} ${E.S[1]} C${C1[0]} ${C1[1]} ${C2[0]} ${C2[1]} ${E.e1[0]} ${E.e1[1]} L${E.e[0]} ${E.e[1]}`;
      pts=cubic(E.S,C1,C2,E.e1).pts.slice();pts.push(E.e);const c={key:'h',d,pts,base:0};bbox(c);ARW.set(id,{cands:[c],sig:'h'+C1.map(Math.round)+','+C2.map(Math.round)});PICK.set(id,'h');}
    else if(fromSide==='bottom'){}
-   else if(bd){const oE=ex>=B.x+B.w?1:-1,y2=Math.max(B.y+6,Math.min(B.y+B.h-6,ey)),e=[ex,y2],e1=[ex+oE*16,y2],H=[midR.current[0]+bd[0],midR.current[1]+bd[1]];
+   else if(Array.isArray(bd)){const oE=ex>=B.x+B.w?1:-1,y2=Math.max(B.y+6,Math.min(B.y+B.h-6,ey)),e=[ex,y2],e1=[ex+oE*16,y2],H=[midR.current[0]+bd[0],midR.current[1]+bd[1]];
      const sm=smooth([[sx,sy],H,e1],[oE,0],e,1);d=sm.d;pts=sm.pts;const c={key:'m',d,pts,base:0};bbox(c);ARW.set(id,{cands:[c],sig:'m'+Math.round(H[0])+','+Math.round(H[1])});PICK.set(id,'m');hAt=H;}
    /* FIND ONCE, THEN STAY: an arrow looks for its way only when it first appears (about 1.5 s, while things settle).
       After that it keeps that shape and never jumps around. If one of ITS OWN boxes moves (you drag it, or a slide
@@ -215,7 +218,7 @@ function Arrow({from,to,color='G',grow=0,side,low,fromSide,at,atStep}){const lay
      pts=P.map((q,i)=>{const u=i/n;return [q[0]+(1-u)*dS[0]+u*dE[0],q[1]+(1-u)*dS[1]+u*dE[1]];});
      d='M'+pts.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L');
      {const c={key:'z',d,pts,base:0};bbox(c);ARW.set(id,{cands:[c],sig:'z'+Math.round(dS[0])+','+Math.round(dS[1])+','+Math.round(dE[0])+','+Math.round(dE[1])});PICK.set(id,'z');}}
-   else{const obs=obstacles(reg0(from),reg0(to),rectEl);
+   else{const obs=obstacles(reg0(EF()),reg0(ET()),rectEl);
      const outS=sx>=A.x+A.w?1:-1,outE=ex>=B.x+B.w?1:-1,lo=Math.min(sx,ex)-40,hi=Math.max(sx,ex)+40;
      const inX=obs.filter(r=>r.x<hi&&r.x+r.w>lo&&r.h<600);const top=Math.min(sy,ey,...inX.map(r=>r.y))-28,bot=Math.max(sy,ey,...inX.map(r=>r.y+r.h))+28;
      /* Candidates are only worked out again when a box moves, so a still picture costs nothing. */
@@ -268,6 +271,7 @@ function Arrow({from,to,color='G',grow=0,side,low,fromSide,at,atStep}){const lay
     cR.current=C1&&C2?{C1,C2}:null;
     [[h1,C1],[h2,C2]].forEach(([r,q])=>{const c=r.current;if(!c)return;c.style.display=sel&&q?'':'none';if(sel&&q){c.setAttribute('cx',q[0]);c.setAttribute('cy',q[1]);}});
     [[l1,E&&E.S,C1],[l2,E&&E.e1,C2]].forEach(([r,a,b])=>{const c=r.current;if(!c)return;c.style.display=sel&&a&&b?'':'none';if(sel&&a&&b){c.setAttribute('x1',a[0]);c.setAttribute('y1',a[1]);c.setAttribute('x2',b[0]);c.setAttribute('y2',b[1]);}});
+    [[s1,E&&E.S],[s2,E&&E.e]].forEach(([r,q])=>{const c=r.current;if(!c||c.__drag)return;c.style.display=sel&&q?'':'none';if(sel&&q){c.setAttribute('x',q[0]-7);c.setAttribute('y',q[1]-7);}});
     if(sel&&hd.current)hd.current.style.display='none';}
    const k=!grow?1:(VCLOCK.on&&atStep!=null?(atStep===VCLOCK.n?Math.max(0,Math.min(1,(VCLOCK.local-at)/grow)):1):Math.min(1,(performance.now()-t0.current)/(grow/s.speed()))),L=el.getTotalLength();
    if(k<1){const n=Math.floor(L*k/9),a=[];for(let i=0;i<n;i++)a.push(2,7);a.push(0,L+20);el.setAttribute('stroke-dasharray',a.join(' '));el.setAttribute('marker-end','');}
@@ -278,12 +282,28 @@ function Arrow({from,to,color='G',grow=0,side,low,fromSide,at,atStep}){const lay
   const pick=ev=>{ev.stopPropagation();ev.preventDefault();ASEL.k=bk;};
   const drag=which=>ev=>{ev.stopPropagation();ev.preventDefault();ASEL.k=bk;const c=ev.currentTarget;c.setPointerCapture(ev.pointerId);
    const mv=e2=>{const w=toW(e2),E=endsR.current,cc=cR.current;if(!E||!cc)return;const C1=which===1?w:cc.C1,C2=which===2?w:cc.C2;
-    layR.current.setBend(bk,{c1:[C1[0]-E.S[0],C1[1]-E.S[1]],c2:[C2[0]-E.e1[0],C2[1]-E.e1[1]]});};
+    layR.current.setBend(bk,{...(OV()||{}),c1:[C1[0]-E.S[0],C1[1]-E.S[1]],c2:[C2[0]-E.e1[0],C2[1]-E.e1[1]]});};
    const up=()=>{c.removeEventListener('pointermove',mv);c.removeEventListener('pointerup',up);c.removeEventListener('pointercancel',up);};c.addEventListener('pointermove',mv);c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);};
-  const reset=ev=>{ev.stopPropagation();layR.current.setBend(bk,null);};
+  const reset=ev=>{ev.stopPropagation();const o=OV();layR.current.setBend(bk,o&&(o.from||o.to)?{from:o.from,to:o.to}:null);};
   const H=hit.current,A=h1.current,B2=h2.current,d1=drag(1),d2=drag(2);if(!H||!A||!B2)return;
   H.addEventListener('pointerdown',pick);A.addEventListener('pointerdown',d1);B2.addEventListener('pointerdown',d2);A.addEventListener('dblclick',reset);B2.addEventListener('dblclick',reset);
   return ()=>{H.removeEventListener('pointerdown',pick);A.removeEventListener('pointerdown',d1);B2.removeEventListener('pointerdown',d2);A.removeEventListener('dblclick',reset);B2.removeEventListener('dblclick',reset);};},[from,to]);
+ /* MOVE AN END (18 Dec 2026): the two small squares sit at the start and at the end of a picked arrow. Drag one onto any
+    box: the box under your finger lights up, and when you let go the arrow snaps to it (the tip still stops just outside
+    the box, rule 1.15). Double-click a square to give that end back to its first box. */
+ useEffect(()=>{const bk=from+'>'+to;let lit=null;const light=el=>{if(lit===el)return;if(lit)lit.style.outline='';lit=el;if(el){el.style.outline='2px dashed #FAC775';el.style.outlineOffset='3px';}};
+  const toW=ev=>{const r=scC.world.current.getBoundingClientRect(),k=scC.get();return [(ev.clientX-r.left)/k,(ev.clientY-r.top)/k];};
+  const target=ev=>{const names=new Map();for(const [n,el] of regM.map)if(el)names.set(el,n);let best=null;
+   for(const el of document.elementsFromPoint(ev.clientX,ev.clientY)){let x=el;while(x&&!names.has(x))x=x.parentElement;if(x&&!x.classList.contains('outer')&&!x.classList.contains('pipe')&&!x.classList.contains('sep')){best={el:x,name:names.get(x)};break;}}return best;};
+  const drag=end=>ev=>{ev.stopPropagation();ev.preventDefault();ASEL.k=bk;const c=ev.currentTarget;c.setPointerCapture(ev.pointerId);c.__drag=1;
+   const mv=e2=>{const w=toW(e2);c.setAttribute('x',w[0]-7);c.setAttribute('y',w[1]-7);const t=target(e2);light(t&&t.el);};
+   const up=e2=>{c.__drag=0;const t=target(e2);light(null);if(t){const o={...(OV()||{})};const other=end==='from'?ET():EF();if(t.name!==other){o[end]=t.name;delete o.c1;delete o.c2;layR.current.setBend(bk,o);}}
+    c.removeEventListener('pointermove',mv);c.removeEventListener('pointerup',up);c.removeEventListener('pointercancel',up);};
+   c.addEventListener('pointermove',mv);c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);};
+  const back=end=>ev=>{ev.stopPropagation();const o={...(OV()||{})};delete o[end];delete o.c1;delete o.c2;layR.current.setBend(bk,Object.keys(o).length?o:null);};
+  const A1=s1.current,A2=s2.current;if(!A1||!A2)return;const d1=drag('from'),d2=drag('to'),b1=back('from'),b2=back('to');
+  A1.addEventListener('pointerdown',d1);A2.addEventListener('pointerdown',d2);A1.addEventListener('dblclick',b1);A2.addEventListener('dblclick',b2);
+  return ()=>{A1.removeEventListener('pointerdown',d1);A2.removeEventListener('pointerdown',d2);A1.removeEventListener('dblclick',b1);A2.removeEventListener('dblclick',b2);light(null);};},[from,to]);
  /* the round handle: drag to bend, double-click to go back to the automatic way */
  useEffect(()=>{const c=hd.current;if(!c)return;const toW=ev=>{const r=scC.world.current.getBoundingClientRect(),k=scC.get();return [(ev.clientX-r.left)/k,(ev.clientY-r.top)/k];};
   const dn=ev=>{ev.stopPropagation();ev.preventDefault();c.setPointerCapture(ev.pointerId);const mv=e2=>{const w=toW(e2),m=midR.current;if(m)layR.current.setBend(from+'>'+to,[w[0]-m[0],w[1]-m[1]]);};
@@ -292,6 +312,7 @@ function Arrow({from,to,color='G',grow=0,side,low,fromSide,at,atStep}){const lay
   c.addEventListener('pointerdown',dn);c.addEventListener('dblclick',dbl);return ()=>{c.removeEventListener('pointerdown',dn);c.removeEventListener('dblclick',dbl);};},[from,to]);
  return html`<g><path ref=${hit} data-ah="1" fill="none" stroke="transparent" strokeWidth="18" style=${{pointerEvents:'stroke',cursor:'pointer'}}/><path ref=${p} data-k=${from+">"+to} fill="none" stroke=${COL[color]} strokeWidth="2.4" strokeLinecap="round"/>
   <line ref=${l1} stroke=${COL[color]} strokeWidth="1" strokeDasharray="3 3" opacity=".7" style=${{display:'none',pointerEvents:'none'}}/><line ref=${l2} stroke=${COL[color]} strokeWidth="1" strokeDasharray="3 3" opacity=".7" style=${{display:'none',pointerEvents:'none'}}/>
+  <rect ref=${s1} data-ah="1" width="14" height="14" rx="3" fill="#FAC775" stroke="#111" strokeWidth="1.5" style=${{display:'none',pointerEvents:'all',cursor:'move',touchAction:'none'}}/><rect ref=${s2} data-ah="1" width="14" height="14" rx="3" fill="#FAC775" stroke="#111" strokeWidth="1.5" style=${{display:'none',pointerEvents:'all',cursor:'move',touchAction:'none'}}/>
   <circle ref=${h1} data-ah="1" r="9" fill="#0d1117" stroke=${COL[color]} strokeWidth="2.5" style=${{display:'none',pointerEvents:'all',cursor:'grab',touchAction:'none'}}/><circle ref=${h2} data-ah="1" r="9" fill=${COL[color]} stroke="#fff" strokeWidth="1.5" style=${{display:'none',pointerEvents:'all',cursor:'grab',touchAction:'none'}}/><circle ref=${hd} r="8" stroke=${COL[color]} strokeWidth="2.5" style=${{display:'none',pointerEvents:'all',cursor:'grab',touchAction:'none'}}/></g>`;}
 
 /* Code with JavaScript colouring */
@@ -342,10 +363,22 @@ function flightKF(f,rect,reg,w,h){let even=false;const pts=[];f.path.forEach(p=>
 const VCLOCK={on:false,n:0,local:0};
 /* VFlyer: a flight that sits exactly where the clock says. It never moves by itself: pause = it stands still,
    drag the slider = it goes forward or back with your finger. */
+/* COPY FLIGHTS (18 Dec 2026): a thing that moves from one box to another flies as an EXACT COPY of what it is in the
+   box it leaves (same text, same size, same look), never as a small summary. fly('@copy:memO', …) copies the box named memO. */
+function copyInto(el,reg,f){if(typeof f.label!=='string'||!f.label.startsWith('@copy:'))return;const src=reg.map.get(f.label.slice(6));if(!src||el.firstChild)return;
+ const c=src.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+ Object.assign(c.style,{width:src.offsetWidth+'px',margin:'0',position:'static',translate:'none',transform:'none',opacity:'1',visibility:'visible'});
+ Object.assign(el.style,{padding:'0',border:'0',background:'none',boxShadow:'0 14px 34px rgba(0,0,0,.65)',borderRadius:'10px',whiteSpace:'normal'});el.appendChild(c);}
+const isCopy=f=>typeof f.label==='string'&&f.label.startsWith('@copy:');
+/* ASSIGN (18 Dec 2026, rule): whenever a value is given to something with "=" (const x = await …), the animation calls
+   assign(fly,set,'from','to',patch). It ALWAYS flies an exact copy of the value as it looks where it comes from, then puts
+   it in. A step only names the two places, so a short form or a made-up label cannot happen. */
+function assign(fly,set,from,to,patch,dur=1800){return fly('@copy:'+from,'obj',[from,to],dur).then(r=>{if(r!=='cancel')set(patch);return r;});}
 function VFlyer({f}){const ref=useRef(null),rect=useRect(),reg=useContext(Reg);
- useLayoutEffect(()=>{const el=ref.current,w=el.offsetWidth,h=el.offsetHeight;const an=el.animate(flightKF(f,rect,reg,w,h),{duration:f.dur,easing:'ease-in-out',fill:'both'});an.pause();let raf;
+ useLayoutEffect(()=>{const el=ref.current;copyInto(el,reg,f);const w=el.offsetWidth,h=el.offsetHeight;const an=el.animate(flightKF(f,rect,reg,w,h),{duration:f.dur,easing:'ease-in-out',fill:'both'});an.pause();let raf;
   const loop=()=>{an.currentTime=Math.max(0,Math.min(f.dur-1,VCLOCK.local-f.t0));raf=requestAnimationFrame(loop);};loop();return ()=>{cancelAnimationFrame(raf);an.cancel();};},[]);
- return html`<div ref=${ref} className=${'fly '+f.cls+(f.label&&f.label.kind?' kind-'+f.label.kind:'')}>${f.label&&f.label.kind?html`<${Val} v=${f.label.short||f.label}/>`:f.label}</div>`;}
+ const asSlot=f.label&&f.label.slot;/* a flight can show a value exactly as a box shows it (same words, same colours) */
+ return html`<div ref=${ref} className=${'fly '+(isCopy(f)||asSlot?'fly-copy':f.cls)+(f.label&&f.label.kind?' kind-'+f.label.kind:'')} style=${asSlot?{padding:0,border:0,background:'none',boxShadow:'0 14px 34px rgba(0,0,0,.65)',borderRadius:'10px',whiteSpace:'normal'}:null}>${isCopy(f)?null:asSlot?html`<${Slot} value=${f.label.slot}/>`:f.label&&f.label.html?html`<span dangerouslySetInnerHTML=${{__html:f.label.html}}></span>`:f.label&&f.label.kind?html`<${Val} v=${f.label.short||f.label}/>`:f.label}</div>`;}
 function Flyer({f,onDone}){const ref=useRef(null),rect=useRect(),reg=useContext(Reg),s=useContext(ScaleCtx);
  useLayoutEffect(()=>{const el=ref.current,w=el.offsetWidth,h=el.offsetHeight;
   let even=false;const pts=[];f.path.forEach(p=>{if(Array.isArray(p)){pts.push(p);return;}
@@ -554,5 +587,5 @@ function Player({p,est}){const [spd,setSpd]=useState(1),[gap,setGap]=useState(DE
    <label htmlFor="gap">pause <input id="gap" type="range" min="0" max="5" step="0.5" value=${gap} onInput=${e=>{p.gap.current=+e.target.value;setGap(+e.target.value);}}/>${gap} s</label>
   </div></div>`;}
 
-return {DEFAULTS,edgeTip,Timeline,speakable,check,pipePath,PIPE,useVideoPlayer,VScrub,VFlyer,VCLOCK,useLayout,SlideBar,Val,Slot,valTokens,usePlayer,Player,useState,useEffect,useRef,useLayoutEffect,createContext,useContext,useCallback,html,Reg,useRegistry,ScaleCtx,rectOf,useRect,CFG,loadL,Lay,BoxArrows,Box,Anchor,COL,Arrow,tokens,Code,PromiseBox,VarBox,Flyer,Scrub,Pipe};
+return {DEFAULTS,edgeTip,Timeline,speakable,check,pipePath,PIPE,useVideoPlayer,VScrub,VFlyer,VCLOCK,assign,useLayout,SlideBar,Val,Slot,valTokens,usePlayer,Player,useState,useEffect,useRef,useLayoutEffect,createContext,useContext,useCallback,html,Reg,useRegistry,ScaleCtx,rectOf,useRect,CFG,loadL,Lay,BoxArrows,Box,Anchor,COL,Arrow,tokens,Code,PromiseBox,VarBox,Flyer,Scrub,Pipe};
 })();
