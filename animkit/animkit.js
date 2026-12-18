@@ -267,14 +267,30 @@
     while (up) { box = up; up = box.parentElement && box.parentElement.closest(".ak-box"); }
     return box;
   }
+  /* opts.rect: the animation's own measuring function (e.g. stage coordinates); opts.dy: move the tip down a little
+     (e.g. so two arrows to the same box do not end in the same point); opts.titleEl: the box's title (tip level with it) */
   function tipFor(from, to, opts = {}) {
-    const G = DEFAULTS.arrowGap, f = from.nodeType ? (r => ({x: r.x + r.w / 2, y: r.y + r.h / 2}))(rect(from)) : from;
-    const box = outerBox($(to)), b = rect(box), title = opts.titleEl ? rect($(opts.titleEl)) : null;
-    const y = Math.max(b.y + 6, Math.min(b.y + b.h - 6, title ? title.y + title.h / 2 : b.y + Math.min(14, b.h / 2)));
-    if (f.x <= b.x - G) return {x: b.x - G, y, side: "left", box};
-    if (f.x >= b.x + b.w + G) return {x: b.x + b.w + G, y, side: "right", box};
-    const x = Math.max(b.x + 10, Math.min(b.x + b.w - 10, f.x));
-    return f.y < b.y ? {x, y: b.y - G, side: "top", box} : {x, y: b.y + b.h + G, side: "bottom", box};
+    const RC = opts.rect || rect, G = DEFAULTS.arrowGap, f = from.nodeType ? (r => ({x: r.x + r.w / 2, y: r.y + r.h / 2}))(RC(from)) : from;
+    const box = outerBox($(to)), b = RC(box), title = opts.titleEl ? RC($(opts.titleEl)) : null;
+    const y = Math.max(b.y + 6, Math.min(b.y + b.h - 6, (title ? title.y + title.h / 2 : b.y + Math.min(14, b.h / 2)) + (opts.dy || 0)));
+    let t;
+    if (f.x <= b.x - G) t = {x: b.x - G, y, side: "left", box};
+    else if (f.x >= b.x + b.w + G) t = {x: b.x + b.w + G, y, side: "right", box};
+    else { const x = Math.max(b.x + 10, Math.min(b.x + b.w - 10, f.x)); t = f.y < b.y ? {x, y: b.y - G, side: "top", box} : {x, y: b.y + b.h + G, side: "bottom", box}; }
+    return opts.id ? spread(t, opts.id, b) : t;
+  }
+  /* Two arrows never end in the same spot on a box (heads would hide each other, Diagram Rules 2):
+     the arrow that came first keeps its spot, a later one moves 14 px further along the edge.
+     Spots not drawn again for 1 s are forgotten (the arrow is gone). */
+  const TIPS = new Map();
+  function spread(t, id, b) {
+    const now = performance.now(), list = (TIPS.get(t.box) || []).filter(e => now - e.at < 1000 || e.id === id);
+    let me = list.find(e => e.id === id); if (!me) { me = {id, first: now}; list.push(me); }
+    const along = t.side === "left" || t.side === "right" ? "y" : "x", lo = along === "y" ? b.y + 6 : b.x + 10, hi = along === "y" ? b.y + b.h - 6 : b.x + b.w - 10;
+    let v = t[along];
+    for (let n = 0; n < 6; n++) { const clash = list.some(e => e !== me && e.first < me.first && e.side === t.side && Math.abs(e.v - v) < 12); if (!clash) break; v = v + 14 > hi ? Math.max(lo, v - 28) : v + 14; }
+    Object.assign(me, {side: t.side, v, at: now}); TIPS.set(t.box, list);
+    return {...t, [along]: v};
   }
   function startFor(el, to) {
     const r = textRect(el), b = rect(outerBox($(to))), cy = r.y + r.h / 2;
