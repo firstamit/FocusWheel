@@ -25,3 +25,6 @@ Code: `await methodCall(fly,{object:['cRecv','vResp'],method:['cMeth','vResp.bod
 - Code anchors can hold smaller anchors: `{name:'cJson',text:'response.json()',parts:[{name:'cRecv',text:'response'},{name:'cMeth',text:'.json()'}]}`.
 - Every box that shows a marked value registers `<box>.<word>`, e.g. `vResp.body`.
 - Runs on the video clock, so the slider shows it exactly. Settings: `DEFAULTS.blinkTimes`, `DEFAULTS.blinkCycleMs`.
+
+## Perfect arrows option (18 Dec 2026)
+Set `CFG.arrowEngine="perfect"` to draw arrow curves with perfect-arrows by Steve Ruiz (MIT, included in the library). Our rules still pick where each arrow starts and ends; perfect-arrows only draws the curve. Off by default. Settings: `DEFAULTS.perfect`.
