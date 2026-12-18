@@ -38,7 +38,10 @@ function speakable(t){return String(t).replace(/\b([A-Za-z]\w*)\.([A-Za-z]\w*)/g
 function check(){const bad=[],add=(rule,what)=>bad.push({rule,what}),R=e=>e.getBoundingClientRect(),ov=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
  const obj=[...document.querySelectorAll('.box.prom,.box.var,.box.res')].filter(b=>!b.classList.contains('hide')&&R(b).width);
  document.querySelectorAll('svg.arw path[data-k]').forEach(p=>{const L=p.getTotalLength();if(!L)return;const e=p.getPointAtLength(L),m=p.getScreenCTM();if(!m)return;
-  const x=e.x*m.a+e.y*m.c+m.e,y=e.x*m.b+e.y*m.d+m.f;obj.forEach(b=>{const r=R(b);if(x>r.left+1&&x<r.right-1&&y>r.top+1&&y<r.bottom-1)add('1.15 a','arrow '+p.getAttribute('data-k')+' ends inside a box');});});
+  const x=e.x*m.a+e.y*m.c+m.e,y=e.x*m.b+e.y*m.d+m.f,tg=p.__tgt;
+  const ins=r=>x>r.left+1&&x<r.right-1&&y>r.top+1&&y<r.bottom-1;
+  if(tg&&tg.getClientRects().length&&ins(R(tg)))add('1.15 a','arrow '+p.getAttribute('data-k')+' ends inside its target');
+  obj.forEach(b=>{if(tg&&b.contains(tg))return;if(ins(R(b)))add('1.15 a','arrow '+p.getAttribute('data-k')+' ends inside a box');});});
  const all=[...document.querySelectorAll('.box')].filter(b=>!b.classList.contains('hide')&&!b.classList.contains('outer')&&!b.classList.contains('sep')&&R(b).width&&!b.parentElement.closest('.box:not(.outer)'));
  for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++)if(ov(R(all[i]),R(all[j])))add('1.11 b','two boxes overlap');
  document.querySelectorAll('.box').forEach(b=>{const c=getComputedStyle(b);if(R(b).width&&/hidden|clip/.test(c.overflowX+c.overflowY)&&(b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.clientHeight+1))add('1.11 a','text cut off in a box');});
@@ -55,6 +58,7 @@ function check(){const bad=[],add=(rule,what)=>bad.push({rule,what}),R=e=>e.getB
    Scrub    : the progress line is a time line (Timeline, rule 1.16), with the time left on its right.
    check()  : finds arrows inside boxes, overlapping boxes and cut-off text (for a Playwright test).
    Player   : useVideoPlayer works like a video: steps are recorded once on a clock, the slider sets the exact moment.
+   Arrow    : a value arrow goes from the exact value box to the exact value box (not the big box around it).
    Arrow    : click it for TWO curve handles (start side and end side), like a drawing program, and two small
               squares at its ends: drag an end onto any box and it snaps there.
    Flight   : a thing moving between boxes flies as an exact copy of itself (fly('@copy:name', …)), never a summary.
@@ -180,7 +184,11 @@ const COL={B:'#D2A8FF',G:'#7EE787',Y:'#FAC775',C:'#39C5CF',L:'#79C0FF'};
 const ASEL={k:null};
 if(!window.__aselHook){window.__aselHook=1;addEventListener('pointerdown',e=>{if(!(e.target.closest&&e.target.closest('[data-ah]')))ASEL.k=null;},true);}
 function Arrow({from,to,color='G',grow=0,side,low,fromSide,at,atStep}){const layC=useContext(Lay),layR=useRef(layC);layR.current=layC;const OV=()=>{const o=layR.current&&layR.current.bends&&layR.current.bends[from+'>'+to];return o&&!Array.isArray(o)?o:null;},EF=()=>(OV()&&OV().from)||from,ET=()=>(OV()&&OV().to)||to;const s1=useRef(null),s2=useRef(null),regM=useContext(Reg);const hit=useRef(null),h1=useRef(null),h2=useRef(null),l1=useRef(null),l2=useRef(null),endsR=useRef(null),cR=useRef(null),hd=useRef(null),midR=useRef(null),lastR=useRef(null),frz=useRef(null);const regC=useContext(Reg),scC=useContext(ScaleCtx),reg0=n=>regC.map.get(n),rectEl=el=>rectOf(el,scC.world.current,scC.get()),rect=useRect(),s=useContext(ScaleCtx),p=useRef(null),t0=useRef(performance.now()),choice=useRef(null);
- useEffect(()=>{const id=++ARWID;if(!TIPS.has(to))TIPS.set(to,[]);TIPS.get(to).push(id);let raf;const effR={k:EF()+'>'+ET()};const loop=()=>{{const ek=EF()+'>'+ET();if(ek!==effR.k){effR.k=ek;frz.current=null;FROZ.delete(from+'>'+to);lastR.current=null;t0.current=performance.now();}}/* an end moved to another box: find a fresh way */const A=rect(EF()),el=p.current;let B=rect(ET());{const te=reg0(ET()),ob=te&&te.closest&&te.closest('.box.prom,.box.var,.box.res');if(ob&&ob!==te){const r=rectEl(ob);if(r){const iy=B?B.y+B.h/2:r.y+r.h/2;B={x:r.x,y:Math.max(r.y,iy-12),w:r.w,h:24,box:r};}}}/* rule 1.15 e: aim at the OUTER box */if(el&&A&&B){const tl=TIPS.get(to)||[id],slot=Math.max(0,tl.indexOf(id)),nT=tl.length;const tEl=reg0(ET()),G=tEl&&tEl.classList&&tEl.classList.contains('box')?DEFAULTS.arrowGap:DEFAULTS.arrowGapSmall;
+ useEffect(()=>{const id=++ARWID;if(!TIPS.has(to))TIPS.set(to,[]);TIPS.get(to).push(id);let raf;const effR={k:EF()+'>'+ET()};const loop=()=>{{const ek=EF()+'>'+ET();if(ek!==effR.k){effR.k=ek;frz.current=null;FROZ.delete(from+'>'+to);lastR.current=null;t0.current=performance.now();}}/* an end moved to another box: find a fresh way *//* VALUE TO VALUE (18 Dec 2026, replaces 1.15 e): an arrow that carries a value goes from the exact box of that value to
+      the exact box where it lands (e.g. the user id object in memory -> the object slot in Promise 2), never from or to the
+      big box around it. A name that wraps a value box is narrowed to that value box. */
+   const tight=n=>{const e0=reg0(n);if(e0&&e0.querySelector){const v=e0.matches('.slot,.obj')?e0:e0.querySelector('.slot,.obj');if(v&&v!==e0&&v.getClientRects().length){const r=rectEl(v);if(r&&r.w)return r;}}return rect(n);};
+   const A=tight(EF()),el=p.current;let B=tight(ET());if(el){const te=reg0(ET());el.__tgt=te&&te.querySelector&&(te.matches('.slot,.obj')?te:te.querySelector('.slot,.obj'))||te;}if(el&&A&&B){const tl=TIPS.get(to)||[id],slot=Math.max(0,tl.indexOf(id)),nT=tl.length;const tEl=reg0(ET()),G=tEl&&tEl.classList&&tEl.classList.contains('box')?DEFAULTS.arrowGap:DEFAULTS.arrowGapSmall;
    /* the tip always sits just outside the edge of B that it enters, and the last curve piece always heads INTO B,
       so the arrowhead (which follows the line's last direction) always points at the box */
    let sx,sy=A.y+A.h/2,ex,ey=Math.max(B.y+10,Math.min(B.y+B.h-10,B.y+Math.min(B.h/2,24)+(slot-(nT-1)/2)*DEFAULTS.tipSpread)),c1x,c1y,c2x,c2y;
