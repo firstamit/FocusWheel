@@ -8,6 +8,8 @@ const html=htm.bind(React.createElement);
    Numbers and checks from "Combined Animation Rules", so every animation gets them by itself.
    This is now the ONE animation library (the separate plain-JavaScript AnimKit of 18 Dec was merged in here). */
 const DEFAULTS={
+ blinkTimes:3,            // method call: each dashed box blinks 3 times
+ blinkCycleMs:550,       // one blink (on + off) lasts 0.55 s
  holdMs:2500,            // 1.4 a  the eyes stay at least 2.5 s on a spot
  zoomMs:1700,            // 1.4 c  every zoom about 1.7 s
  stillStepMs:1500,       // 1.4 d  a step where nothing moves still lasts 1.5 s
@@ -329,10 +331,12 @@ const KW=/^(const|let|var|async|await|function|return|new|=>)$/;
 function tokens(line){const out=[];const re=/('[^']*'|\/\/.*$|\b\d+\b|=>|[A-Za-z_$][\w$]*|\s+|.)/g;let m,prev='';
  while((m=re.exec(line))){const t=m[0];let c='';if(t[0]==="'")c='s';else if(t.startsWith('//'))c='c';else if(/^\d/.test(t))c='n';else if(KW.test(t))c='k';else if(/^[A-Za-z_$]/.test(t)){const next=line.slice(re.lastIndex).trimStart()[0];c=next==='('?'f':'v';}
   out.push(c?html`<span className=${'t-'+c}>${t}</span>`:t);if(t.trim())prev=t;}return out;}
+/* an anchor can hold smaller anchors (parts), e.g. 'response.json()' holds 'response' (the object) and '.json()' (the method) */
+function partsIn(text,parts){const out=[];let pos=0;parts.map(p=>({...p,at:text.indexOf(p.text,0)})).filter(p=>p.at>=0).sort((a,b)=>a.at-b.at).forEach((p,k)=>{if(p.at<pos)return;out.push(...tokens(text.slice(pos,p.at)));out.push(html`<${Anchor} key=${'p'+k} name=${p.name}>${tokens(p.text)}</${Anchor}>`);pos=p.at+p.text.length;});out.push(...tokens(text.slice(pos)));return out;}
 function Code({lines,cur,anchors={}}){return html`<div className="code">${lines.map((l,i)=>{const a=anchors[i+1];
  let body;if(a){/* DECLARATION RULE: an anchor on a variable name right after const / let / var takes in the keyword too,
    so an arrow to that variable's box starts at the left of the c in const, not at the name */
- const list=(Array.isArray(a)?a:[a]).map(q=>{let at=l.indexOf(q.text),text=q.text;const m=l.slice(0,at).match(/(const|let|var)\s+$/);if(m&&at>=0){at-=m[0].length;text=m[0]+text;}return {...q,at,text};}).sort((p,q)=>p.at-q.at);body=[];let pos=0;list.forEach((q,k)=>{body.push(...tokens(l.slice(pos,q.at)));body.push(html`<${Anchor} key=${'a'+k} name=${q.name}>${tokens(q.text)}</${Anchor}>`);pos=q.at+q.text.length;});body.push(...tokens(l.slice(pos)));}else body=tokens(l);
+ const list=(Array.isArray(a)?a:[a]).map(q=>{let at=l.indexOf(q.text),text=q.text;const m=l.slice(0,at).match(/(const|let|var)\s+$/);if(m&&at>=0){at-=m[0].length;text=m[0]+text;}return {...q,at,text};}).sort((p,q)=>p.at-q.at);body=[];let pos=0;list.forEach((q,k)=>{body.push(...tokens(l.slice(pos,q.at)));body.push(html`<${Anchor} key=${'a'+k} name=${q.name}>${q.parts?partsIn(q.text,q.parts):tokens(q.text)}</${Anchor}>`);pos=q.at+q.text.length;});body.push(...tokens(l.slice(pos)));}else body=tokens(l);
  return html`<div key=${i} className=${'ln'+(cur===i+1?' cur':'')}><i>${i+1}</i><span>${body}</span></div>`;})}</div>`;}
 
 /* Promise box and Variable box */
@@ -351,7 +355,9 @@ function valTokens(str){const out=[];const re=/("[^"]*"|'[^']*'|\b\d+\b|\btrue\b
 function Val({v,owner}){if(v==null)return null;if(typeof v!=='object'||!v.kind)return v;
  const mark=v.mark;return v.code.split('\n').map((ln,i)=>{let body;
   if(mark&&ln.includes(mark.word)){const k=ln.indexOf(mark.word),w=html`<span className="t-mark">${mark.word}</span>`;
-   body=html`${valTokens(ln.slice(0,k))}${owner===mark.at?html`<${Anchor} name=${mark.anchor}>${w}</${Anchor}>`:w}<span className="t-mark">${ln.slice(k+mark.word.length)}</span>`;}
+   const rest=ln.slice(k+mark.word.length),tail=(rest.match(/\s*[}\]),]*\s*$/)||[''])[0],mid=rest.slice(0,rest.length-tail.length);/* the closing brace is not part of the marked words */
+   const inner=html`${owner===mark.at?html`<${Anchor} name=${mark.anchor}>${w}</${Anchor}>`:w}<span className="t-mark">${mid}</span>`;
+   body=html`${valTokens(ln.slice(0,k))}${owner?html`<${Anchor} name=${owner+'.'+mark.word}>${inner}</${Anchor}>`:inner}${valTokens(tail)}`;}
   else body=valTokens(ln);return html`<div key=${i} style=${{whiteSpace:'pre'}}>${body}</div>`;});}
 function Slot({value,owner,empty}){const kind=value&&value.kind;return html`<div className=${'slot'+(kind?' kind-'+kind:'')}>${value?html`<${Val} v=${value} owner=${owner}/>`:empty}</div>`;}
 
@@ -389,7 +395,22 @@ const isCopy=f=>typeof f.label==='string'&&f.label.startsWith('@copy:');
    it in. A step only names the two places, so a short form or a made-up label cannot happen. */
 /* …and it travels along the ARROW that joins the two places (start → tip, then into the box), also when you reshaped it. */
 function assign(fly,set,from,to,patch,dur=1800){return fly('@copy:'+from,'obj',['@via:'+from+'|'+to],dur).then(r=>{if(r!=='cancel')set(patch);return r;});}
-function VFlyer({f}){const ref=useRef(null),rect=useRect(),reg=useContext(Reg);
+/* METHOD CALL RULE (18 Dec 2026): just before a method is called on an object (e.g. response.json()),
+   1. a dashed box blinks around the object's name in the code AND around the box that holds that object;
+   2. then a dashed box blinks around the method in the code AND around the part of the object it works on.
+   Each blink pair blinks DEFAULTS.blinkTimes times. It runs on the video clock, so the slider shows it exactly.
+   Use: await methodCall(fly,{object:['cRecv','vResp'],method:['cMeth','vResp.body']}); */
+function blink(fly,names,times=DEFAULTS.blinkTimes){return fly({blink:names,times},'blink',[],times*DEFAULTS.blinkCycleMs);}
+async function methodCall(fly,{object,method}){if(object){const r=await blink(fly,object);if(r==='cancel')return r;}if(method)return blink(fly,method);}
+function VBlink({f}){const ref=useRef(null),rect=useRect();
+ useLayoutEffect(()=>{let raf;const P=6,cyc=f.dur/(f.label.times||DEFAULTS.blinkTimes);
+  const loop=()=>{const el=ref.current;if(el){const t=VCLOCK.local-f.t0,on=t>=0&&t<f.dur&&(t%cyc)<cyc*0.6;
+    [...el.children].forEach((d,i)=>{const r=rect(f.label.blink[i]);if(!r){d.style.display='none';return;}d.style.display='block';
+     d.style.left=(r.x-P)+'px';d.style.top=(r.y-P)+'px';d.style.width=(r.w+2*P)+'px';d.style.height=(r.h+2*P)+'px';d.style.opacity=on?1:0;});}
+   raf=requestAnimationFrame(loop);};loop();return ()=>cancelAnimationFrame(raf);},[]);
+ return html`<div ref=${ref}>${f.label.blink.map(n=>html`<div key=${n} style=${{position:'absolute',zIndex:9,pointerEvents:'none',border:'2.5px dashed #FAC775',borderRadius:'8px',boxShadow:'0 0 12px rgba(250,199,117,.55)',display:'none'}}></div>`)}</div>`;}
+function VFlyer({f}){return f.label&&f.label.blink?html`<${VBlink} f=${f}/>`:html`<${VFly} f=${f}/>`;}
+function VFly({f}){const ref=useRef(null),rect=useRect(),reg=useContext(Reg);
  useLayoutEffect(()=>{const el=ref.current;copyInto(el,reg,f);const w=el.offsetWidth,h=el.offsetHeight;const an=el.animate(flightKF(f,rect,reg,w,h),{duration:f.dur,easing:'ease-in-out',fill:'both'});an.pause();let raf;
   const loop=()=>{an.currentTime=Math.max(0,Math.min(f.dur-1,VCLOCK.local-f.t0));raf=requestAnimationFrame(loop);};loop();return ()=>{cancelAnimationFrame(raf);an.cancel();};},[]);
  const asSlot=f.label&&f.label.slot;/* a flight can show a value exactly as a box shows it (same words, same colours) */
@@ -605,5 +626,5 @@ function Player({p,est}){const [spd,setSpd]=useState(1),[gap,setGap]=useState(DE
    <label htmlFor="gap">pause <input id="gap" type="range" min="0" max="5" step="0.5" value=${gap} onInput=${e=>{p.gap.current=+e.target.value;setGap(+e.target.value);}}/>${gap} s</label>
   </div></div>`;}
 
-return {DEFAULTS,edgeTip,Timeline,speakable,check,pipePath,PIPE,useVideoPlayer,VScrub,VFlyer,VCLOCK,assign,useLayout,SlideBar,Val,Slot,valTokens,usePlayer,Player,useState,useEffect,useRef,useLayoutEffect,createContext,useContext,useCallback,html,Reg,useRegistry,ScaleCtx,rectOf,useRect,CFG,loadL,Lay,BoxArrows,Box,Anchor,COL,Arrow,tokens,Code,PromiseBox,VarBox,Flyer,Scrub,Pipe};
+return {DEFAULTS,edgeTip,Timeline,speakable,check,pipePath,PIPE,useVideoPlayer,VScrub,VFlyer,VCLOCK,assign,blink,methodCall,partsIn,useLayout,SlideBar,Val,Slot,valTokens,usePlayer,Player,useState,useEffect,useRef,useLayoutEffect,createContext,useContext,useCallback,html,Reg,useRegistry,ScaleCtx,rectOf,useRect,CFG,loadL,Lay,BoxArrows,Box,Anchor,COL,Arrow,tokens,Code,PromiseBox,VarBox,Flyer,Scrub,Pipe};
 })();

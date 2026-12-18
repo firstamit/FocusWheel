@@ -13,3 +13,13 @@ and never saved under a new name. Every animation copies this file in, so the ru
 
 animkit/animkit.js is the older plain-JavaScript library (18 Dec 2026). It is still used by the Promise animation
 and will be retired once that animation is moved to components.js.
+
+## Method call rule (18 Dec 2026)
+Just before a method is called on an object (for example `response.json()`):
+1. a dashed box blinks 3 times around the object's name in the code **and** around the box that holds the object (`const response`);
+2. then a dashed box blinks 3 times around the method in the code (`.json()`) **and** around the part of the object it works on (`body → bytes in memory`).
+
+Code: `await methodCall(fly,{object:['cRecv','vResp'],method:['cMeth','vResp.body']})`.
+- Code anchors can hold smaller anchors: `{name:'cJson',text:'response.json()',parts:[{name:'cRecv',text:'response'},{name:'cMeth',text:'.json()'}]}`.
+- Every box that shows a marked value registers `<box>.<word>`, e.g. `vResp.body`.
+- Runs on the video clock, so the slider shows it exactly. Settings: `DEFAULTS.blinkTimes`, `DEFAULTS.blinkCycleMs`.
