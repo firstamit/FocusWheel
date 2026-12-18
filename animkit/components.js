@@ -8,6 +8,7 @@ const html=htm.bind(React.createElement);
    Numbers and checks from "Combined Animation Rules", so every animation gets them by itself.
    This is now the ONE animation library (the separate plain-JavaScript AnimKit of 18 Dec was merged in here). */
 const DEFAULTS={
+ slotInset:10,            // an arrow to a value slot (e.g. 'empty · waiting') ends 10px inside it
  blinkTimes:3,            // method call: each dashed box blinks 3 times
  blinkCycleMs:550,       // one blink (on + off) lasts 0.55 s
  holdMs:2500,            // 1.4 a  the eyes stay at least 2.5 s on a spot
@@ -192,7 +193,7 @@ function Arrow({from,to,color='G',grow=0,side,low,fromSide,at,atStep}){const lay
    const tight=n=>{const e0=reg0(n);if(e0&&e0.querySelector){const v=e0.matches('.slot,.obj')?e0:e0.querySelector('.slot,.obj');if(v&&v!==e0&&v.getClientRects().length){const r=rectEl(v);if(r&&r.w)return r;}}return rect(n);};
    const A=tight(EF()),el=p.current;let B=tight(ET());if(el){const te=reg0(ET());el.__tgt=te&&te.querySelector&&(te.matches('.slot,.obj')?te:te.querySelector('.slot,.obj'))||te;}/* TWO ARROWS NEVER END IN THE SAME SPOT: arrows are counted per REAL target box (the value box they end at), not per name */
    const tk=(el&&el.__tgt)||ET();if(tk!==myKey){const ol=TIPS.get(myKey);if(ol){const i=ol.indexOf(id);if(i>=0)ol.splice(i,1);}myKey=tk;if(!TIPS.has(tk))TIPS.set(tk,[]);TIPS.get(tk).push(id);}
-   if(el&&A&&B){const tl=TIPS.get(myKey)||[id],slot=Math.max(0,tl.indexOf(id)),nT=tl.length;const tEl=reg0(ET()),G=tEl&&tEl.classList&&tEl.classList.contains('box')?DEFAULTS.arrowGap:DEFAULTS.arrowGapSmall;
+   if(el&&A&&B){const tl=TIPS.get(myKey)||[id],slot=Math.max(0,tl.indexOf(id)),nT=tl.length;const tEl=reg0(ET()),G=tEl&&tEl.classList&&tEl.classList.contains('box')?DEFAULTS.arrowGap:(el&&el.__tgt&&el.__tgt.matches&&el.__tgt.matches('.slot')?-DEFAULTS.slotInset:DEFAULTS.arrowGapSmall);/* INTO THE VALUE BOX: an arrow to a value slot ends a little INSIDE it, so it clearly points into that box */
    /* the tip always sits just outside the edge of B that it enters, and the last curve piece always heads INTO B,
       so the arrowhead (which follows the line's last direction) always points at the box */
    let sx,sy=A.y+A.h/2,ex,ey=Math.max(B.y+10,Math.min(B.y+B.h-10,(nT>1?B.y+6+(B.h-12)*slot/(nT-1):B.y+Math.min(B.h/2,24)))),c1x,c1y,c2x,c2y;
@@ -211,13 +212,13 @@ function Arrow({from,to,color='G',grow=0,side,low,fromSide,at,atStep}){const lay
    if(fromSide==='bottom'){d=`M${sx} ${sy} C${c1x} ${c1y} ${c2x} ${c2y} ${ex} ${ey}`;pts=bezPts(ey);ARW.set(id,{cands:[{key:'f',d,pts,base:0}],sig:'f'+Math.round(sx)+Math.round(sy)+Math.round(ex)+Math.round(ey)});}
    /* BENT BY HAND: if you bent this arrow (round handle), it goes through your point as one smooth curve; the rules don't touch it */
    const bk=from+'>'+to,bd=layR.current&&layR.current.bends&&layR.current.bends[bk];let hAt=null;
-   {const oE=ex>=B.x+B.w?1:-1,y2=Math.max(B.y+6,Math.min(B.y+B.h-6,ey)),e1=[ex+oE*16,y2];endsR.current={S:[sx,sy],e1,e:[ex,y2]};if(fromSide!=='bottom')midR.current=[(sx+e1[0])/2,(sy+e1[1])/2];}
+   {const oE=ex>=B.x+B.w/2?1:-1,y2=Math.max(B.y+6,Math.min(B.y+B.h-6,ey)),e1=[ex+oE*16,y2];endsR.current={S:[sx,sy],e1,e:[ex,y2]};if(fromSide!=='bottom')midR.current=[(sx+e1[0])/2,(sy+e1[1])/2];}
    const two=bd&&!Array.isArray(bd)&&bd.c1&&bd.c2;
    if(two){const E=endsR.current,C1=[E.S[0]+bd.c1[0],E.S[1]+bd.c1[1]],C2=[E.e1[0]+bd.c2[0],E.e1[1]+bd.c2[1]];
      d=`M${E.S[0]} ${E.S[1]} C${C1[0]} ${C1[1]} ${C2[0]} ${C2[1]} ${E.e1[0]} ${E.e1[1]} L${E.e[0]} ${E.e[1]}`;
      pts=cubic(E.S,C1,C2,E.e1).pts.slice();pts.push(E.e);const c={key:'h',d,pts,base:0};bbox(c);ARW.set(id,{cands:[c],sig:'h'+C1.map(Math.round)+','+C2.map(Math.round)});PICK.set(id,'h');}
    else if(fromSide==='bottom'){}
-   else if(Array.isArray(bd)){const oE=ex>=B.x+B.w?1:-1,y2=Math.max(B.y+6,Math.min(B.y+B.h-6,ey)),e=[ex,y2],e1=[ex+oE*16,y2],H=[midR.current[0]+bd[0],midR.current[1]+bd[1]];
+   else if(Array.isArray(bd)){const oE=ex>=B.x+B.w/2?1:-1,y2=Math.max(B.y+6,Math.min(B.y+B.h-6,ey)),e=[ex,y2],e1=[ex+oE*16,y2],H=[midR.current[0]+bd[0],midR.current[1]+bd[1]];
      const sm=smooth([[sx,sy],H,e1],[oE,0],e,1);d=sm.d;pts=sm.pts;const c={key:'m',d,pts,base:0};bbox(c);ARW.set(id,{cands:[c],sig:'m'+Math.round(H[0])+','+Math.round(H[1])});PICK.set(id,'m');hAt=H;}
    /* FIND ONCE, THEN STAY: an arrow looks for its way only when it first appears (about 1.5 s, while things settle).
       After that it keeps that shape and never jumps around. If one of ITS OWN boxes moves (you drag it, or a slide
@@ -231,7 +232,7 @@ function Arrow({from,to,color='G',grow=0,side,low,fromSide,at,atStep}){const lay
      d='M'+pts.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L');
      {const c={key:'z',d,pts,base:0};bbox(c);ARW.set(id,{cands:[c],sig:'z'+Math.round(dS[0])+','+Math.round(dS[1])+','+Math.round(dE[0])+','+Math.round(dE[1])});PICK.set(id,'z');}}
    else{const obs=obstacles(reg0(EF()),reg0(ET()),rectEl);
-     const outS=sx>=A.x+A.w?1:-1,outE=ex>=B.x+B.w?1:-1,lo=Math.min(sx,ex)-40,hi=Math.max(sx,ex)+40;
+     const outS=sx>=A.x+A.w?1:-1,outE=ex>=B.x+B.w/2?1:-1,lo=Math.min(sx,ex)-40,hi=Math.max(sx,ex)+40;
      const inX=obs.filter(r=>r.x<hi&&r.x+r.w>lo&&r.h<600);const top=Math.min(sy,ey,...inX.map(r=>r.y))-28,bot=Math.max(sy,ey,...inX.map(r=>r.y+r.h))+28;
      /* Candidates are only worked out again when a box moves, so a still picture costs nothing. */
      const ckey=[A.x,A.y,A.w,A.h,B.x,B.y,B.w,B.h,slot,nT].map(v=>Math.round(v)).join(',')+'|'+obs.map(r=>Math.round(r.x)+','+Math.round(r.y)+','+Math.round(r.w)).join(';');
