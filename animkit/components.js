@@ -409,7 +409,8 @@ function VBlink({f}){const ref=useRef(null),rect=useRect();
      d.style.left=(r.x-P)+'px';d.style.top=(r.y-P)+'px';d.style.width=(r.w+2*P)+'px';d.style.height=(r.h+2*P)+'px';d.style.opacity=on?1:0;});}
    raf=requestAnimationFrame(loop);};loop();return ()=>cancelAnimationFrame(raf);},[]);
  return html`<div ref=${ref}>${f.label.blink.map(n=>html`<div key=${n} style=${{position:'absolute',zIndex:9,pointerEvents:'none',border:'2.5px dashed #FAC775',borderRadius:'8px',boxShadow:'0 0 12px rgba(250,199,117,.55)',display:'none'}}></div>`)}</div>`;}
-function VFlyer({f}){return f.label&&f.label.blink?html`<${VBlink} f=${f}/>`:html`<${VFly} f=${f}/>`;}
+/* note: plain text has an old built-in .blink() method, so check for a real list of names */
+function VFlyer({f}){return f.label&&typeof f.label==='object'&&Array.isArray(f.label.blink)?html`<${VBlink} f=${f}/>`:html`<${VFly} f=${f}/>`;}
 function VFly({f}){const ref=useRef(null),rect=useRect(),reg=useContext(Reg);
  useLayoutEffect(()=>{const el=ref.current;copyInto(el,reg,f);const w=el.offsetWidth,h=el.offsetHeight;const an=el.animate(flightKF(f,rect,reg,w,h),{duration:f.dur,easing:'ease-in-out',fill:'both'});an.pause();let raf;
   const loop=()=>{an.currentTime=Math.max(0,Math.min(f.dur-1,VCLOCK.local-f.t0));raf=requestAnimationFrame(loop);};loop();return ()=>{cancelAnimationFrame(raf);an.cancel();};},[]);
