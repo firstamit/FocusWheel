@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><title>AnimKit test page</title>
+<style>body{margin:0;background:#0e1115;color:#E6E6E6;font:14px system-ui;height:100vh}
+.ak-box{position:absolute;border:1.5px solid #79C0FF;border-radius:8px;padding:6px 10px;background:#161b22}
+.code{position:absolute;font:14px monospace;color:#CFE6FF}
+svg#ak{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}</style></head><body>
+<div class="code" id="c1" style="left:40px;top:60px">const title = page.title();</div>
+<div class="ak-box" id="promise" style="left:420px;top:40px;width:200px;height:70px"><b>Promise</b><div class="ak-box" id="inner" style="position:relative;margin-top:6px;padding:2px 6px">"Todo"</div></div>
+<div class="code" id="c2" style="left:700px;top:220px">let x = 5;</div>
+<div class="ak-box" id="varbox" style="left:420px;top:200px;width:120px;height:50px"><b>x</b></div>
+<div class="code" id="c3" style="left:450px;top:360px">await it</div>
+<div class="ak-box" id="below" style="left:420px;top:440px;width:160px;height:50px"><b>below box</b></div>
+<svg id="ak"></svg>
+<script src="animkit.js"></script>
+<script>
+AnimKit.arrows.use('#ak');
+AnimKit.arrows.keep('a1', '#c1', '#promise', {dotted:true});
+AnimKit.arrows.keep('a2', '#c2', '#varbox');
+AnimKit.arrows.keep('a3', '#c3', '#below');
+AnimKit.arrows.keep('a4', {x:60,y:300}, '#inner'); // box inside a box: must go to the OUTER box
+</script></body></html>
