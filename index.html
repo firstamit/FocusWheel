@@ -129,7 +129,13 @@ body.calm .ubar{background:#ffffff14}body.calm .ubar.ok i{background:#7FB89A}bod
 #mapCard h4{margin:0 24px 4px 0;font-size:14px}#mapCard p{margin:0 0 6px;color:#CFCFCF;white-space:pre-wrap}
 #mapCard a{display:inline-block;margin:2px 8px 2px 0;color:#79C0FF}
 #mapCard .x{position:absolute;top:4px;right:6px;background:none;border:0;color:#9A9A9A;font-size:16px;padding:2px 6px}
-.mapbar{display:flex;gap:6px;margin-bottom:6px}.mapbar button{font-size:11px;padding:4px 8px}
+.mapbar{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;align-items:center}.mapbar button{font-size:11px;padding:4px 8px}
+.lrnbar{display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap;align-items:center;font-size:11px}.lrnbar button{font-size:11px;padding:4px 8px}
+.lrnbar button.on{background:#2f6f3a;color:#fff;border-color:#2f6f3a}.lrnbar input{font:inherit;font-size:11px;padding:3px 4px;border-radius:6px;border:1px solid #9fb3c8}
+.lrnbar .lrncount{color:#7d8b99;margin-left:4px}
+#mapTree .node circle.lrn{stroke:#0D0D0D;stroke-width:1.5;pointer-events:none}
+#mapCard .lrninfo{margin:4px 0 6px;color:#CFCFCF;font-size:12px;line-height:1.5}#mapCard .lrninfo b{color:#E6E6E6}
+#mapCard .lrnbtn{font-size:12px;padding:4px 10px;margin:2px 6px 2px 0;border-radius:8px;border:1px solid #4A6A8A;background:#1b2836;color:#E6E6E6;cursor:pointer}
 #mapSearch{width:100%;font:inherit;font-size:13px;padding:6px;border:1px solid #a7b8cc;border-radius:6px;margin-bottom:6px}
 #mapResults{max-height:200px;margin-bottom:8px}
 #mapResults div{padding:6px;border-bottom:1px solid #e1e8f0;cursor:pointer}
@@ -328,6 +334,8 @@ body.calm #tlPop{background:#1B1F25;color:#E3E6EA;border-color:#7D8693}
       <h3><span>Mind Map: <b id="mapRootName">…</b></span><button id="mapChange">Change box</button></h3>
       <div id="mapPicker" hidden><input id="mapSearch" placeholder="Search a Mind Map box…"><div id="mapResults" class="scrolly"></div></div>
       <div class="mapbar"><button id="mapOpenAll">Open all</button><button id="mapCloseAll">Close all</button><button id="mapCenter">Center</button></div>
+      <div class="lrnbar" id="lrnBar" aria-label="Learning filter"><button data-f="all" class="on">All</button><button data-f="new">New</button><button data-f="rev">Revised</button><button data-f="due">Due</button>
+        <input type="month" id="lrnMonth" aria-label="Month learned or revised"><button id="lrnMonthX" hidden aria-label="Clear month">✕</button><span class="lrncount" id="lrnCount"></span></div>
       <div id="mapTree"><svg></svg><div id="mapCard" hidden></div></div>
     </div>
     <div class="boxes">
@@ -1124,6 +1132,63 @@ const animCnt = n => n.kids.reduce((k, c) => k + (isAnimN(c) ? 1 : 0) + animCnt(
 const firstUrl = n => (n.links.find(l => /^https?:\/\//i.test(l.url || "")) || {}).url || null;
 const mctx = document.createElement("canvas").getContext("2d");
 const tw = (t, bold) => { mctx.font = (bold ? "bold " : "") + '13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif'; return Math.ceil(mctx.measureText(t).width); };
+/* ---------- 18 Dec 2026: learning filters on the Mind Map ----------
+   Hidden learning dates live in the sheet tab "Learning Log" (one row per event:
+   A Date dd.mm.yyyy · B Map Id · C Box name · D Type new|revision · E Note). They are never drawn on the map;
+   a box only gets a small dot: green = new, blue = revised, orange = due for revision.
+   Due uses spaced repetition: next revision 1, 3, 7, 14, 30, 60, 120 days after the last event. */
+const SR_DAYS = [1, 3, 7, 14, 30, 60, 120], LRN_COL = {new: "#7EE787", rev: "#79C0FF", due: "#FFA657"};
+const lrn = {f: localStorage.getItem("fw.lrnF") || "all", month: "", log: null, rows: 0};
+async function getLearn() {
+  if (lrn.log) return lrn.log;
+  let r = [];
+  try { r = DEMO ? demoLearn() : await getVals("'Learning Log'!A:E"); } catch (e) { r = []; }
+  lrn.rows = r.length; const by = new Map();
+  r.slice(1).forEach(x => { const d = toISO(x[0]), id = x[1]; if (!d || !id) return;
+    const o = by.get(id) || {ev: []}; o.ev.push({d, type: /^rev/i.test(x[3] || "") ? "rev" : "new"}); by.set(id, o); });
+  const today = todayISO();
+  for (const o of by.values()) {
+    o.ev.sort((a, b) => a.d < b.d ? -1 : 1);
+    o.learned = (o.ev.find(e => e.type === "new") || o.ev[0]).d;
+    o.revs = o.ev.filter(e => e.type === "rev").map(e => e.d);
+    o.last = o.ev[o.ev.length - 1].d;
+    const dd = new Date(o.last + "T12:00:00Z"); dd.setUTCDate(dd.getUTCDate() + SR_DAYS[Math.min(o.revs.length, SR_DAYS.length - 1)]);
+    o.next = dd.toISOString().slice(0, 10); o.due = o.next <= today;
+  }
+  lrn.log = by; return by;
+}
+const lrnState = n => { const o = lrn.log && lrn.log.get(n.id); return !o ? "" : o.due ? "due" : o.revs.length ? "rev" : "new"; };
+function lrnMatch(n) {
+  const o = lrn.log && lrn.log.get(n.id); if (!o) return false;
+  const m = lrn.month, inM = d => !m || d.slice(0, 7) === m;
+  if (lrn.f === "new") return !o.revs.length && inM(o.learned);
+  if (lrn.f === "rev") return o.revs.length > 0 && o.revs.some(inM);
+  if (lrn.f === "due") return o.due && (!m || o.ev.some(e => inM(e.d)));
+  return o.ev.some(e => inM(e.d));
+}
+const lrnOn = () => lrn.f !== "all" || !!lrn.month;
+async function logLearn(n, type) {
+  try {
+    const row = [toSheet(todayISO()), n.id, n.name, type, "Focus Wheel button"];
+    if (DEMO) { lrn.demo = (lrn.demo || demoLearn()); lrn.demo.push(row); }
+    else {
+      status("Saving…"); lrn.log = null; await getLearn();
+      const data = [{range: "'Learning Log'!A" + (lrn.rows + 1) + ":E" + (lrn.rows + 1), values: [row]}];
+      if (!lrn.rows) data.unshift({range: "'Learning Log'!A1:E1", values: [["Date", "Map Id", "Box name", "Type (new / revision)", "Note"]]});
+      if (!lrn.rows) data[1].range = "'Learning Log'!A2:E2";
+      await setVals(data); status("Saved: " + (type === "new" ? "learned" : "revised") + " today.");
+    }
+    lrn.log = null; await getLearn(); showMap(); showCardFor(n);
+  } catch (e) { status(e.message); }
+}
+function lrnButtons() {
+  document.querySelectorAll("#lrnBar button[data-f]").forEach(b => b.classList.toggle("on", b.dataset.f === lrn.f));
+  $("lrnMonthX").hidden = !lrn.month;
+}
+document.querySelectorAll("#lrnBar button[data-f]").forEach(b => b.onclick = () => { lrn.f = b.dataset.f; try { localStorage.setItem("fw.lrnF", lrn.f); } catch (e) {} lrnButtons(); showMap(); });
+$("lrnMonth").onchange = () => { lrn.month = $("lrnMonth").value; lrnButtons(); showMap(); };
+$("lrnMonthX").onclick = () => { lrn.month = ""; $("lrnMonth").value = ""; lrnButtons(); showMap(); };
+lrnButtons();
 async function showMap() {
   const box = $("mapTree"), t = current; $("mapPicker").hidden = true; $("mapCard").hidden = true;
   $("mapChange").hidden = t.id === "other";
@@ -1132,7 +1197,7 @@ async function showMap() {
   if (!window.d3) { msg("Loading…"); setTimeout(showMap, 400); return; }
   if (!ready()) { msg("Connect Google to see the Mind Map."); return; }
   if (!mapNodes) msg("Loading the Mind Map…");
-  let nodes; try { nodes = await getMap(); } catch (e) { d3sel(svgEl).selectAll("*").remove(); msg(e.message); return; }
+  let nodes; try { nodes = await getMap(); await getLearn(); } catch (e) { d3sel(svgEl).selectAll("*").remove(); msg(e.message); return; }
   if (current !== t) return;
   d3sel(svgEl).selectAll("*").remove();
   const root0 = findRoot(nodes, t);
@@ -1141,8 +1206,12 @@ async function showMap() {
   if (!mapOpen[t.id]) { const ids = [root0.id]; (function walk(n) { n.kids.forEach(k => { if (k.open) ids.push(k.id); walk(k); }); })(root0); mapOpen[t.id] = ids; }
   const open = new Set(mapOpen[t.id]);
   const BTN = 18, GAP = 56;
-  const hier = d3.hierarchy(root0, n => open.has(n.id) && n.kids.length ? n.kids.filter(k => !k.free) : null);
-  const lbl = d => { if (d.data.depth < 2 || !d.parent) return d.data.name; const k = d.parent.children.indexOf(d) + 1; return k + ". " + String(d.data.name).replace(/^\d+\.\s+/, ""); };
+  // learning filter: keep only matching boxes and the path to them, all opened
+  let keep = null, nMatch = 0;
+  if (lrnOn()) { keep = new Set(); (function walk(n, path) { const p = path.concat(n.id); if (lrnMatch(n)) { nMatch++; p.forEach(i => keep.add(i)); } n.kids.forEach(k => walk(k, p)); })(root0, []); keep.add(root0.id); }
+  $("lrnCount").textContent = keep ? nMatch + (nMatch === 1 ? " box" : " boxes") : (() => { let c = 0; (function w(n) { if (lrnState(n) === "due") c++; n.kids.forEach(w); })(root0); return c ? c + " due" : ""; })();
+  const hier = d3.hierarchy(root0, n => keep ? (n.kids.filter(k => !k.free && keep.has(k.id)).length ? n.kids.filter(k => !k.free && keep.has(k.id)) : null) : open.has(n.id) && n.kids.length ? n.kids.filter(k => !k.free) : null);
+  const lbl = d => { if (d.data.depth < 2 || !d.parent) return d.data.name; const k = d.parent.data.kids.filter(x => !x.free).indexOf(d.data) + 1; return k + ". " + String(d.data.name).replace(/^\d+\.\s+/, ""); };
   const ext = d => firstUrl(d.data) ? 24 : 0;
   const acW = d => { const k = isAnimN(d.data) ? 0 : animCnt(d.data); return k ? String(k).length * 8 + 22 : 0; };
   hier.each(d => { d.label = lbl(d); d.w = tw(d.label, d.depth === 0) + 22 + ((isClN(d.data) || isAnimN(d.data) || isDocN(d.data)) ? 20 : 0) + acW(d); });
@@ -1173,6 +1242,8 @@ async function showMap() {
     .on("click", (e, d) => { e.stopPropagation(); open.has(d.data.id) ? open.delete(d.data.id) : open.add(d.data.id); mapOpen[t.id] = [...open]; saveMapOpen(); showMap(); });
   tg.append("circle").attr("r", 8).attr("stroke", d => d.data.color);
   tg.append("path").attr("d", d => open.has(d.data.id) ? "M-4 0H4" : "M-4 0H4M0 -4V4");
+  node.filter(d => lrnState(d.data)).append("circle").attr("class", "lrn").attr("r", 5).attr("cx", 0).attr("cy", -14).attr("fill", d => LRN_COL[lrnState(d.data)]);
+  if (keep && !nMatch) msg(lrn.f === "due" ? "Nothing is due for revision. Well done." : "No boxes learned or revised" + (lrn.month ? " in this month." : " yet."));
   // pan and zoom; the view is remembered per topic
   portal.zoom = d3.zoom().scaleExtent([0.2, 3]).on("zoom", e => { g.attr("transform", e.transform); })
     .on("end", e => { mapView[t.id] = {x: e.transform.x, y: e.transform.y, k: e.transform.k}; try { localStorage.setItem("fw.mapView", JSON.stringify(mapView)); } catch (er) {} });
@@ -1185,6 +1256,9 @@ function showCardFor(n) {
   portal.sel = n.id; const c = $("mapCard"); c.replaceChildren();
   const x = el("button", "x", "✕"); x.onclick = () => { c.hidden = true; portal.sel = null; d3.select("#mapTree").selectAll("g.node").classed("sel", false).select("rect.box").attr("stroke", d => d.data.color); };
   c.append(x, el("h4", "", n.name)); if (n.desc) c.append(el("p", "", n.desc));
+  const o = lrn.log && lrn.log.get(n.id), nd = iso => niceDate ? niceDate(iso) : toSheet(iso);
+  if (o) { const i = el("div", "lrninfo"); i.innerHTML = "<b>Learned:</b> " + nd(o.learned) + "<br><b>Revised:</b> " + (o.revs.length ? o.revs.length + "× (last " + nd(o.revs[o.revs.length - 1]) + ")" : "not yet") + "<br><b>Next revision:</b> " + (o.due ? "due now" : nd(o.next)); c.append(i); }
+  const lb = el("button", "lrnbtn", o ? "✓ Revised today" : "✓ Learned today"); lb.onclick = () => logLearn(n, o ? "revision" : "new"); c.append(lb);
   n.links.forEach(l => { if (!l.url) return; const a = el("a", "", l.label || "Open"); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; c.append(a); });
   c.hidden = false;
   d3.select("#mapTree").selectAll("g.node").classed("sel", d => d.data.id === n.id).select("rect.box").attr("stroke", d => d.data.id === n.id ? "#FFFFFF" : d.data.color);
@@ -1238,6 +1312,11 @@ function demoRows() {
     ["d14", "c.buy", "Fruit", "action", "open", "", "", "1"], ["d15", "c.buy", "Olive oil", "action", "open", "", "", "2"]];
 }
 
+function demoLearn() {
+  const add = n => { const d = new Date(todayISO() + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return toSheet(d.toISOString().slice(0, 10)); };
+  return lrn.demo || (lrn.demo = [["Date", "Map Id", "Box name", "Type", "Note"], [add(-20), "m3", "Fixtures", "new"], [add(-18), "m3", "Fixtures", "revision"],
+    [add(-2), "m4", "Auto fixtures", "new"], [add(-10), "m9", "expect.poll and toPass", "new"], [add(-1), "m6", "Login and state.json", "new"]]);
+}
 function demoMap() {
   return [["Id", "Parent", "Name", "Description", "Links", "Off H", "Off V", "Open", "Order"],
     ["m0", "", "My Google Docs", "", "[]", "", "", "yes", "0"], ["m1", "m0", "Career", "", "[]", "", "", "yes", "1"], ["m2", "m1", "Playwright", "Everything I learned and built with Playwright.", "[]", "", "", "yes", "1"],
