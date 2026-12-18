@@ -4,7 +4,7 @@
 and never saved under a new name. Every animation copies this file in, so the rules live in code:
 
 - arrows: tip just outside the box, left/right edge, outer box for a box inside a box, two curve handles per arrow
-- pipes: two pipes (out and back) into holes in the box and the server; packets take pipePath()
+- pipes: two pipes (out and back) into holes in the box and the server; the out pipe goes on inside the box and opens downward into the inner box (inner={into,above}); packets take pipePath()
 - player: works like a video (useVideoPlayer): the slider sets the exact moment, nothing plays by itself
 - progress line on time, time left; pause default 2 s; speed list
 - check(): finds arrows inside boxes, overlapping boxes, cut-off text (for a Playwright test)

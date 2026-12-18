@@ -388,17 +388,30 @@ function Scrub({I,playing,t0,speed,onSeek:os0,steps,est,gap}){const STEPS=steps,
      box in its way, across, down to the hole, through the pipe, out of the other hole, and on to the receiver.
    Names registered: pipeOut, pipeBack (pipe = pipeOut, for old pages), and the holes pipeOut.a / .b, pipeBack.a / .b */
 const PIPE={h:18,gap:14,port:12};
-function Pipe({from='proc',to='srv'}){const reg=useContext(Reg),rect=useRect(),R={o:useRef(null),b:useRef(null),oa:useRef(null),ob:useRef(null),ba:useRef(null),bb:useRef(null)};
+/* INNER PIPE (18 Dec 2026): the OUT pipe does not stop at the hole. Inside the big box it goes on: along the inside of the
+   right edge up to the top, left along the top above the inner box (e.g. Your test), and then its mouth turns DOWN into
+   that box, right above the code. That mouth is where the request enters the pipe. inner={into:'test',above:'codeBox'}. */
+const PIPEGEO={inner:null};
+function Pipe({from='proc',to='srv',inner=null}){const reg=useContext(Reg),rect=useRect(),inSvg=useRef(null),R={o:useRef(null),b:useRef(null),oa:useRef(null),ob:useRef(null),ba:useRef(null),bb:useRef(null)};
  useLayoutEffect(()=>{const N={o:'pipeOut',b:'pipeBack',oa:'pipeOut.a',ob:'pipeOut.b',ba:'pipeBack.a',bb:'pipeBack.b'};for(const k in N)reg.set(N[k],R[k].current);reg.set('pipe',R.o.current);
   return ()=>{for(const k in N)reg.set(N[k],null);reg.set('pipe',null);};},[]);
  useEffect(()=>{let raf;const put=(el,x,y,w,h)=>{if(!el)return;el.style.left=x+'px';el.style.top=y+'px';el.style.width=w+'px';el.style.height=h+'px';};
   const loop=()=>{const a=rect(from),b=rect(to);if(a&&b){const x0=a.x+a.w,x1=b.x,mid=b.y+b.h/2,yo=mid-PIPE.gap/2-PIPE.h,yb=mid+PIPE.gap/2,P=PIPE.port,ph=PIPE.h+8;
     put(R.o.current,x0,yo,Math.max(0,x1-x0),PIPE.h);put(R.b.current,x0,yb,Math.max(0,x1-x0),PIPE.h);
-    put(R.oa.current,x0-P/2,yo-4,P,ph);put(R.ob.current,x1-P/2,yo-4,P,ph);put(R.ba.current,x0-P/2,yb-4,P,ph);put(R.bb.current,x1-P/2,yb-4,P,ph);}
+    put(R.oa.current,x0-P/2,yo-4,P,ph);put(R.ob.current,x1-P/2,yo-4,P,ph);put(R.ba.current,x0-P/2,yb-4,P,ph);put(R.bb.current,x1-P/2,yb-4,P,ph);
+    const sv=inSvg.current,ib=inner&&rect(inner.into),ab=inner&&rect(inner.above||inner.into);
+    if(sv&&ib&&ab){const hy=yo+PIPE.h/2,xr=x0-36,yT=Math.max(a.y+26,ib.y-34),mx=ab.x+ab.w/2,my=ib.y+2,r=22;
+     const pts=[[x0,hy],[xr,hy],[xr,yT],[mx,yT],[mx,my]];PIPEGEO.inner={pts,mouth:[mx,my],hole:[x0,hy]};
+     const d=`M${x0} ${hy} L${xr+r} ${hy} Q${xr} ${hy} ${xr} ${hy-r} L${xr} ${yT+r} Q${xr} ${yT} ${xr-r} ${yT} L${mx+r} ${yT} Q${mx} ${yT} ${mx} ${yT+r} L${mx} ${my}`;
+     sv.querySelectorAll('path').forEach(q=>q.setAttribute('d',d));const m=sv.querySelector('ellipse');m.setAttribute('cx',mx);m.setAttribute('cy',my);}
+    else PIPEGEO.inner=null;}
    raf=requestAnimationFrame(loop);};loop();return ()=>cancelAnimationFrame(raf);},[]);
  const tube=(c)=>({position:'absolute',zIndex:1,borderRadius:0,background:`linear-gradient(180deg,rgba(${c},.10),rgba(${c},.30) 45%,rgba(${c},.10))`,borderTop:`1px solid rgba(${c},.55)`,borderBottom:`1px solid rgba(${c},.55)`,pointerEvents:'none'});
  const hole={position:'absolute',zIndex:3,borderRadius:7,background:'radial-gradient(ellipse at center,#000 55%,#111 100%)',border:'1.5px solid rgba(255,255,255,.35)',boxShadow:'inset 0 0 6px #000',pointerEvents:'none'};
  return html`<div ref=${R.o} className="pipe pipe-out" style=${tube('57,197,207')}></div><div ref=${R.b} className="pipe pipe-back" style=${tube('250,199,117')}></div>
+  ${inner?html`<svg ref=${inSvg} className="pipe pipe-in" style=${{position:'absolute',left:0,top:0,width:1,height:1,overflow:'visible',zIndex:2,pointerEvents:'none'}}>
+   <path fill="none" stroke="rgba(57,197,207,.55)" strokeWidth=${PIPE.h+2} strokeLinejoin="round"/><path fill="none" stroke="#071214" strokeWidth=${PIPE.h-1} strokeLinejoin="round"/><path fill="none" stroke="rgba(57,197,207,.22)" strokeWidth=${PIPE.h-1} strokeLinejoin="round"/>
+   <ellipse rx=${PIPE.h/2+3} ry="5" fill="#000" stroke="rgba(255,255,255,.45)" strokeWidth="1.5"/></svg>`:null}
   <div ref=${R.oa} className="pipe hole" style=${hole}></div><div ref=${R.ob} className="pipe hole" style=${hole}></div><div ref=${R.ba} className="pipe hole" style=${hole}></div><div ref=${R.bb} className="pipe hole" style=${hole}></div>`;}
 /* pipePath: the way a packet takes. dir 'out' = sender → pipeOut → receiver; 'back' = sender → pipeBack → receiver.
    Inside a box it climbs above any box that stands in the way (30 px clear), so it never passes over a box. */
@@ -410,6 +423,8 @@ function pipePath(rect,reg,dir,a,b){const pn=dir==='out'?'pipeOut':'pipeBack',A=
    /* it stays INSIDE the big box it belongs to (e.g. Your computer): never climbs out over its top edge */
    let o=own&&own.closest&&own.closest('.box.outer'),oo=o;while(oo){o=oo;oo=oo.parentElement&&oo.parentElement.closest('.box.outer');}
    if(o){for(const [n,el] of reg.map)if(el===o){const r=rect(n);if(r)top=Math.max(top,r.y+24);}}return top;};
+ if(dir==='out'&&PIPEGEO.inner){const I=PIPEGEO.inner,[mx,my]=I.mouth,P=I.pts;/* up inside the test box to the mouth, then the whole pipe */
+  return [[ax,ay],[ax,my+40],[mx,my+40],[mx,my],[P[3][0],P[3][1]],[P[2][0],P[2][1]],[P[1][0],P[1][1]],[xa,y],[xb,y],[bx,by]];}
  if(dir==='out'){const cy=clearY(ax,xa-40,ay,ea);return cy<Math.min(ay,y)-1?[[ax,ay],[ax,cy],[xa-40,cy],[xa-40,y],[xa,y],[xb,y],[bx,by]]:[[ax,ay],[xa-40,ay],[xa-40,y],[xa,y],[xb,y],[bx,by]];}
  /* back: from the server into ITS hole (pipeBack.b), through the pipe to the box's hole (pipeBack.a), then up, across and down */
  const cy=clearY(bx,xa-40,by,eb);return cy<Math.min(by,y)-1?[[ax,ay],[xb,y],[xa,y],[xa-40,y],[xa-40,cy],[bx,cy],[bx,by]]:[[ax,ay],[xb,y],[xa,y],[xa-40,y],[bx,y],[bx,by]];}
@@ -499,17 +514,17 @@ function useVideoPlayer(STEPS,S0){const N=STEPS.length-1;const stateAt=i=>{let s
    for(let guard=0;guard<5000;guard++){await flush();if(!timers.length)break;timers.sort((a,b)=>a.t-b.t||a.q-b.q);const x=timers.shift();vt=Math.max(vt,x.t);x.r();}}
   else{set(S.end(base));vt=600;}
   const len=Math.max(vt,DEFAULTS.stillStepMs,...flights.map(f=>f.t0+f.dur));snaps.push({t:len,s:stateAt(n)});return {snaps,flights,len};}
- useEffect(()=>{let alive=true;(async()=>{const R=[{snaps:[{t:0,s:stateAt(0)}],flights:[],len:0}];for(let n=1;n<=N;n++)R.push(await record(n,stateAt(n-1)));if(alive){rec.current=R;setReady(true);}})();return ()=>{alive=false;};},[]);
- const starts=()=>{const R=rec.current,g=gap.current*1000,o=[0];for(let n=1;n<=N;n++)o.push(o[n-1]+(n>1?R[n-1].len+g:0));return o;};
+ useEffect(()=>{let alive=true;(async()=>{const R=[{snaps:[{t:0,s:stateAt(0)}],flights:[],len:DEFAULTS.stillStepMs}];/* step 1 has its own time too, so it is shown */for(let n=1;n<=N;n++)R.push(await record(n,stateAt(n-1)));if(alive){rec.current=R;setReady(true);}})();return ()=>{alive=false;};},[]);
+ const starts=()=>{const R=rec.current,g=gap.current*1000,o=[0];for(let n=1;n<=N;n++)o.push(o[n-1]+R[n-1].len+g);return o;};
  const total=()=>{if(!rec.current)return 1;const o=starts();return o[N]+rec.current[N].len;};
- const where=t=>{const o=starts(),R=rec.current;let n=1;while(n<N&&t>=o[n+1])n++;if(t<o[1]&&N>=1)n=t<=0?0:1;return {n,local:n===0?0:Math.max(0,Math.min(R[n].len,t-o[n]))};};
+ const where=t=>{const o=starts(),R=rec.current;let n=0;while(n<N&&t>=o[n+1])n++;return {n,local:Math.max(0,Math.min(R[n].len,t-o[n]))};};
  /* draw the moment T: which step, which written-down picture, which flights are in the air */
  const show=()=>{if(!rec.current)return;const {n,local}=where(T.current);VCLOCK.on=true;VCLOCK.n=n;VCLOCK.local=local;const R=rec.current[n];let si=0;for(let i=0;i<R.snaps.length;i++)if(R.snaps[i].t<=local)si=i;
   const fl=R.flights.filter(f=>local>=f.t0&&local<f.t0+f.dur).map(f=>f.id).join(',');setView(v=>v.n===n&&v.si===si&&v.fl===fl?v:{n,si,fl});};
  useEffect(()=>{if(!ready)return;let raf,last=performance.now();const loop=now=>{const dt=now-last;last=now;
    if(playR.current){T.current=Math.min(total(),T.current+dt*spd.current);if(T.current>=total())setPlaying(false);}show();raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);return ()=>cancelAnimationFrame(raf);},[ready]);
  const seek=t=>{T.current=Math.max(0,Math.min(total(),t));show();};
- const go=i=>{i=Math.max(0,Math.min(N,i));setPlaying(false);if(!rec.current)return;const o=starts();seek(i===0?0:o[i]+rec.current[i].len);};
+ const go=i=>{i=Math.max(0,Math.min(N,i));setPlaying(false);if(!rec.current)return;const o=starts();seek(o[i]+rec.current[i].len);};
  const toggle=()=>{if(!rec.current)return;if(playing){setPlaying(false);return;}if(T.current>=total()-1)T.current=0;setPlaying(true);};
  useEffect(()=>{const k=e=>{if(e.target.closest&&e.target.closest('input'))return;if(e.key==='ArrowRight')go(view.n+1);else if(e.key==='ArrowLeft')go(view.n-1);else if(e.key===' '){e.preventDefault();toggle();}};addEventListener('keydown',k);return ()=>removeEventListener('keydown',k);},[view.n,playing]);
  const R=rec.current&&rec.current[view.n],st=R?R.snaps[Math.min(view.si,R.snaps.length-1)].s:stateAt(0);
