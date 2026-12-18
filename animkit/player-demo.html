@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AnimKit player test</title>
+<style>html,body{margin:0;height:100%;background:#0D0D0D;color:#E6E6E6;font:14px system-ui;overflow:hidden}
+#stage{position:absolute;inset:0}
+#code{position:absolute;left:40px;top:90px;width:430px;padding:10px 0;background:#15181d;border-radius:10px}
+.ak-code{font:14px/26px Menlo,monospace;padding-left:40px;white-space:pre;position:relative}
+.ak-code::before{content:attr(data-n);position:absolute;left:10px;color:#666}
+.ak-running{background:#2D5BD755}
+.ak-box{position:absolute;border:1.5px solid #79C0FF;border-radius:8px;padding:6px 10px;background:#161b22}
+</style></head><body><div id="stage">
+<div id="code" class="ak-part">
+<div class="ak-code" data-n="1" id="l1">async function getTodo() {</div>
+<div class="ak-code" data-n="2" id="l2">  return fetch(url);</div>
+<div class="ak-code" data-n="3" id="l3">}</div>
+<div class="ak-code" data-n="4" id="l4">const title = await page.title();</div>
+</div>
+<div class="ak-box ak-part" id="promise" style="left:640px;top:90px;width:170px"><b>Promise</b><div>pending</div></div>
+<div class="ak-box ak-part" id="console" style="left:640px;top:300px;width:170px"><b>Console</b></div>
+</div>
+<script src="animkit.js"></script>
+<script>
+const slides=[{part:1,partTitle:"await in JavaScript",name:"getTodo is called",ms:4000},{part:1,partTitle:"await in JavaScript",name:"fetch starts",ms:6000},
+ {part:2,partTitle:"await in Playwright: page.title()",name:"title",ms:5000}];
+window.P=AnimKit.player({chapter:"1.a.1 Promise: what await is waiting for",slides,mapUrl:"https://example.org/map",show:(i,t)=>{
+ document.querySelectorAll('.ak-running').forEach(x=>x.classList.remove('ak-running'));document.getElementById(['l1','l2','l4'][i]).classList.add('ak-running');}});
+P.attachZoom(AnimKit.zoom('#stage'));
+</script></body></html>
