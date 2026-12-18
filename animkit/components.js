@@ -429,12 +429,17 @@ function useLayout(I,locked){const key=CFG.layoutKey;const rd=(k,d)=>{try{return
    const sn=await db.doc('layouts/'+key).get();if(gone||!sn.exists)return;const v=JSON.parse((sn.data()||{}).json||'{}'),lt=rd(key+'.ts',0);
    if((v.ts||0)>=lt){wr(key,v.base&&v.base.pos||{});wr(key+'.bends',v.base&&v.base.bends||{});wr(key+'.slides',v.slides||{});wr(key+'.ts',v.ts||0);setSlides(Object.assign({},CFG.slides||{},v.slides||{}));setVer(x=>x+1);}}catch(e){}})();return ()=>{gone=true;};},[]);
  const from=k=>{const ks=Object.keys(cur.current.slides).map(Number).filter(x=>x<=k).sort((a,b)=>b-a);return ks.length?ks[0]:null;};
- useEffect(()=>{const k=from(I);if(k!=null){const sl=cur.current.slides[k];setPos(sl.pos||{});setBends(sl.bends||{});}else{setPos(rd(key,{}));setBends(rd(key+'.bends',{}));}},[I,ver]);
+ useEffect(()=>{const k=from(I);if(k!=null){const sl=cur.current.slides[k];setPos(sl.pos||{});setBends({...rd(key+'.bends',{}),...(sl.bends||{})});}else{setPos(rd(key,{}));setBends(rd(key+'.bends',{}));}},[I,ver]);
  const base=()=>from(I)==null;
  return {locked,pos,bends,slideAt:from(I),hasOwn:!!slides[I],
   set:(n,v)=>setPos(p=>({...p,[n]:v})),
   save:()=>{if(base())wr(key,cur.current.pos);},
-  setBend:(k,v)=>setBends(b=>{const n={...b};if(v)n[k]=v;else delete n[k];if(base())wr(key+'.bends',n);return n;}),
+  /* 18 Dec 2026: the shape you give an arrow is THAT arrow's shape on every step, also while it grows when the
+      animation plays. It is kept for all steps, and no saved slide can bring back an older shape of the same arrow. */
+   setBend:(k,v)=>{const b0=rd(key+'.bends',{});if(v)b0[k]=v;else delete b0[k];wr(key+'.bends',b0);
+    const sl={...cur.current.slides};let ch=false;for(const i in sl){if(sl[i]&&sl[i].bends&&k in sl[i].bends){sl[i]={...sl[i],bends:{...sl[i].bends}};delete sl[i].bends[k];ch=true;}}
+    if(ch){setSlides(sl);wr(key+'.slides',sl);wr(key+'.ts',Date.now());}
+    setBends(b=>{const n={...b};if(v)n[k]=v;else delete n[k];return n;});},
   saveSlide:()=>{const n={...cur.current.slides,[I]:{pos:cur.current.pos,bends:cur.current.bends}};setSlides(n);wr(key+'.slides',n);wr(key+'.ts',Date.now());},
   dropSlide:()=>{const n={...cur.current.slides};delete n[I];setSlides(n);wr(key+'.slides',n);},
   canKeep:()=>!!dbR.current,
