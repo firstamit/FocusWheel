@@ -918,6 +918,7 @@ cv.addEventListener("pointerup", e => {
   if (!tapStart || Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) > 6) return;
   const b = cv.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top;
   const h = (tl.hits || []).find(q => px >= q.x && px <= q.x + q.w && py >= q.y && py <= q.y + q.h); if (!h) return;
+  if (h.photo) { window.open(photoLink(h.photo), "_blank", "noopener"); return; }
   showDetails(h.a, {x: b.left + h.x + h.w / 2, y: b.top + h.y});
 });
 /* 16 Dec 2026: tapping a box on the timeline opens its details in the right column (in place of High priority);
@@ -949,6 +950,7 @@ function showDetails(a, at) {
   row("Group", [a.cat, a.person && PERSON_NAME[a.person]].filter(Boolean).join(" · "));
   row("Gain", a.gainWords); row("Loss if not done", a.lossWords); row("Note", a.note);
   if (a.steps) { const ol = el("ol", "detsteps"); a.steps.split(";").map(x => x.trim()).filter(Boolean).forEach(x => { const p = x.split("|"); ol.append(el("li", "", (p[1] ? niceDate(p[0]) + ": " + p[1] : p[0]))); }); body.append(el("div", "detlab", "Steps"), ol); }
+  if (photoId(a)) { const l = document.createElement("a"); l.href = photoLink(photoId(a)); l.target = "_blank"; l.rel = "noopener"; l.textContent = "📷 Open photo"; body.append(l); }
   body.append(el("div", "detlab", "My notes"));
   const n = document.createElement("textarea"); n.className = "detnotes"; n.value = a.notes; n.placeholder = "Write a note…";
   n.onchange = () => write(a.id, {U: n.value}); body.append(n);
@@ -987,6 +989,20 @@ function tlFrame() {
 }
 new ResizeObserver(() => { if (!$("topic").hidden) drawTimeline(); }).observe(cv);
 
+/* 18 Dec 2026: a box whose notes (column U) hold a Google Drive photo link shows a small picture of it.
+   On the website the picture loads with my Google sign-in (Drive, read only); where it cannot load, a camera sign shows.
+   Tapping the picture opens the photo. */
+const PHOTO_RE = /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]{20,})/;
+const photoId = a => { const m = PHOTO_RE.exec(a.notes || ""); return m ? m[1] : ""; };
+const photoLink = id => "https://drive.google.com/file/d/" + id + "/view";
+const tlPics = new Map();
+function tlPic(id) {
+  let p = tlPics.get(id); if (p) return p.img.complete && p.img.naturalWidth ? p.img : null;
+  p = {img: new Image()}; tlPics.set(id, p); p.img.onload = () => drawTimeline();
+  if (token) fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(id) + "?alt=media", {headers: {Authorization: "Bearer " + token}})
+    .then(r => r.ok ? r.blob() : null).then(b => { if (b) p.img.src = URL.createObjectURL(b); }).catch(() => {});
+  return null;
+}
 function drawTimeline() {
   if (!current) return; const P = pal();
   const W = cv.clientWidth, H = cv.clientHeight, r = devicePixelRatio || 1; if (!W) return;
@@ -1043,15 +1059,21 @@ function drawTimeline() {
   for (const e of ev) {
     const x = xOf(e.ms, W); if (x < -260 || x > W + 260) continue;
     const label = (e.done ? "✓ " : isHigh(e.a) ? "★ " : "") + (current.id === ALL && e.a.topicName ? e.a.topicName + ": " : "") + e.a.name + (e.done && doneTime(e.a) ? " · " + doneTime(e.a) : "");
-    const bw = Math.min(220 * k, ctx.measureText(label).width + 16 * k);
+    const pid = photoId(e.a), pw = pid ? bh : 0;
+    const bw = Math.min(220 * k, ctx.measureText(label).width + 16 * k) + pw;
     let lane = 0; while (lanes[lane] != null && x - bw / 2 < lanes[lane] + gap) lane++; lanes[lane] = x + bw / 2;
     const y = base - 22 - bh - lane * (bh + gap); if (y < 24) continue;
     ctx.strokeStyle = e.done ? P.done : P.line; ctx.lineWidth = 1.2;
     ctx.setLineDash(e.done ? [] : [4, 3]);
     ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, y + bh); ctx.stroke();
     ctx.fillStyle = e.done ? P.doneFill : P.planFill; ctx.fillRect(x - bw / 2, y, bw, bh); ctx.strokeRect(x - bw / 2, y, bw, bh); ctx.setLineDash([]);
-    ctx.fillStyle = P.text; let t = label; while (t.length > 2 && ctx.measureText(t).width > bw - 10) t = t.slice(0, -2) + "…";
-    ctx.fillText(t, x, y + bh / 2); tl.hits.push({x: x - bw / 2, y, w: bw, h: bh, a: e.a});
+    ctx.fillStyle = P.text; let t = label; while (t.length > 2 && ctx.measureText(t).width > bw - pw - 10) t = t.slice(0, -2) + "…";
+    ctx.fillText(t, x + pw / 2, y + bh / 2);
+    if (pid) { const px0 = x - bw / 2 + 2, py0 = y + 2, ps = bh - 4, im = tlPic(pid);
+      if (im) { const sq = Math.min(im.naturalWidth, im.naturalHeight); ctx.drawImage(im, (im.naturalWidth - sq) / 2, (im.naturalHeight - sq) / 2, sq, sq, px0, py0, ps, ps); }
+      else { ctx.save(); ctx.fillStyle = P.line; ctx.globalAlpha = .15; ctx.fillRect(px0, py0, ps, ps); ctx.restore(); ctx.font = Math.round(ps * .7) + "px system-ui"; ctx.fillText("📷", px0 + ps / 2, py0 + ps / 2 + 1); ctx.font = "600 " + fs + "px system-ui"; }
+      tl.hits.push({x: px0, y: py0, w: ps, h: ps, a: e.a, photo: pid}); }
+    tl.hits.push({x: x - bw / 2, y, w: bw, h: bh, a: e.a});
     ctx.fillStyle = e.done ? P.done : P.line; ctx.beginPath(); ctx.arc(x, base, 3.5, 0, Math.PI * 2); ctx.fill();
   }
   ctx.textBaseline = "alphabetic";
