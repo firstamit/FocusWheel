@@ -6,6 +6,7 @@
              left/right is impossible; the tip is level with the box title
      1.15 c  an arrow stays until its job is done (AnimKit.arrows.keep / done)
      1.15 e  box inside a box: the arrow goes to the OUTER box
+     1.2 b4  part number and title in the top bar, nothing written at the bottom (partTitle)
      1.16    progress line = time line of the playing part only (AnimKit.Timeline)
    Every box an arrow can point at gets the class "ak-box". AnimKit.check() lists every
    arrow tip that is inside a box, so a Playwright test can fail the build. */
@@ -114,6 +115,16 @@
     static mmss(ms) { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
   }
 
+  /* 1.2 b4 (18 Dec 2026): the part number and title go in the TOP BAR, in place of the chapter title;
+     nothing is written below or above the progress line. partTitle(el, 2, "await in Playwright") →
+     "Part 2 await in Playwright"; partTitle(el, null) puts the chapter title back. */
+  function partTitle(el, no, title) {
+    el = asEl(el); if (!el) return;
+    if (!el.dataset.akChapter) el.dataset.akChapter = el.textContent;
+    const want = no == null ? el.dataset.akChapter : "Part " + no + " " + title;
+    if (el.textContent !== want) el.textContent = want;
+  }
+
   /* The checker: every arrow tip must be OUTSIDE every box. Returns a list of problems
      (empty list = all good). A Playwright test calls it on every slide. */
   function check() {
@@ -127,5 +138,5 @@
     return bad;
   }
 
-  root.AnimKit = {version: "0.1 (18 Dec 2026)", tipFor, startFor, outerBox, arrows, Timeline, check, GAP};
+  root.AnimKit = {version: "0.1 (18 Dec 2026)", tipFor, startFor, outerBox, arrows, Timeline, partTitle, check, GAP};
 })(window);
