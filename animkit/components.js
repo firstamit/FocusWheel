@@ -450,7 +450,10 @@ function Pipe({from='proc',to='srv',inner=null}){const reg=useContext(Reg),rect=
     if(sv&&ib&&ab){const hy=yo+PIPE.h/2,xr=x0-36,yT=Math.max(a.y+26,ib.y-34),mx=ab.x+ab.w/2,my=ib.y+2,r=22;
      const pts=[[x0,hy],[xr,hy],[xr,yT],[mx,yT],[mx,my]];PIPEGEO.inner={pts,mouth:[mx,my],hole:[x0,hy]};
      const d=`M${x0} ${hy} L${xr+r} ${hy} Q${xr} ${hy} ${xr} ${hy-r} L${xr} ${yT+r} Q${xr} ${yT} ${xr-r} ${yT} L${mx+r} ${yT} Q${mx} ${yT} ${mx} ${yT+r} L${mx} ${my}`;
-     sv.querySelectorAll('path').forEach(q=>q.setAttribute('d',d));const m=sv.querySelector('ellipse');m.setAttribute('cx',mx);m.setAttribute('cy',my);}
+     sv.querySelectorAll('path').forEach(q=>q.setAttribute('d',d));const m=sv.querySelector('ellipse');m.setAttribute('cx',mx);m.setAttribute('cy',my);
+     /* iPad / Safari: never rely on drawing outside the svg box; the box is made exactly as big as the pipe (+ margin) */
+     const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),pad=PIPE.h+12,X0=Math.min(...xs)-pad,Y0=Math.min(...ys)-pad,W=Math.max(...xs)-X0+pad,H=Math.max(...ys)-Y0+pad;
+     Object.assign(sv.style,{left:X0+'px',top:Y0+'px',width:W+'px',height:H+'px'});sv.setAttribute('viewBox',X0+' '+Y0+' '+W+' '+H);}
     else PIPEGEO.inner=null;}
    raf=requestAnimationFrame(loop);};loop();return ()=>cancelAnimationFrame(raf);},[]);
  const tube=(c)=>({position:'absolute',zIndex:1,borderRadius:0,background:`linear-gradient(180deg,rgba(${c},.10),rgba(${c},.30) 45%,rgba(${c},.10))`,borderTop:`1px solid rgba(${c},.55)`,borderBottom:`1px solid rgba(${c},.55)`,pointerEvents:'none'});
