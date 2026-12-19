@@ -555,7 +555,7 @@ let cardEls = [];
 function renderAll() { renderWheel(); renderToday(); if (view.topic) openTopic(view.topic, true);
   if (detailId && !$("detailBox").hidden) { const a = items.find(x => x.id === detailId); if (a) showDetails(a); else closeDetails(); } }
 /* 19 Dec 2026: a web address inside a step becomes a link you can tap */
-function linkLi(t) { const li = el("li", "", ""); String(t).split(/(https?:\/\/\S+)/).forEach(part => { if (/^https?:\/\//.test(part)) { const l = document.createElement("a"); l.href = part; l.target = "_blank"; l.rel = "noopener"; l.textContent = "Open ↗"; li.append(l); } else if (part) li.append(document.createTextNode(part)); }); return li; }
+function linkLi(t, a) { const li = el("li", "", ""); String(t).split(/(https?:\/\/\S+|node:\S+)/).forEach(part => { if (/^node:/.test(part)) { const id = part.slice(5), b = el("button", "openbtn", "↪ Open in my map"); b.onclick = () => { const tp = a && topics.find(x => x.actions.includes(a)); if (tp && (!current || current.id !== tp.id || $("topic").hidden)) openTopic(tp.id); closeDetails(); doJump(id); }; li.append(b); } else if (/^https?:\/\//.test(part)) { const l = document.createElement("a"); l.href = part; l.target = "_blank"; l.rel = "noopener"; l.textContent = "Open ↗"; li.append(l); } else if (part) li.append(document.createTextNode(part)); }); return li; }
 function renderWheel() {
   $("cards").replaceChildren();
   cardEls = topics.map(t => {
@@ -959,7 +959,7 @@ function showDetails(a, at) {
   row("Priority", a.prio === "top" ? "Top 3" : a.prio);
   row("Group", [a.cat, a.person && PERSON_NAME[a.person]].filter(Boolean).join(" · "));
   row("Gain", a.gainWords); row("Loss if not done", a.lossWords); row("Note", a.note);
-  if (a.steps) { const ol = el("ol", "detsteps"); a.steps.split(";").map(x => x.trim()).filter(Boolean).forEach(x => { const p = x.split("|"); ol.append(linkLi(p[1] ? niceDate(p[0]) + ": " + p[1] : p[0])); }); body.append(el("div", "detlab", "Steps"), ol); }
+  if (a.steps) { const ol = el("ol", "detsteps"); a.steps.split(";").map(x => x.trim()).filter(Boolean).forEach(x => { const p = x.split("|"); ol.append(linkLi(p[1] ? niceDate(p[0]) + ": " + p[1] : p[0], a)); }); body.append(el("div", "detlab", "Steps"), ol); }
   if (photoId(a)) { const l = document.createElement("a"); l.href = photoLink(photoId(a)); l.target = "_blank"; l.rel = "noopener"; l.textContent = "📷 Open photo"; body.append(l); }
   body.append(el("div", "detlab", "My notes"));
   const n = document.createElement("textarea"); n.className = "detnotes"; n.value = a.notes; n.placeholder = "Write a note…";
@@ -1128,7 +1128,7 @@ function findRoot(nodes, t) {
 const portal = {zoom: null, sel: null, jump: null};
 /* SHORTCUT BOXES (19 Dec 2026): a box whose Links hold {"label":"…","node":"<box id>"} is a shortcut.
    Tapping it shows that other box (and what is under it) right here, with a Back button. Only one copy exists. */
-const jumpOf = n => (n.links.find(l => l && l.node) || {}).node || null;
+const jumpOf = n => { const l = n.links.find(l => l && (l.node || /^#node:/.test(l.url || ""))); return l ? (l.node || l.url.slice(6)) : null; };
 function doJump(id) { portal.jump = {t: current.id, id}; portal.sel = null; showMap(); }
 const mapView = JSON.parse(localStorage.getItem("fw.mapView") || "{}");
 const isAnimN = n => /animation/i.test(n.links[0]?.label || "");
