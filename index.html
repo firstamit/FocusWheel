@@ -331,7 +331,7 @@ body.calm #tlPop{background:#1B1F25;color:#E3E6EA;border-color:#7D8693}
   <div class="tophead"><button id="back">← Back</button><h2 id="topicName"></h2></div>
   <div class="topgrid">
     <div class="box mapwin">
-      <h3><span>Mind Map: <b id="mapRootName">…</b></span><button id="mapChange">Change box</button></h3>
+      <h3><span>Mind Map: <b id="mapRootName">…</b></span><button id="mapBack" hidden>← Back</button><button id="mapChange">Change box</button></h3>
       <div id="mapPicker" hidden><input id="mapSearch" placeholder="Search a Mind Map box…"><div id="mapResults" class="scrolly"></div></div>
       <div class="mapbar"><button id="mapOpenAll">Open all</button><button id="mapCloseAll">Close all</button><button id="mapCenter">Center</button></div>
       <div class="lrnbar" id="lrnBar" aria-label="Learning filter"><button data-f="all" class="on">All</button><button data-f="new">New</button><button data-f="rev">Revised</button><button data-f="due">Due</button>
@@ -822,7 +822,7 @@ $("todayTitle").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.p
 function openTopic(id, keepPlace) {
   if (id === ALL) return openAll(keepPlace);
   $("topic").classList.remove("alltl");
-  current = topics.find(t => t.id === id);
+  current = topics.find(t => t.id === id); portal.jump = null;
   if (!current) { if (topics.length) { view.topic = null; saveView(); } return; }
   if (!keepPlace || view.topic !== id) { tl.center = Date.parse(todayISO() + "T00:00:00Z"); }
   view.topic = id; saveView();
@@ -1123,7 +1123,11 @@ function findRoot(nodes, t) {
   const hits = [...nodes.values()].filter(n => clean(n.name) === clean(key));
   return hits.sort((a, b) => countAll(b) - countAll(a))[0] || null;
 }
-const portal = {zoom: null, sel: null};
+const portal = {zoom: null, sel: null, jump: null};
+/* SHORTCUT BOXES (19 Dec 2026): a box whose Links hold {"label":"…","node":"<box id>"} is a shortcut.
+   Tapping it shows that other box (and what is under it) right here, with a Back button. Only one copy exists. */
+const jumpOf = n => (n.links.find(l => l && l.node) || {}).node || null;
+function doJump(id) { portal.jump = {t: current.id, id}; portal.sel = null; showMap(); }
 const mapView = JSON.parse(localStorage.getItem("fw.mapView") || "{}");
 const isAnimN = n => /animation/i.test(n.links[0]?.label || "");
 const isDocN = n => !isAnimN(n) && !!n.links[0] && (/docs\.google\.com\/document/i.test(n.links[0].url || "") || /\bdoc(ument)?s?\b/i.test(n.links[0].label || ""));
@@ -1200,18 +1204,22 @@ async function showMap() {
   let nodes; try { nodes = await getMap(); await getLearn(); } catch (e) { d3sel(svgEl).selectAll("*").remove(); msg(e.message); return; }
   if (current !== t) return;
   d3sel(svgEl).selectAll("*").remove();
-  const root0 = findRoot(nodes, t);
-  $("mapRootName").textContent = root0 ? root0.name : "none yet";
+  let root0 = findRoot(nodes, t);
+  const J = portal.jump && portal.jump.t === t.id && nodes.get(portal.jump.id) ? nodes.get(portal.jump.id) : null;
+  const key = J ? "jump:" + J.id : t.id;
+  if (J) { root0 = J; if (!mapOpen[key]) mapOpen[key] = [J.id]; }
+  $("mapBack").hidden = !J; $("mapChange").hidden = !!J || t.id === "other";
+  $("mapRootName").textContent = root0 ? (J && nodes.get(J.parent) ? nodes.get(J.parent).name + " › " : "") + root0.name : "none yet";
   if (!root0) { msg("No Mind Map box is linked to this topic yet. Tap Change box."); return; }
-  if (!mapOpen[t.id]) { const ids = [root0.id]; (function walk(n) { n.kids.forEach(k => { if (k.open) ids.push(k.id); walk(k); }); })(root0); mapOpen[t.id] = ids; }
-  const open = new Set(mapOpen[t.id]);
+  if (!mapOpen[key]) { const ids = [root0.id]; (function walk(n) { n.kids.forEach(k => { if (k.open) ids.push(k.id); walk(k); }); })(root0); mapOpen[key] = ids; }
+  const open = new Set(mapOpen[key]);
   const BTN = 18, GAP = 56;
   // learning filter: keep only matching boxes and the path to them, all opened
   let keep = null, nMatch = 0;
   if (lrnOn()) { keep = new Set(); (function walk(n, path) { const p = path.concat(n.id); if (lrnMatch(n)) { nMatch++; p.forEach(i => keep.add(i)); } n.kids.forEach(k => walk(k, p)); })(root0, []); keep.add(root0.id); }
   $("lrnCount").textContent = keep ? nMatch + (nMatch === 1 ? " box" : " boxes") : (() => { let c = 0; (function w(n) { if (lrnState(n) === "due") c++; n.kids.forEach(w); })(root0); return c ? c + " due" : ""; })();
   const hier = d3.hierarchy(root0, n => keep ? (n.kids.filter(k => !k.free && keep.has(k.id)).length ? n.kids.filter(k => !k.free && keep.has(k.id)) : null) : open.has(n.id) && n.kids.length ? n.kids.filter(k => !k.free) : null);
-  const lbl = d => { if (d.data.depth < 2 || !d.parent) return d.data.name; const k = d.parent.data.kids.filter(x => !x.free).indexOf(d.data) + 1; return k + ". " + String(d.data.name).replace(/^\d+\.\s+/, ""); };
+  const lbl = d => { if (jumpOf(d.data)) return "↪ " + d.data.name; if (d.data.depth < 2 || !d.parent) return d.data.name; const k = d.parent.data.kids.filter(x => !x.free).indexOf(d.data) + 1; return k + ". " + String(d.data.name).replace(/^\d+\.\s+/, ""); };
   const ext = d => firstUrl(d.data) ? 24 : 0;
   const acW = d => { const k = isAnimN(d.data) ? 0 : animCnt(d.data); return k ? String(k).length * 8 + 22 : 0; };
   hier.each(d => { d.label = lbl(d); d.w = tw(d.label, d.depth === 0) + 22 + ((isClN(d.data) || isAnimN(d.data) || isDocN(d.data)) ? 20 : 0) + acW(d); });
@@ -1227,9 +1235,9 @@ async function showMap() {
     .classed("isanim", d => isAnimN(d.data)).classed("isdoc", d => isDocN(d.data)).classed("sel", d => d.data.id === portal.sel)
     .attr("transform", d => "translate(" + d.y + "," + d.x + ")");
   node.append("rect").attr("class", "box").attr("y", -14).attr("height", 28).attr("rx", 7).attr("width", d => d.w)
-    .attr("stroke", d => d.data.id === portal.sel ? "#FFFFFF" : d.data.color).on("click", (e, d) => showCardFor(d.data));
+    .attr("stroke", d => d.data.id === portal.sel ? "#FFFFFF" : d.data.color).on("click", (e, d) => jumpOf(d.data) ? doJump(jumpOf(d.data)) : showCardFor(d.data));
   node.append("text").attr("class", d => "lbl" + (d.depth === 0 ? " root" : "") + (d.data.links.length ? " has-link" : "") + (d.data.inDone ? " done" : ""))
-    .attr("x", 11).attr("dy", "0.35em").text(d => d.label).on("click", (e, d) => showCardFor(d.data));
+    .attr("x", 11).attr("dy", "0.35em").text(d => d.label).on("click", (e, d) => jumpOf(d.data) ? doJump(jumpOf(d.data)) : showCardFor(d.data));
   node.filter(d => isClN(d.data) || isAnimN(d.data) || isDocN(d.data)).append("text").attr("class", d => "cl" + (isAnimN(d.data) ? " anim" : isDocN(d.data) ? " doc" : ""))
     .attr("dy", "0.35em").attr("x", d => d.w - 19).text(d => isAnimN(d.data) ? "▶" : isDocN(d.data) ? "📄" : "✻");
   node.filter(d => acW(d)).append("text").attr("class", "ac").attr("dy", "0.35em")
@@ -1239,16 +1247,16 @@ async function showMap() {
   lk.append("circle").attr("r", 9); lk.append("path").attr("d", "M-2.5 -4.5H-4.5V4.5H4.5V2.5M0.5 -4.5H4.5V-0.5M4.5 -4.5L-0.5 0.5");
   const tg = node.filter(d => d.data.kids.some(k => !k.free)).append("g").attr("class", "tog")
     .attr("transform", d => "translate(" + (d.w + BTN / 2 + 2 + ext(d)) + ",0)")
-    .on("click", (e, d) => { e.stopPropagation(); open.has(d.data.id) ? open.delete(d.data.id) : open.add(d.data.id); mapOpen[t.id] = [...open]; saveMapOpen(); showMap(); });
+    .on("click", (e, d) => { e.stopPropagation(); open.has(d.data.id) ? open.delete(d.data.id) : open.add(d.data.id); mapOpen[key] = [...open]; saveMapOpen(); showMap(); });
   tg.append("circle").attr("r", 8).attr("stroke", d => d.data.color);
   tg.append("path").attr("d", d => open.has(d.data.id) ? "M-4 0H4" : "M-4 0H4M0 -4V4");
   node.filter(d => lrnState(d.data)).append("circle").attr("class", "lrn").attr("r", 5).attr("cx", 0).attr("cy", -14).attr("fill", d => LRN_COL[lrnState(d.data)]);
   if (keep && !nMatch) msg(lrn.f === "due" ? "Nothing is due for revision. Well done." : "No boxes learned or revised" + (lrn.month ? " in this month." : " yet."));
   // pan and zoom; the view is remembered per topic
   portal.zoom = d3.zoom().scaleExtent([0.2, 3]).on("zoom", e => { g.attr("transform", e.transform); })
-    .on("end", e => { mapView[t.id] = {x: e.transform.x, y: e.transform.y, k: e.transform.k}; try { localStorage.setItem("fw.mapView", JSON.stringify(mapView)); } catch (er) {} });
+    .on("end", e => { mapView[key] = {x: e.transform.x, y: e.transform.y, k: e.transform.k}; try { localStorage.setItem("fw.mapView", JSON.stringify(mapView)); } catch (er) {} });
   svg.call(portal.zoom).on("dblclick.zoom", null);
-  const v = mapView[t.id];
+  const v = mapView[key];
   svg.call(portal.zoom.transform, v ? d3.zoomIdentity.translate(v.x, v.y).scale(v.k) : d3.zoomIdentity.translate(20, box.clientHeight / 2 - hier.x).scale(1));
 }
 function d3sel(x) { return window.d3 ? d3.select(x) : {selectAll: () => ({remove() {}}), append: () => ({attr() { return this; }, style() { return this; }, text() { return this; }})}; }
@@ -1263,8 +1271,10 @@ function showCardFor(n) {
   c.hidden = false;
   d3.select("#mapTree").selectAll("g.node").classed("sel", d => d.data.id === n.id).select("rect.box").attr("stroke", d => d.data.id === n.id ? "#FFFFFF" : d.data.color);
 }
-$("mapOpenAll").onclick = async () => { const nodes = await getMap(), r = findRoot(nodes, current); if (!r) return; const ids = []; (function w(n) { ids.push(n.id); n.kids.forEach(w); })(r); mapOpen[current.id] = ids; saveMapOpen(); showMap(); };
-$("mapCloseAll").onclick = async () => { const nodes = await getMap(), r = findRoot(nodes, current); if (!r) return; mapOpen[current.id] = [r.id]; saveMapOpen(); showMap(); };
+$("mapBack").onclick = () => { portal.jump = null; portal.sel = null; showMap(); };
+const mapKey = nodes => portal.jump && portal.jump.t === current.id && nodes.get(portal.jump.id) ? ["jump:" + portal.jump.id, nodes.get(portal.jump.id)] : [current.id, findRoot(nodes, current)];
+$("mapOpenAll").onclick = async () => { const nodes = await getMap(), [k, r] = mapKey(nodes); if (!r) return; const ids = []; (function w(n) { ids.push(n.id); n.kids.forEach(w); })(r); mapOpen[k] = ids; saveMapOpen(); showMap(); };
+$("mapCloseAll").onclick = async () => { const nodes = await getMap(), [k, r] = mapKey(nodes); if (!r) return; mapOpen[k] = [r.id]; saveMapOpen(); showMap(); };
 $("mapCenter").onclick = () => { delete mapView[current.id]; try { localStorage.setItem("fw.mapView", JSON.stringify(mapView)); } catch (e) {} showMap(); };
 $("mapChange").onclick = () => {
   const pk = $("mapPicker"); pk.hidden = !pk.hidden; if (pk.hidden) return;
