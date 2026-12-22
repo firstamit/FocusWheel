@@ -44,10 +44,12 @@ header h1{font-size:20px;margin:0}
 #stage.over{outline:4px solid #7fb070;outline-offset:2px}
 #stage h2{margin:0 0 4px;font:22px Georgia,serif;display:flex;justify-content:space-between;align-items:baseline}
 #stage h2 span{font:12px system-ui;color:#2c3e52}
-#planLink,#calLink,#allLink{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#426f9b;margin-left:4px;flex:0 0 auto}
-#planLink:hover,#calLink:hover,#allLink:hover{background:#e3ecf6}#planLink svg,#calLink svg,#allLink svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
-body.calm #planLink,body.calm #calLink,body.calm #allLink{color:#8FB8C9}body.calm #planLink:hover,body.calm #calLink:hover,body.calm #allLink:hover{background:#2E4652}
+#planLink,#calLink,#allLink,#photoLink{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#426f9b;margin-left:4px;flex:0 0 auto}
+#planLink:hover,#calLink:hover,#allLink:hover,#photoLink:hover{background:#e3ecf6}#planLink svg,#calLink svg,#allLink svg,#photoLink svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+body.calm #planLink,body.calm #calLink,body.calm #allLink,body.calm #photoLink{color:#8FB8C9}body.calm #planLink:hover,body.calm #calLink:hover,body.calm #allLink:hover,body.calm #photoLink:hover{background:#2E4652}
 #stage h2{gap:4px}
+#learnLink{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#426f9b;margin-left:4px;flex:0 0 auto}#learnLink:hover{background:#e3ecf6}#learnLink svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body.calm #learnLink{color:#8FB8C9}body.calm #learnLink:hover{background:#2E4652}
 #todayList{flex:1;min-height:0;padding-right:4px}
 .empty{color:#2c3e52;font-size:13px;text-align:center;padding:24px 6px}
 .row{display:flex;align-items:flex-start;gap:7px;padding:7px 4px;border-bottom:1px solid #e1e8f0}
@@ -81,7 +83,7 @@ body.calm .ubar{background:#ffffff14}body.calm .ubar.ok i{background:#7FB89A}bod
 
 /* ---------- Topic screen ---------- */
 #topic[hidden],#wheel[hidden]{display:none}
-.tophead{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+.tophead{display:flex;align-items:center;gap:10px;margin:6px 0 14px;flex-wrap:wrap}
 .tophead h2{margin:0;font-size:23px;flex:1}
 #allLink{background:none;border:0;padding:0;cursor:pointer}#todayTitle{cursor:pointer}#topic.alltl .topgrid{display:none}#topic.alltl #tl{height:max(420px,calc(100vh - 230px))}
 .topgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
@@ -106,6 +108,14 @@ body.calm .ubar{background:#ffffff14}body.calm .ubar.ok i{background:#7FB89A}bod
 .mapwin h3{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .mapwin h3 span{flex:1;min-width:0}
 .mapwin h3 button{font-size:11px;padding:4px 7px}
+.box.mapwin.full{position:fixed;inset:0;z-index:70;border-radius:0;display:flex;flex-direction:column;padding:12px 14px;margin:0}
+.box.mapwin.full #mapTree{flex:1;height:auto;min-height:0}
+body:has(#topic:not([hidden]) .mapwin.full){overflow:hidden}
+#mapFull{font-weight:600}
+/* 22 Dec 2026: in full screen, "← <card>" leaves full screen and lands on the card; ↻ reloads the page */
+#mainMap{height:560px;margin-top:4px}.box.mapwin.full #mainMap{flex:1;height:auto;min-height:0}
+#mapToCard{display:none}.box.mapwin.full #mapToCard{display:inline-block;font-weight:600}
+#journeyLink{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#426f9b;margin-left:4px;flex:0 0 auto}#journeyLink:hover{background:#e3ecf6}#journeyLink svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}body.calm #journeyLink{color:#8FB8C9}body.calm #journeyLink:hover{background:#2E4652}
 #mapTree{height:500px;overflow:hidden;position:relative;background-color:#0e1115;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:16px 16px;border-radius:8px;touch-action:none}
 .box.mapwin,body.calm .box.mapwin{background-color:#0e1115;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:16px 16px}
 #mapTree svg{display:block;width:100%;height:100%;cursor:grab}
@@ -171,6 +181,11 @@ body.calm .ubar{background:#ffffff14}body.calm .ubar.ok i{background:#7FB89A}bod
 .calday .dn{font-size:12px;font-weight:700;color:#2c3e52}
 .calev{font-size:11px;line-height:1.25;padding:2px 4px;border-radius:4px;border:1.2px dashed #40546c;background:#fff;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .calev.done{border:1px solid #3f7a35;background:#cfe8c8}
+/* 21 Dec 2026: Health calendar filters (bowel, food, walk) */
+.hfilt{display:inline-flex;gap:4px;flex-wrap:wrap}.hfilt button{font-size:13px;padding:4px 9px;opacity:.55}.hfilt button.on{opacity:1;font-weight:700;outline:2px solid #426f9b}
+.calev.hb{border:1px solid #8a5a2b;background:#f3e3cf}.calev.hf{border:1px solid #b5832a;background:#fff1c9}.calev.hw{border:1px solid #2f6f8f;background:#d7ecf6}.calev.hs{border:1px solid #a33;background:#fbe3e3}.hfilt .hcal{font-size:13px;padding:4px 9px;border:1px solid #426f9b;border-radius:8px;text-decoration:none;color:#426f9b}.calev.hm{border:1px solid #6b4f9b;background:#e6dcf5;font-weight:700}.hm.hmlow{border-color:#b3261e;background:#f8d7d5;color:#8c1d18}.hm.hmgood{border-color:#2f7d32;background:#d8f0d8;color:#1d4d1f}.calev.hk{border:1px solid #555;background:#eee}.calev.hp{border:1px solid #9b3f6b;background:#f6dbe8}.calev.hq{border:1px solid #2f6f8f;background:#e3f3fb}
+.calcount{font-size:10px;font-weight:700;color:#8a5a2b;margin-left:4px}
+body.calm .calev.hb{background:#3a2c1f;color:#f0dcc4;border-color:#8a6a4b}body.calm .calev.hf{background:#3a3320;color:#f3e5b8;border-color:#8a7640}body.calm .calev.hw{background:#1f3340;color:#cde6f2;border-color:#4b7a91}
 @media(max-width:560px){.calday{min-height:70px;padding:2px}.calev{font-size:10px;-webkit-line-clamp:3}}
 #tl{display:block;width:100%;height:320px;background:#ffffffb0;border:1px solid #9fb2c8;border-radius:8px;touch-action:none;cursor:grab}
 #tl:active{cursor:grabbing}
@@ -322,7 +337,7 @@ body.calm #tlPop{background:#1B1F25;color:#E3E6EA;border-color:#7D8693}
   <div id="arena">
     <div id="ring"></div>
     <div id="cards"></div>
-    <div id="stage"><h2><span id="todayTitle" role="button" tabindex="0" title="Open all topics on one timeline">Today</span> <span id="todayCount"></span><button id="allLink" type="button" title="All topics on one timeline (every day)" aria-label="Open all topics on one timeline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h20"/><path d="M6 17v-5M12 17V8M18 17v-7"/><rect x="3" y="8" width="6" height="4" rx="1"/><rect x="9" y="4" width="6" height="4" rx="1"/><rect x="15" y="6" width="6" height="4" rx="1"/></svg></button><a id="planLink" href="dayplanner.html" title="Open My Day Planner (today's plan on the two clocks)" aria-label="Open My Day Planner"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="6"/><path d="M8 8.5V12l2 1.5"/><path d="M14.5 6.2A6 6 0 1 1 14.5 17.8"/><path d="M16 9.5V12l1.6 1.2"/></svg></a><a id="calLink" href="calendar.html" title="Open My Month Calendar" aria-label="Open My Month Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"/></svg></a></h2><div id="todayList" class="scrolly"></div></div>
+    <div id="stage"><h2><span id="todayTitle" role="button" tabindex="0" title="Open all topics on one timeline">Today</span> <span id="todayCount"></span><button id="allLink" type="button" title="All topics on one timeline (every day)" aria-label="Open all topics on one timeline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h20"/><path d="M6 17v-5M12 17V8M18 17v-7"/><rect x="3" y="8" width="6" height="4" rx="1"/><rect x="9" y="4" width="6" height="4" rx="1"/><rect x="15" y="6" width="6" height="4" rx="1"/></svg></button><a id="planLink" href="dayplanner.html" title="Open My Day Planner (today's plan on the two clocks)" aria-label="Open My Day Planner"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="6"/><path d="M8 8.5V12l2 1.5"/><path d="M14.5 6.2A6 6 0 1 1 14.5 17.8"/><path d="M16 9.5V12l1.6 1.2"/></svg></a><a id="calLink" href="calendar.html" title="Open My Month Calendar" aria-label="Open My Month Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"/></svg></a><a id="journeyLink" href="https://claude.ai/artifact/CzgLEoXbAbNrcJuBhisLEe" target="_blank" rel="noopener" title="Open My Journey (how I got here)" aria-label="Open My Journey"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="4" cy="12" r="2"/><circle cx="20" cy="12" r="2"/><path d="M6 12c3 0 3-5 6-5M6 12c3 0 3 5 6 5M12 7c3 0 3 5 6 5M12 17c3 0 3-5 6-5"/></svg></a></h2><div id="todayList" class="scrolly"></div></div>
   </div>
 </section>
 
@@ -331,12 +346,13 @@ body.calm #tlPop{background:#1B1F25;color:#E3E6EA;border-color:#7D8693}
   <div class="tophead"><button id="back">← Back</button><h2 id="topicName"></h2></div>
   <div class="topgrid">
     <div class="box mapwin">
-      <h3><span>Mind Map: <b id="mapRootName">…</b></span><button id="mapBack" hidden>← Back</button><button id="mapChange">Change box</button></h3>
+      <h3><button id="mapToCard" title="Leave full screen and go back to this card">← Card</button><button id="mapHome" title="Back to the main Focus Wheel">← Focus Wheel</button><button id="mapReload" title="Load the newest version">↻</button><button id="mapKind" title="Switch between my main Mind Map (all its buttons and rules) and the small simple map">Simple map</button><span>Mind Map: <b id="mapRootName">…</b></span><button id="mapBack" hidden>← Back</button><button id="mapChange">Change box</button><button id="mapFull" title="Show the mind map on the whole screen (Esc to go back)">⛶ Full screen</button><script>(function(){var b=document.getElementById('mapFull'),w=b.closest('.mapwin'),on=false;try{on=localStorage.getItem('fw.mapFull')==='1'}catch(e){}function set(v){on=v;w.classList.toggle('full',v);b.textContent=v?'⤡ Make small':'⛶ Full screen';try{localStorage.setItem('fw.mapFull',v?'1':'0')}catch(e){}setTimeout(function(){window.dispatchEvent(new Event('resize'))},60)}b.addEventListener('click',function(){set(!on)});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&on)set(false)});set(on)})();</script></h3>
       <div id="mapPicker" hidden><input id="mapSearch" placeholder="Search a Mind Map box…"><div id="mapResults" class="scrolly"></div></div>
-      <div class="mapbar"><button id="mapOpenAll">Open all</button><button id="mapCloseAll">Close all</button><button id="mapCenter">Center</button></div>
+      <div class="mapbar"><button id="mapOpenAll">Open all</button><button id="mapCloseAll">Close all</button><button id="mapCenter">Center</button><button id="mapLock" title="Unlock to move boxes up and down (drag them); lock again when done">🔒 Locked</button><button id="mapAlign" title="Off: boxes stay exactly where you drag them (same places as in the main Mind Map's Free form)">Auto-align: on</button></div>
       <div class="lrnbar" id="lrnBar" aria-label="Learning filter"><button data-f="all" class="on">All</button><button data-f="new">New</button><button data-f="rev">Revised</button><button data-f="due">Due</button>
         <input type="month" id="lrnMonth" aria-label="Month learned or revised"><button id="lrnMonthX" hidden aria-label="Clear month">✕</button><span class="lrncount" id="lrnCount"></span></div>
       <div id="mapTree"><svg></svg><div id="mapCard" hidden></div></div>
+      <div id="mainMap" hidden title="Main Mind Map"><a href="https://claude.ai/artifact/F2zsK5eecqDhPJTo33TXjY" target="_blank" rel="noopener">Open my main Mind Map</a></div>
     </div>
     <div class="boxes">
       <div class="box" id="highBox"><h3>★ High priority</h3><div id="highList" class="list scrolly"></div></div>
@@ -345,7 +361,7 @@ body.calm #tlPop{background:#1B1F25;color:#E3E6EA;border-color:#7D8693}
     </div>
   </div>
   <div class="tlhead">
-    <span class="seg"><button id="modeTl">Timeline</button><button id="modeCal">Calendar</button></span>
+    <span class="seg"><button id="modeTl">Timeline</button><button id="modeCal">Calendar</button><button id="tabLearn" hidden type="button" title="Show My Mistakes and Learnings here">🎓 Mistakes &amp; learnings</button><button id="topPhotos" hidden type="button" title="Open My Meal Photos" onclick="window.open('https://claude.ai/artifact/8tbBMR9jxUCD8Rjdc781YG','_blank','noopener')">📷 Meal Photos</button></span>
     <span id="tlCtl"><button id="zout" aria-label="Zoom out">−</button>
     <button id="ztoday">Today</button>
     <button id="zin" aria-label="Zoom in">+</button>
@@ -354,11 +370,25 @@ body.calm #tlPop{background:#1B1F25;color:#E3E6EA;border-color:#7D8693}
     <b id="calTitle"></b>
     <button id="calNext" aria-label="Next month">›</button>
     <button id="calToday">This month</button></span>
+    <span id="hFilt" class="hfilt" hidden aria-label="Health calendar filter"><a class="hcal" href="https://claude.ai/artifact/XjQBFBJ5fdukKSCXmBNXXi" target="_blank" rel="noopener" title="Open My Month Calendar (same data)">📅 Month Calendar ↗</a><button data-h="all">All</button><button data-h="hours">⏱ Career hours</button><button data-h="star">⭐ Stars</button><button data-h="fis">🩹 Fissure</button><button data-h="mood">🙂 Mood</button><button data-h="wake">⏰ Wake up</button><button data-h="macro">💊 Macrogol</button><button data-h="water">💧 Water</button><button data-h="bowel">💩 Bowel</button><button data-h="food">🍽 Food</button><button data-h="walk">🚶 Walk</button><button data-h="tasks">Tasks</button></span>
   </div>
   <div class="note" id="tlNote">Dotted box = planned · Green box = done · Drag to move · Pinch or scroll to zoom</div>
   <canvas id="tl"></canvas>
   <div id="cal" hidden></div>
+  <div id="learnEmbed" hidden style="height:80vh;margin-top:10px" title="My Learning Timeline"><a href="https://claude.ai/artifact/T17ixFtN6r4J7QuEUhJLNj" target="_blank" rel="noopener">Open My Learning Timeline (mistakes and learnings)</a></div>
 </section>
+<script>
+/* 21 Dec 2026: "Mistakes & learnings" tab in the Psychology card shows the Learning Timeline right here, under the timeline and calendar */
+/* 22 Dec 2026: the My System card has the same tab, with the Organizing lane ("org") already selected */
+const LEARN_LANE = {"c.mind": "psy", "c.system": "org,kitchen,plan"};
+let learnOn = false, learnDone = "";
+function showLearn(v) { learnOn = v; const b = document.getElementById("tabLearn"), box = document.getElementById("learnEmbed"); if (!b) return;
+  b.classList.toggle("on", v); box.hidden = !v;
+  const lane = (typeof current !== "undefined" && current && LEARN_LANE[current.id]) || "psy";
+  if (v && learnDone !== lane) { learnDone = lane; (async () => { try { const embed = await claude.use("embed"); await embed?.render?.(box, {server: "Artifacts", tool: "render_artifact", input: {slug: "https://claude.ai/artifact/T17ixFtN6r4J7QuEUhJLNj", input: {lane}}}); } catch (e) {} })(); }
+  if (v) setTimeout(() => box.scrollIntoView({behavior: "smooth", block: "start"}), 80); }
+document.getElementById("tabLearn").onclick = () => showLearn(!learnOn);
+</script>
 </main>
 <div id="ghost" hidden></div>
 <div id="detailBox" class="bubble" hidden></div>
@@ -829,7 +859,7 @@ function openTopic(id, keepPlace) {
   if (!keepPlace || view.topic !== id) { tl.center = Date.parse(todayISO() + "T00:00:00Z"); }
   view.topic = id; saveView();
   $("wheel").hidden = true; $("topic").hidden = false; $("play").hidden = true;
-  $("topicName").textContent = current.name;
+  $("topicName").textContent = current.name; $("topPhotos").hidden = current.id !== "c.body"; $("mapToCard").textContent = "← " + current.name;
   for (const k of ["highList", "normalList"]) $(k).replaceChildren();
   const open = current.actions.filter(a => a.status === "open");
   const cats = usesCats(current);
@@ -861,7 +891,97 @@ function setMode(m) {
   view.tlMode = m; saveView();
   $("modeTl").classList.toggle("on", m !== "cal"); $("modeCal").classList.toggle("on", m === "cal");
   $("tl").hidden = $("tlCtl").hidden = $("tlNote").hidden = m === "cal"; $("cal").hidden = $("calCtl").hidden = m !== "cal";
-  if (m === "cal") renderCal(); else drawTimeline();
+  /* 21 Dec 2026: the Health card shows BOTH: the timeline, and under it the health calendar, already open */
+  const isHealth = isHCard(); if (isHealth) { loadHOn(); paintHFilt(); }
+  if (isHealth) { $("tl").hidden = $("tlCtl").hidden = $("tlNote").hidden = false; $("cal").hidden = $("calCtl").hidden = false; }
+  $("hFilt").hidden = !isHealth;
+  /* 21 Dec 2026: Mistakes and learnings link only in the Psychology card, Meal Photos only in the Health card */
+  { const cid = current && current.id; $("tabLearn").hidden = !LEARN_LANE[cid]; if ((!LEARN_LANE[cid] || (learnDone && learnDone !== LEARN_LANE[cid])) && typeof showLearn === "function") showLearn(false); $("topPhotos").hidden = cid !== "c.body"; }
+  if (isHealth) { drawTimeline(); renderCal(); } else if (m === "cal") renderCal(); else drawTimeline();
+}
+/* 21 Dec 2026: Health calendar – bowel movements (My Month Calendar sheet), food and walks (Inbox), shown per day with their times */
+const CAL_SHEET = SHEET_ID;  /* 21 Dec 2026: Month Calendar moved into the Topic Timers Log sheet, tab "Month Calendar" */
+let hData = null, hLoading = false;
+const H_KEYS = ["hours", "star", "mood", "wake", "macro", "water", "fis", "bowel", "food", "walk", "tasks"];
+/* 21 Dec 2026: the Psychology (my mind) card gets the same calendar, open under its timeline, with only Stars on at first */
+const HCARDS = {"c.body": "fw.hFilt2", "c.mind": "fw.hFiltMind", "c.career": "fw.hFiltCareer"};
+const HDEF = {"c.mind": "star", "c.career": "hours"};
+const isHCard = () => !!(current && HCARDS[current.id]);
+let hOn = {}, hOnFor = null;
+function loadHOn() { const id = current && current.id; if (hOnFor === id) return; hOnFor = id;
+  const all = Object.fromEntries(H_KEYS.map(k => [k, HDEF[id] ? k === HDEF[id] : k !== "hours"]));
+  try { hOn = {...all, ...(JSON.parse(localStorage.getItem(HCARDS[id] || "fw.hFilt2")) || {})}; } catch (e) { hOn = all; } }
+function paintHFilt() { document.querySelectorAll("#hFilt button").forEach(b => b.classList.toggle("on", b.dataset.h === "all" ? H_KEYS.every(k => hOn[k]) : !!hOn[b.dataset.h])); }
+document.querySelectorAll("#hFilt button").forEach(b => b.onclick = () => {
+  if (b.dataset.h === "all") H_KEYS.forEach(k => hOn[k] = true); else hOn[b.dataset.h] = !hOn[b.dataset.h];
+  try { localStorage.setItem(HCARDS[current.id] || "fw.hFilt2", JSON.stringify(hOn)); } catch (e) {} paintHFilt(); renderCal(); });
+paintHFilt();
+async function getValsFrom(id, range) {
+  if (MCP) return unwrap(await MCP.callTool("Google Sheets", "get_values", {spreadsheetId: id, range})).values || [];
+  if (!token) return [];
+  const res = await fetch("https://sheets.googleapis.com/v4/spreadsheets/" + id + "/values/" + encodeURIComponent(range), {headers: {Authorization: "Bearer " + token}});
+  return res.ok ? ((await res.json()).values || []) : [];
+}
+/* 21 Dec 2026: sort entries by clock time; "Night" entries always last in the day */
+const hKey = e => { const x = String(e.t || "").trim(), m = x.match(/(\d{1,2}):(\d{2})/); if (/night/i.test(x) || (!m && /\bat night\b|\bnight\b/i.test(e.x || "") && !/morning/i.test(e.x || ""))) return 99999; if (m) return +m[1] * 60 + +m[2]; const w = {morning: 360, day: 720, afternoon: 840, evening: 1080}[x.toLowerCase()]; return w != null ? w : 5000; };
+const hTime = s => { const m = String(s || "").match(/(\d{1,2}):(\d{2})/); return m ? m[1].padStart(2, "0") + ":" + m[2] : ""; };
+const FOOD_RE = /breakfast|lunch|dinner|\bate\b|\beat|snack|chocolate|cake|meal|food|fruit|soup|khichdi|egg|skyr|quark|prunes|kiwi|seeds|tea\b|coffee|frühstück/i;
+const WALK_RE = /\bwalk/i, BOWEL_RE = /bowel|stool|went to the toilet/i;
+async function loadHealth() {
+  if (hData || hLoading || DEMO) return; hLoading = true;
+  try {
+    const [cal, inbox, dp, tim] = await Promise.all([getValsFrom(CAL_SHEET, "'Month Calendar'!A2:E5000"), getVals("Inbox!A2:B5000"), getVals("'Day Planner Data'!A2:B500"), getVals("Sheet1!A2:I8000")]);
+    const d = {};
+    const put = (iso, k, e) => { if (!iso) return; const x = d[iso] = d[iso] || {hours: [], star: [], mood: [], wake: [], macro: [], water: [], fis: [], bowel: [], food: [], walk: []}; x[k].push(e); };
+    const tags = (iso, t, txt, type, onlyMoodWake) => {   // one entry can count in several groups
+      const tt = hTime(txt) || t;
+      if (onlyMoodWake) { if (/\bmood\b/i.test(txt)) put(iso, "mood", {t: "", x: txt}); if (/\bwoke\b|wake[- ]?up|waking up/i.test(txt)) put(iso, "wake", {t: tt, x: txt}); return; }
+      if (/^mood$/i.test(type) || /\bmood\b/i.test(txt)) put(iso, "mood", {t: "", x: txt});
+      if (/^wake$/i.test(type) || /\bwoke\b|wake[- ]?up|waking up/i.test(txt)) put(iso, "wake", {t: tt, x: txt});
+      if (/macrogol|movicol/i.test(txt)) put(iso, "macro", {t: tt, x: txt});
+      if (/\bwater\b/i.test(txt)) { const g = txt.match(/(\d+(?:[.,]\d+)?)\s*(?:big |small |full )?glass/i); put(iso, "water", {t, x: txt, n: g ? parseFloat(g[1].replace(",", ".")) : 1}); }
+    };
+    cal.forEach(r => { const iso = toISO(r[0]), type = r[1] || "", txt = r[3] || "", t = hTime(r[2]) || (r[2] || "");
+      /* 21 Dec 2026: stars – the day's count (Stars rows) and single stars with their time, or "no star" notes */
+      if (/^stars$/i.test(type)) { if (r[4] !== undefined && r[4] !== "") put(iso, "star", {t: "", x: "★ " + r[4] + " that day"}); return; }
+      if (/^star$/i.test(type)) { put(iso, "star", {t, x: txt || "★"}); return; }
+      if (/^fissure$/i.test(type) && BOWEL_RE.test(txt)) put(iso, "bowel", {t, x: txt});
+      else if (/^fissure$/i.test(type)) put(iso, "fis", {t, x: txt});   // bleeding, cream, pain … (everything else about the fissure)
+      tags(iso, t, txt, type); });
+    /* 21 Dec 2026: the central log of the day ('Day Planner Data', rows actual:<date>, the same data My Meal Photos and My Day Planner show) wins;
+       the Inbox fills only the days that have no such row */
+    const hh = h => { h = Number(h); if (isNaN(h)) return ""; const m = Math.round(h * 60); return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+    const actDays = new Set();
+    dp.forEach(r => { const k = String(r[0] || ""); if (!k.startsWith("actual:")) return; const iso = k.slice(7); let j; try { j = JSON.parse(r[1]); } catch (e) { return; }
+      actDays.add(iso);
+      (j.items || []).forEach(it => { const t = hh(it.from), x = it.note || "";
+        if (it.type === "water") put(iso, "water", {t, x: x || "Water", n: Number(it.glasses) || 1});
+        else if (it.type === "walk") put(iso, "walk", {t: t + (it.to != null ? "–" + hh(it.to) : ""), x: x || "Walk"});
+        else if (it.type === "food" || it.type === "drink") put(iso, "food", {t, x}); });
+      (j.blocks || []).forEach(b => { const txt = (b.name || "") + ": " + (b.steps || []).join(", ");
+        if (/macrogol|movicol/i.test(b.name || "")) put(iso, "macro", {t: hh(b.from), x: txt});
+        if (/wake|woke/i.test(b.name || "")) put(iso, "wake", {t: hh(b.from), x: txt});
+        if (/\bmood\b/i.test(b.name || "")) put(iso, "mood", {t: "", x: txt}); }); });
+    inbox.forEach(r => { const txt = r[1] || "", iso = toISO(r[0]), t = hTime(String(r[0]).replace(/^\S+\s*/, ""));
+      if (actDays.has(iso)) { tags(iso, t, txt, "", true); return; }
+      if (WALK_RE.test(txt)) put(iso, "walk", {t, x: txt});
+      if (FOOD_RE.test(txt)) put(iso, "food", {t, x: txt});
+      tags(iso, t, txt, ""); });
+    /* 21 Dec 2026: productive hours per topic per day from My Topic Timers (tab Sheet1) */
+    { const seen = new Set(), per = {};
+      const mm = x => { const m = String(x || "").match(/^(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
+      tim.forEach(r => { const iso = toISO(r[0]); if (!iso || !r[1] || !/^y/i.test(String(r[8] || ""))) return;
+        const id = [r[0], r[1], r[2], r[3]].join("|"); if (seen.has(id) || !String(r[3] || "").trim()) return; seen.add(id);
+        let m = parseFloat(r[4]); const a = mm(r[2]), b = mm(r[3]); if (a != null && b != null) { m = b - a; if (m < 0) m += 1440; }
+        if (!(m > 0)) return; const day = per[iso] = per[iso] || {}; day[r[1]] = (day[r[1]] || 0) + m; });
+      const hm2 = m => Math.floor(m / 60) + ":" + String(Math.round(m % 60)).padStart(2, "0");
+      for (const [iso, day] of Object.entries(per)) { const tot = Object.values(day).reduce((a, b) => a + b, 0);
+        put(iso, "hours", {t: "", x: "P " + hm2(tot) + " h", tot: true});
+        Object.entries(day).sort((a, b) => b[1] - a[1]).forEach(([n, m]) => put(iso, "hours", {t: "", x: n + " " + hm2(m)})); } }
+    for (const v of Object.values(d)) for (const k in v) if (k !== "mood" && k !== "hours") v[k].sort((a, b) => hKey(a) - hKey(b));
+    hData = d;
+  } catch (e) { hData = {}; status("Health calendar: " + e.message); }
+  hLoading = false; if (!$("cal").hidden) renderCal();
 }
 $("modeTl").onclick = () => setMode("tl"); $("modeCal").onclick = () => setMode("cal");
 const calMonth = () => view.calMonth || todayISO().slice(0, 7);
@@ -872,8 +992,9 @@ function renderCal() {
   if (!current) return;
   const [y, m] = calMonth().split("-").map(Number), first = new Date(Date.UTC(y, m - 1, 1));
   $("calTitle").textContent = first.toLocaleDateString("en-GB", {month: "long", year: "numeric", timeZone: "UTC"});
-  const byDay = {};
-  current.actions.forEach(a => {
+  const byDay = {}, isH = isHCard(); if (isH) loadHOn();
+  if (isH) loadHealth();
+  if (!isH || hOn.tasks) current.actions.forEach(a => {
     const d = a.status === "done" ? toISO(a.doneDate) : (toISO(a.plan) || (a.box === "today" ? todayISO() : ""));
     if (d) (byDay[d] = byDay[d] || []).push(a);
   });
@@ -884,12 +1005,29 @@ function renderCal() {
     const d = new Date(start); d.setUTCDate(start.getUTCDate() + i); const iso = d.toISOString().slice(0, 10);
     if (i >= 35 && d.getUTCMonth() !== m - 1) break;
     const c = el("div", "calday" + (d.getUTCMonth() !== m - 1 ? " out" : "") + (iso === todayISO() ? " today" : ""));
-    c.append(el("div", "dn", String(d.getUTCDate())));
+    const dn = el("div", "dn", String(d.getUTCDate())), hd = isH && hData && hData[iso];
+    if (hd && hd.bowel.length) dn.append(el("span", "calcount", "💩×" + hd.bowel.length));
+    c.append(dn);
+    if (hd) {
+      const ev = (cls, txt, tip) => { const v = el("div", "calev " + cls, txt); v.title = tip || txt; c.append(v); };
+      if (hOn.hours) hd.hours.forEach(e => ev(e.tot ? "hq" : "hk", (e.tot ? "⏱ " : "") + e.x));
+      if (hOn.star) hd.star.forEach(e => ev("hk", "⭐ " + (e.t ? e.t + " " : "") + e.x));
+      /* 21 Dec 2026: low mood is red */ if (hOn.mood) hd.mood.forEach(e => { const low = /\blow\b|\bsad\b|\bbad mood\b|depress|down\b/i.test(e.x); const good = !low && /very good|\bgood\b|great|happy/i.test(e.x); ev(low ? "hm hmlow" : good ? "hm hmgood" : "hm", (low ? "😞 " : good ? "😄 " : "🙂 ") + e.x); });
+      if (hOn.wake && hd.wake.length) { const w = hd.wake[0]; ev("hk", "⏰ Woke " + (w.t || "") , w.x); }
+      if (hOn.macro) hd.macro.forEach(e => ev("hp", "💊 " + (e.t ? e.t + " " : "") + e.x));
+      if (hOn.water && hd.water.length) { const n = hd.water.reduce((a, e) => a + (e.n || 1), 0); ev("hq", "💧 " + n + " glass" + (n === 1 ? "" : "es"), hd.water.map(e => (e.t ? e.t + " " : "") + e.x).join("\n")); }
+      [["fis", "hs", "🩹"], ["bowel", "hb", "💩"], ["food", "hf", "🍽"], ["walk", "hw", "🚶"]].forEach(([k, cls, ic]) => { if (hOn[k]) hd[k].forEach(e => ev(cls, ic + " " + (e.t ? e.t + " " : "") + e.x, (e.t ? e.t + " – " : "") + e.x)); });
+    }
     (byDay[iso] || []).forEach(a => { const e = el("div", "calev" + (a.status === "done" ? " done" : ""), (a.status === "done" ? "✓ " : isHigh(a) ? "★ " : "") + a.name); e.title = a.name; c.append(e); });
     grid.append(c);
   }
   $("cal").replaceChildren(grid);
+  if (isH && !hData) $("cal").prepend(el("div", "note", "Loading bowel, food and walk entries…"));
 }
+/* 21 Dec 2026: "← Focus Wheel" button on the Mind Map (also in full screen) goes straight back to the wheel */
+document.getElementById("mapHome").onclick = () => { const w = document.querySelector(".mapwin.full"); if (w) document.getElementById("mapFull").click(); $("back").click(); };
+$("mapToCard").onclick = () => { if (document.querySelector(".mapwin.full")) $("mapFull").click(); window.scrollTo({top: 0, behavior: "smooth"}); };
+$("mapReload").onclick = () => location.reload();
 $("back").onclick = () => { $("topic").classList.remove("alltl"); view.topic = null; saveView(); $("topic").hidden = true; $("wheel").hidden = false; $("play").hidden = false; layout(); };
 
 /* ---------- Timeline: smooth pan and zoom (zoom stays under your fingers) ---------- */
@@ -1101,8 +1239,8 @@ async function getMap() {
   if (!mapLoading) mapLoading = (async () => {
     const r = DEMO ? demoMap() : (await getVals("Map!A:I"));
     const nodes = new Map();
-    r.slice(1).forEach(x => { if (x[0]) { let links = []; try { links = JSON.parse(x[4] || "[]"); } catch (e) {}
-      nodes.set(x[0], {id: x[0], parent: x[1] || "", name: x[2] || "", desc: x[3] || "", links, open: /^(yes|true|1)$/i.test(x[7] || ""), order: Number(x[8]) || 0, free: /^(yes|true|1)$/i.test(x[9] || ""), kids: []}); } });
+    r.slice(1).forEach((x, ri) => { if (x[0]) { let links = []; try { links = JSON.parse(x[4] || "[]"); } catch (e) {}
+      nodes.set(x[0], {row: ri + 2, offH: x[5] !== "" && !isNaN(+x[5]) ? +x[5] : 0, offV: x[6] !== "" && !isNaN(+x[6]) ? +x[6] : 0, id: x[0], parent: x[1] || "", name: x[2] || "", desc: x[3] || "", links, open: /^(yes|true|1)$/i.test(x[7] || ""), order: Number(x[8]) || 0, free: /^(yes|true|1)$/i.test(x[9] || ""), kids: []}); } });
     for (const n of nodes.values()) nodes.get(n.parent)?.kids.push(n);
     for (const n of nodes.values()) n.kids.sort((a, b) => a.order - b.order);
     // colours exactly like the main Mind Map: one colour per main branch
@@ -1195,7 +1333,28 @@ document.querySelectorAll("#lrnBar button[data-f]").forEach(b => b.onclick = () 
 $("lrnMonth").onchange = () => { lrn.month = $("lrnMonth").value; lrnButtons(); showMap(); };
 $("lrnMonthX").onclick = () => { lrn.month = ""; $("lrnMonth").value = ""; lrnButtons(); showMap(); };
 lrnButtons();
+/* 22 Dec 2026: the card shows my real main Mind Map (same look, buttons and rules), opened at the card's own box with everything else closed.
+   "Simple map" switches back to the small map of this page (with the learning filters). */
+let useMain = IN_CLAUDE; try { const v = localStorage.getItem("fw.mapMain"); if (v !== null) useMain = v === "1" && IN_CLAUDE; } catch (e) {}
+let mainEmbed = null, mainOpenId = null;
+function paintKind() { $("mapKind").textContent = useMain ? "Simple map" : "Main Mind Map"; $("mapKind").hidden = !IN_CLAUDE;
+  $("mainMap").hidden = !useMain; $("mapTree").hidden = useMain;
+  for (const el of [document.querySelector(".mapbar"), $("lrnBar"), $("mapChange")]) if (el) el.hidden = useMain; }
+$("mapKind").onclick = () => { useMain = !useMain; try { localStorage.setItem("fw.mapMain", useMain ? "1" : "0"); } catch (e) {} paintKind(); showMap(); };
+async function showMain(t) {
+  let id = null;
+  try { const nodes = await getMap(); const r = findRoot(nodes, t); id = r ? r.id : null; $("mapRootName").textContent = r ? r.name : "none yet"; } catch (e) {}
+  if (current !== t || !useMain) return;
+  const call = {server: "Artifacts", tool: "render_artifact", input: {slug: "https://claude.ai/artifact/F2zsK5eecqDhPJTo33TXjY", input: id ? {open: id} : {}}};
+  try {
+    if (mainEmbed && mainOpenId !== id) { mainOpenId = id; await mainEmbed.update(call); return; }
+    if (mainEmbed) return;
+    const embed = await claude.use("embed"); if (!embed?.render) return;
+    mainOpenId = id; mainEmbed = await embed.render($("mainMap"), call);
+  } catch (e) { status("The main Mind Map could not be shown here: " + (e.message || e)); }
+}
 async function showMap() {
+  paintKind(); if (useMain) { $("mapCard").hidden = true; $("mapPicker").hidden = true; return showMain(current); }
   const box = $("mapTree"), t = current; $("mapPicker").hidden = true; $("mapCard").hidden = true;
   $("mapChange").hidden = t.id === "other";
   const svgEl = box.querySelector("svg"); d3sel(svgEl).selectAll("*").remove();
@@ -1229,10 +1388,13 @@ async function showMap() {
   const maxW = []; hier.each(d => { maxW[d.depth] = Math.max(maxW[d.depth] || 0, d.w + ext(d)); });
   const colX = [0]; for (let i = 1; i < maxW.length; i++) colX[i] = colX[i - 1] + maxW[i - 1] + BTN + GAP;
   hier.each(d => { d.y = colX[d.depth]; });
+  /* 22 Dec 2026: Auto-align off = every box sits where it was dragged (offsets Off H / Off V in the Map tab, same columns as the main Mind Map) */
+  if (mapFree) hier.each(d => { if (d.parent) { d.y += d.data.offH || 0; d.x += d.data.offV || 0; } });
   const svg = d3sel(svgEl), g = svg.append("g");
   const diag = d3.linkHorizontal().x(p => p.y).y(p => p.x);
-  g.selectAll("path.link").data(hier.links()).join("path").attr("class", "link").attr("stroke", l => l.target.data.color)
-    .attr("d", l => diag({source: {x: l.source.x, y: l.source.y + l.source.w + BTN + 2 + ext(l.source)}, target: {x: l.target.x, y: l.target.y}}));
+  const linkD = l => diag({source: {x: l.source.x + (l.source._dy || 0), y: l.source.y + (l.source._dx || 0) + l.source.w + BTN + 2 + ext(l.source)}, target: {x: l.target.x + (l.target._dy || 0), y: l.target.y + (l.target._dx || 0)}});
+  const linkSel = g.selectAll("path.link").data(hier.links()).join("path").attr("class", "link").attr("stroke", l => l.target.data.color)
+    .attr("d", linkD);
   const node = g.selectAll("g.node").data(hier.descendants()).join("g").attr("class", "node")
     .classed("isanim", d => isAnimN(d.data)).classed("isdoc", d => isDocN(d.data)).classed("sel", d => d.data.id === portal.sel)
     .attr("transform", d => "translate(" + d.y + "," + d.x + ")");
@@ -1253,6 +1415,16 @@ async function showMap() {
   tg.append("circle").attr("r", 8).attr("stroke", d => d.data.color);
   tg.append("path").attr("d", d => open.has(d.data.id) ? "M-4 0H4" : "M-4 0H4M0 -4V4");
   node.filter(d => lrnState(d.data)).append("circle").attr("class", "lrn").attr("r", 5).attr("cx", 0).attr("cy", -14).attr("fill", d => LRN_COL[lrnState(d.data)]);
+  /* 22 Dec 2026: unlocked = drag a box up or down to change its place among its sisters; the new order is saved in the Map tab (column I) */
+  if (!mapLocked && !keep) node.filter(d => d.parent).call(d3.drag().clickDistance(5)
+    /* the box moves with everything under it, and the wires follow while dragging */
+    .on("start", function (e, d) { d._sub = new Set(d.descendants()); d._dyAll = 0; d._dxAll = 0; node.filter(n => d._sub.has(n)).raise().style("opacity", .8); })
+    .on("drag", function (e, d) { d._dyAll += e.dy; if (mapFree) d._dxAll += e.dx; for (const n of d._sub) { n._dy = d._dyAll; n._dx = d._dxAll; }
+      node.filter(n => d._sub.has(n)).attr("transform", n => "translate(" + (n.y + n._dx) + "," + (n.x + n._dy) + ")");
+      linkSel.filter(l => d._sub.has(l.target) || d._sub.has(l.source)).attr("d", linkD); })
+    .on("end", function (e, d) { const dy = d._dyAll || 0, dx = d._dxAll || 0, sub = [...d._sub]; for (const n of sub) { n._dy = 0; n._dx = 0; } d._sub = null;
+      if (Math.abs(dy) < 8 && Math.abs(dx) < 8) { showMap(); return; }
+      if (mapFree) placeFree(sub, dx, dy); else moveNode(d, d.x + dy); }));
   if (keep && !nMatch) msg(lrn.f === "due" ? "Nothing is due for revision. Well done." : "No boxes learned or revised" + (lrn.month ? " in this month." : " yet."));
   // pan and zoom; the view is remembered per topic
   portal.zoom = d3.zoom().scaleExtent([0.2, 3]).on("zoom", e => { g.attr("transform", e.transform); })
@@ -1260,6 +1432,39 @@ async function showMap() {
   svg.call(portal.zoom).on("dblclick.zoom", null);
   const v = mapView[key];
   svg.call(portal.zoom.transform, v ? d3.zoomIdentity.translate(v.x, v.y).scale(v.k) : d3.zoomIdentity.translate(20, box.clientHeight / 2 - hier.x).scale(1));
+}
+let mapLocked = true; try { mapLocked = localStorage.getItem("fw.mapLock") !== "0"; } catch (e) {}
+function paintLock() { $("mapLock").textContent = mapLocked ? "🔒 Locked" : "🔓 Unlocked: drag boxes up or down"; $("mapLock").classList.toggle("on", !mapLocked); }
+$("mapLock").onclick = () => { mapLocked = !mapLocked; try { localStorage.setItem("fw.mapLock", mapLocked ? "1" : "0"); } catch (e) {} paintLock(); showMap(); };
+paintLock();
+let mapFree = false; try { mapFree = localStorage.getItem("fw.mapFree") === "1"; } catch (e) {}
+function paintFree() { $("mapAlign").textContent = mapFree ? "Auto-align: off" : "Auto-align: on"; $("mapAlign").classList.toggle("on", mapFree); }
+$("mapAlign").onclick = () => { mapFree = !mapFree; try { localStorage.setItem("fw.mapFree", mapFree ? "1" : "0"); } catch (e) {} paintFree(); showMap(); };
+paintFree();
+/* free placing: the dragged box and everything under it keep the new spot; saved as Off H / Off V (columns F and G of the Map tab) */
+async function placeFree(sub, dx, dy) {
+  const data = [];
+  for (const n of sub) { n.data.offH = Math.round((n.data.offH || 0) + dx); n.data.offV = Math.round((n.data.offV || 0) + dy);
+    if (n.data.row) data.push({range: "Map!F" + n.data.row + ":G" + n.data.row, values: [[String(n.data.offH), String(n.data.offV)]]}); }
+  showMap();
+  if (!data.length || DEMO) return;
+  try { status("Saving the new place…"); await setVals(data); status("New place saved."); }
+  catch (e) { status("Could not save the place: " + e.message); mapNodes = null; showMap(); }
+}
+async function moveNode(d, newX) {
+  const parent = d.parent, sibs = parent.children.slice().sort((a, b) => a.x - b.x).filter(s => s !== d);
+  let at = sibs.findIndex(s => newX < s.x); if (at < 0) at = sibs.length;
+  const kids = parent.data.kids.filter(k => !k.free), shown = sibs.map(s => s.data);
+  // keep hidden (filtered-out) sisters where they were; place the moved box before the shown sister it was dropped above
+  const rest = kids.filter(k => k !== d.data), before = shown[at];
+  const pos = before ? rest.indexOf(before) : rest.length; rest.splice(pos, 0, d.data);
+  const data = [];
+  rest.forEach((k, i) => { if (k.order !== i + 1) { k.order = i + 1; if (k.row) data.push({range: "Map!I" + k.row, values: [[String(i + 1)]]}); } });
+  parent.data.kids.sort((a, b) => a.order - b.order);
+  showMap();
+  if (!data.length || DEMO) return;
+  try { status("Saving the new order…"); await setVals(data); status("New order saved."); }
+  catch (e) { status("Could not save the order: " + e.message); mapNodes = null; showMap(); }
 }
 function d3sel(x) { return window.d3 ? d3.select(x) : {selectAll: () => ({remove() {}}), append: () => ({attr() { return this; }, style() { return this; }, text() { return this; }})}; }
 function showCardFor(n) {
