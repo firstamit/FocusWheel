@@ -102,7 +102,7 @@ body.embedded nav.apps,body.embedded #cmdwrap,body.embedded details.hint,body.em
       .then(function(r){if(r.status===401){try{localStorage.removeItem('fw.token');}catch(e){}token='';showConnect('Your Google sign-in has run out. Tap Connect Google.');throw {code:'tool_error',message:'signed out'};}
         if(!r.ok)throw {code:'tool_error',message:'Google Sheets error '+r.status};return r.json();});}
   var mcp={callTool:function(server,tool,a){
-    if(tool==='get_values')return api('/values/'+encodeURIComponent(a.range)).then(function(j){return {payload:{values:j.values||[]}};});
+    if(tool==='get_values')return api('/values/'+encodeURIComponent(a.range)).then(function(j){if(/^Map!/.test(a.range)&&openId&&!refocused){refocused=true;setTimeout(function(){if(embIn)embIn({open:openId});},1500);}return {payload:{values:j.values||[]}};});
     if(tool==='update_values'&&/^Map!A1:/.test(a.range)&&(a.values||[]).filter(function(r){return r&&r[0];}).length<50)return Promise.reject({code:'tool_error',message:'refused: the map looks too small to write over the sheet'});
     if(tool==='update_values')return api('/values/'+encodeURIComponent(a.range)+'?valueInputOption=RAW',{method:'PUT',body:JSON.stringify({values:a.values})}).then(function(j){return {payload:j};});
     if(tool==='append_values')return api('/values/'+encodeURIComponent(a.range)+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',{method:'POST',body:JSON.stringify({values:a.values})}).then(function(j){return {payload:j};});
@@ -110,7 +110,7 @@ body.embedded nav.apps,body.embedded #cmdwrap,body.embedded details.hint,body.em
   /* saving: the map is kept in this browser; the page then writes the whole map to the sheet's Map tab (its normal backup) */
   var art={publish:function(x){try{if(x&&typeof x==='object'&&x['data/map.json'])localStorage.setItem(KEY,x['data/map.json'].content);}catch(e){}return Promise.resolve({});}};
   var openId=(new URLSearchParams(location.search)).get('open');
-  var embIn=null;
+  var embIn=null,refocused=false;
   var emb=openId?{input:function(){return {open:openId};},onInput:function(f){embIn=f;},emit:function(){},fit:function(){}}:null;
   window.addEventListener('message',function(e){if(e.origin!==location.origin)return;var d=e.data;if(d&&d.mmOpen&&embIn)embIn({open:String(d.mmOpen)});});
   function showConnect(t){var b=document.getElementById('mmConnect');if(b)b.hidden=false;mmMsg(t||'');}
