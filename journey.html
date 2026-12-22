@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Journey</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0e1115;color:#E6E6E6;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:16px 16px}
+header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:10px 12px;background:#0e1115e6;border-bottom:1px solid #222a33;z-index:5}
+header h1{font-size:17px;margin:0 auto 0 0;font-weight:600}
+button{font:inherit;font-size:13px;color:#E6E6E6;background:#1f2630;border:1px solid #3c4a5c;border-radius:8px;padding:6px 10px;cursor:pointer}
+button:active{background:#2a3340}
+#stage{position:fixed;inset:52px 0 0 0;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+svg{width:100%;height:100%;display:block}
+.link{fill:none;stroke:#4a6a8a;stroke-width:1.8;stroke-opacity:.8}
+.link.next{stroke:#7EE787;stroke-dasharray:6 5}
+.node rect{fill:#161b22;stroke:#3d6a96;stroke-width:1.5;rx:9;cursor:pointer}
+.node.sel rect{stroke:#79C0FF;stroke-width:2.4;fill:#1c2633}
+.node.target rect{stroke:#7EE787;stroke-dasharray:5 4;fill:#12261A}
+.node.start rect{fill:#24496f;stroke:#79C0FF}
+.node text{fill:#E6E6E6;font-size:13px;pointer-events:none}
+.stg{fill:#79C0FF;font-size:13px;font-weight:700}
+.stgdate{fill:#8b9bb0;font-size:11.5px}
+.dot{fill:#79C0FF}
+#card{position:fixed;right:12px;bottom:12px;width:min(340px,calc(100% - 24px));background:#151515;border:1px solid #3A3A3A;border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px #0009;display:none;z-index:6}
+#card h3{margin:0 26px 6px 0;font-size:15px}
+#card p{margin:0;color:#CFCFCF;line-height:1.45}
+#card .x{position:absolute;top:6px;right:8px;background:none;border:0;font-size:18px;color:#9a9a9a}
+#hint{position:fixed;left:12px;bottom:10px;font-size:12px;color:#8b9bb0;z-index:4}
+</style>
+<script src="https://accounts.google.com/gsi/client" async></script>
+</head>
+<body>
+<header>
+  <h1>My Journey</h1>
+  <button id="zout" aria-label="Zoom out">−</button>
+  <button id="center">Center</button>
+  <button id="zin" aria-label="Zoom in">+</button>
+  <button id="reload" title="Load the newest version">↻</button>
+  <button id="jconnect" hidden>Connect Google</button>
+</header>
+<div id="stage"><svg id="svg"><g id="world"></g></svg></div>
+<div id="card"><button class="x" id="cardX" aria-label="Close">×</button><h3 id="cardT"></h3><p id="cardD"></p></div>
+<div id="jmsg" style="position:fixed;left:50%;top:70px;transform:translateX(-50%);color:#CFCFCF;font-size:13px;z-index:4"></div>
+<div id="hint">Tap a box for its story · drag to move · pinch or scroll to zoom</div>
+<script>
+/* Each stage: the things I did at that time. One line comes in, the boxes fan out,
+   then they join again into one line that goes to the next stage. */
+let STAGES = [];   /* 22 Dec 2026: no story is stored in this file; it loads from the "My Journey" tab of the Google Sheet after Google sign-in */
+
+const NS="http://www.w3.org/2000/svg", world=document.getElementById("world"), svg=document.getElementById("svg");
+const COLW=330, NODEW=230, NODEH=40, GAP=22, MERGE=NODEW+45;
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||world).appendChild(e);return e}
+function wrap(text,max){const w=text.split(" "),l=[];let c="";for(const x of w){if((c+" "+x).trim().length>max&&c){l.push(c);c=x}else c=(c+" "+x).trim()}if(c)l.push(c);return l}
+
+let prev=null; const boxes=[];
+function drawAll(){world.replaceChildren();boxes.length=0;prev=null;
+STAGES.forEach((s,i)=>{
+  const x=i*COLW, n=s.nodes.length, total=n*NODEH+(n-1)*GAP, top=-total/2;
+  el("text",{x:x,y:top-34,class:"stg"}).textContent=s.title;
+  el("text",{x:x,y:top-16,class:"stgdate"}).textContent=s.date;
+  const mergeX=x+MERGE;
+  s.nodes.forEach((nd,j)=>{
+    const y=top+j*(NODEH+GAP), cy=y+NODEH/2;
+    if(prev){const mx=(prev.x+x)/2; el("path",{d:`M${prev.x},${prev.y} C${mx},${prev.y} ${mx},${cy} ${x},${cy}`,class:"link"+(s.next?" next":"")},world)}
+    if(!s.next||true){ if(i<STAGES.length-1) el("path",{d:`M${x+NODEW},${cy} C${x+NODEW+25},${cy} ${mergeX-20},0 ${mergeX},0`,class:"link"}) }
+    const g=el("g",{class:"node "+(nd.cls||""),transform:`translate(${x},${y})`});
+    const lines=wrap(nd.t,30);
+    el("rect",{width:NODEW,height:NODEH,rx:9},g);
+    lines.slice(0,2).forEach((ln,k)=>{const t=el("text",{x:12,y:lines.length>1?16+k*15:25},g);t.textContent=ln});
+    g.addEventListener("click",e=>{e.stopPropagation();open(nd,g)});
+    boxes.push(g);
+  });
+  if(i<STAGES.length-1){el("circle",{cx:mergeX,cy:0,r:5,class:"dot"}); prev={x:mergeX,y:0};}
+});
+// move links behind nodes
+[...world.querySelectorAll(".link")].forEach(p=>world.insertBefore(p,world.firstChild));
+}
+
+const card=document.getElementById("card");
+function open(nd,g){boxes.forEach(b=>b.classList.remove("sel"));g.classList.add("sel");
+  document.getElementById("cardT").textContent=nd.t;document.getElementById("cardD").textContent=nd.d;card.style.display="block"}
+function closeCard(){card.style.display="none";boxes.forEach(b=>b.classList.remove("sel"))}
+document.getElementById("cardX").onclick=closeCard;
+
+/* Pan and zoom, remembered between visits */
+let v={x:60,y:0,k:1};
+try{Object.assign(v,JSON.parse(localStorage.getItem("journey.view")||"{}"))}catch(e){}
+function apply(){world.setAttribute("transform",`translate(${v.x},${v.y}) scale(${v.k})`);try{localStorage.setItem("journey.view",JSON.stringify(v))}catch(e){}}
+function center(){const r=svg.getBoundingClientRect(),w=STAGES.length*COLW,k=Math.min(1,Math.max(.35,(r.width-60)/w));v={k:k,x:30,y:r.height/2};apply()}
+if(!localStorage.getItem("journey.view"))setTimeout(center,0);else{if(!v.y)v.y=svg.getBoundingClientRect().height/2;apply()}
+function zoomAt(f,cx,cy){const nk=Math.min(3,Math.max(.25,v.k*f));v.x=cx-(cx-v.x)*nk/v.k;v.y=cy-(cy-v.y)*nk/v.k;v.k=nk;apply()}
+const stage=document.getElementById("stage");
+stage.addEventListener("wheel",e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoomAt(e.deltaY<0?1.12:1/1.12,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+const pts=new Map();let moved=false,last=null,pinch=null;
+stage.addEventListener("pointerdown",e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;last={x:e.clientX,y:e.clientY};if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
+stage.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===2&&pinch){const[a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),r=svg.getBoundingClientRect();zoomAt(d/pinch,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);pinch=d;moved=true;return}
+  if(last){const dx=e.clientX-last.x,dy=e.clientY-last.y;if(Math.abs(dx)+Math.abs(dy)>2)moved=true;v.x+=dx;v.y+=dy;last={x:e.clientX,y:e.clientY};apply()}});
+function up(e){pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)last=null}
+stage.addEventListener("pointerup",e=>{if(!moved&&e.target.closest&&!e.target.closest(".node"))closeCard();up(e)});
+stage.addEventListener("pointercancel",up);
+document.getElementById("zin").onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(1.2,r.width/2,r.height/2)};
+document.getElementById("zout").onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(1/1.2,r.width/2,r.height/2)};
+document.getElementById("center").onclick=center;
+document.getElementById("reload").onclick=()=>location.reload();
+/* ---- website: Google sign-in (same as My Focus Wheel) and the sheet ---- */
+const SHEET="1A5SK022xNWLdiZCvPYzypmNj08DdwxDrlRY_y39XVeE",CLIENT_ID="611350966468-n52apdcultjs1ej0tf5c625p8tmj8gd8.apps.googleusercontent.com";
+let token="";try{const t=JSON.parse(localStorage.getItem("fw.token")||"null");if(t&&t.exp>Date.now())token=t.token}catch(e){}
+const msg=t=>{document.getElementById("jmsg").textContent=t};
+async function load(){
+  if(!token){document.getElementById("jconnect").hidden=false;msg("Tap Connect Google to see your journey.");return}
+  try{const r=await fetch("https://sheets.googleapis.com/v4/spreadsheets/"+SHEET+"/values/"+encodeURIComponent("'My Journey'!A2:E200"),{headers:{Authorization:"Bearer "+token}});
+    if(r.status===401){token="";try{localStorage.removeItem("fw.token")}catch(e){}document.getElementById("jconnect").hidden=false;msg("Your Google sign-in has run out. Tap Connect Google.");return}
+    const rows=((await r.json()).values)||[];const out=[];
+    rows.forEach(v=>{if(!v[0]||!v[2])return;let st=out[out.length-1];if(!st||st.title!==v[0]){st={title:v[0],date:v[1]||"",nodes:[]};out.push(st)}
+      const kind=(v[4]||"").trim();if(kind==="next")st.next=true;st.nodes.push({t:v[2],d:v[3]||"",cls:kind==="start"||kind==="target"?kind:""});if(kind==="target")st.next=true});
+    STAGES=out;msg("");document.getElementById("jconnect").hidden=true;drawAll();if(!localStorage.getItem("journey.view"))center();
+  }catch(e){msg("Could not load the sheet: "+e.message)}}
+let tc=null;document.getElementById("jconnect").onclick=()=>{if(!window.google?.accounts?.oauth2){msg("Google sign-in is still loading. Try again in a moment.");return}
+  tc=tc||google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:"https://www.googleapis.com/auth/spreadsheets",callback:r=>{if(r.error){msg("Sign-in failed: "+r.error);return}
+    token=r.access_token;try{localStorage.setItem("fw.token",JSON.stringify({token,exp:Date.now()+(Number(r.expires_in||3600)-60)*1000}))}catch(e){}load()}});tc.requestAccessToken({prompt:""})};
+load();
+
+</script>
+</body>
+</html>

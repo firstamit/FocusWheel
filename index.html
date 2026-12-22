@@ -338,7 +338,7 @@ body.calm #tlPop{background:#1B1F25;color:#E3E6EA;border-color:#7D8693}
   <div id="arena">
     <div id="ring"></div>
     <div id="cards"></div>
-    <div id="stage"><h2><span id="todayTitle" role="button" tabindex="0" title="Open all topics on one timeline">Today</span> <span id="todayCount"></span><button id="allLink" type="button" title="All topics on one timeline (every day)" aria-label="Open all topics on one timeline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h20"/><path d="M6 17v-5M12 17V8M18 17v-7"/><rect x="3" y="8" width="6" height="4" rx="1"/><rect x="9" y="4" width="6" height="4" rx="1"/><rect x="15" y="6" width="6" height="4" rx="1"/></svg></button><a id="planLink" href="dayplanner.html" title="Open My Day Planner (today's plan on the two clocks)" aria-label="Open My Day Planner"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="6"/><path d="M8 8.5V12l2 1.5"/><path d="M14.5 6.2A6 6 0 1 1 14.5 17.8"/><path d="M16 9.5V12l1.6 1.2"/></svg></a><a id="calLink" href="calendar.html" title="Open My Month Calendar" aria-label="Open My Month Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"/></svg></a><a id="journeyLink" href="https://claude.ai/artifact/CzgLEoXbAbNrcJuBhisLEe" target="_blank" rel="noopener" title="Open My Journey (how I got here)" aria-label="Open My Journey"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="4" cy="12" r="2"/><circle cx="20" cy="12" r="2"/><path d="M6 12c3 0 3-5 6-5M6 12c3 0 3 5 6 5M12 7c3 0 3 5 6 5M12 17c3 0 3-5 6-5"/></svg></a></h2><div id="todayList" class="scrolly"></div></div>
+    <div id="stage"><h2><span id="todayTitle" role="button" tabindex="0" title="Open all topics on one timeline">Today</span> <span id="todayCount"></span><button id="allLink" type="button" title="All topics on one timeline (every day)" aria-label="Open all topics on one timeline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h20"/><path d="M6 17v-5M12 17V8M18 17v-7"/><rect x="3" y="8" width="6" height="4" rx="1"/><rect x="9" y="4" width="6" height="4" rx="1"/><rect x="15" y="6" width="6" height="4" rx="1"/></svg></button><a id="planLink" href="dayplanner.html" title="Open My Day Planner (today's plan on the two clocks)" aria-label="Open My Day Planner"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="6"/><path d="M8 8.5V12l2 1.5"/><path d="M14.5 6.2A6 6 0 1 1 14.5 17.8"/><path d="M16 9.5V12l1.6 1.2"/></svg></a><a id="calLink" href="calendar.html" title="Open My Month Calendar" aria-label="Open My Month Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"/></svg></a><a id="journeyLink" href="journey.html" target="_blank" rel="noopener" title="Open My Journey (how I got here)" aria-label="Open My Journey"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="4" cy="12" r="2"/><circle cx="20" cy="12" r="2"/><path d="M6 12c3 0 3-5 6-5M6 12c3 0 3 5 6 5M12 7c3 0 3 5 6 5M12 17c3 0 3-5 6-5"/></svg></a></h2><div id="todayList" class="scrolly"></div></div>
   </div>
 </section>
 
@@ -353,7 +353,7 @@ body.calm #tlPop{background:#1B1F25;color:#E3E6EA;border-color:#7D8693}
       <div class="lrnbar" id="lrnBar" aria-label="Learning filter"><button data-f="all" class="on">All</button><button data-f="new">New</button><button data-f="rev">Revised</button><button data-f="due">Due</button>
         <input type="month" id="lrnMonth" aria-label="Month learned or revised"><button id="lrnMonthX" hidden aria-label="Clear month">✕</button><span class="lrncount" id="lrnCount"></span></div>
       <div id="mapTree"><svg></svg><div id="mapCard" hidden></div></div>
-      <div id="mainMap" hidden title="Main Mind Map"><a href="https://claude.ai/artifact/F2zsK5eecqDhPJTo33TXjY" target="_blank" rel="noopener">Open my main Mind Map</a></div>
+      <div id="mainMap" hidden title="Main Mind Map"><a href="mindmap.html" target="_blank" rel="noopener">Open my main Mind Map</a></div>
     </div>
     <div class="boxes">
       <div class="box" id="highBox"><h3>★ High priority</h3><div id="highList" class="list scrolly"></div></div>
@@ -371,12 +371,12 @@ body.calm #tlPop{background:#1B1F25;color:#E3E6EA;border-color:#7D8693}
     <b id="calTitle"></b>
     <button id="calNext" aria-label="Next month">›</button>
     <button id="calToday">This month</button></span>
-    <span id="hFilt" class="hfilt" hidden aria-label="Health calendar filter"><a class="hcal" href="https://claude.ai/artifact/XjQBFBJ5fdukKSCXmBNXXi" target="_blank" rel="noopener" title="Open My Month Calendar (same data)">📅 Month Calendar ↗</a><button data-h="all">All</button><button data-h="hours">⏱ Career hours</button><button data-h="star">⭐ Stars</button><button data-h="fis">🩹 Fissure</button><button data-h="mood">🙂 Mood</button><button data-h="wake">⏰ Wake up</button><button data-h="macro">💊 Macrogol</button><button data-h="water">💧 Water</button><button data-h="bowel">💩 Bowel</button><button data-h="food">🍽 Food</button><button data-h="walk">🚶 Walk</button><button data-h="tasks">Tasks</button></span>
+    <span id="hFilt" class="hfilt" hidden aria-label="Health calendar filter"><a class="hcal" href="calendar.html" target="_blank" rel="noopener" title="Open My Month Calendar (same data)">📅 Month Calendar ↗</a><button data-h="all">All</button><button data-h="hours">⏱ Career hours</button><button data-h="star">⭐ Stars</button><button data-h="fis">🩹 Fissure</button><button data-h="mood">🙂 Mood</button><button data-h="wake">⏰ Wake up</button><button data-h="macro">💊 Macrogol</button><button data-h="water">💧 Water</button><button data-h="bowel">💩 Bowel</button><button data-h="food">🍽 Food</button><button data-h="walk">🚶 Walk</button><button data-h="tasks">Tasks</button></span>
   </div>
   <div class="note" id="tlNote">Dotted box = planned · Green box = done · Drag to move · Pinch or scroll to zoom</div>
   <canvas id="tl"></canvas>
   <div id="cal" hidden></div>
-  <div id="learnEmbed" hidden style="height:80vh;margin-top:10px" title="My Learning Timeline"><a href="https://claude.ai/artifact/T17ixFtN6r4J7QuEUhJLNj" target="_blank" rel="noopener">Open My Learning Timeline (mistakes and learnings)</a></div>
+  <div id="learnEmbed" hidden style="height:80vh;margin-top:10px" title="My Learning Timeline"><a href="learning.html" target="_blank" rel="noopener">Open My Learning Timeline (mistakes and learnings)</a></div>
 </section>
 <script>
 /* 21 Dec 2026: "Mistakes & learnings" tab in the Psychology card shows the Learning Timeline right here, under the timeline and calendar */
@@ -386,6 +386,8 @@ let learnOn = false, learnDone = "";
 function showLearn(v) { learnOn = v; const b = document.getElementById("tabLearn"), box = document.getElementById("learnEmbed"); if (!b) return;
   b.classList.toggle("on", v); box.hidden = !v;
   const lane = (typeof current !== "undefined" && current && LEARN_LANE[current.id]) || "psy";
+  /* 22 Dec 2026: on the website the Learning Timeline is its own page here (learning.html), shown in the card with the card's rows */
+  if (v && learnDone !== lane && !IN_CLAUDE) { learnDone = lane; box.replaceChildren(); const f = document.createElement("iframe"); f.title = "My Learning Timeline"; f.style.cssText = "width:100%;height:100%;border:0;border-radius:8px;background:#0D0D0D"; f.src = "learning.html?lane=" + encodeURIComponent(lane); box.append(f); }
   if (v && learnDone !== lane) { learnDone = lane; (async () => { try { const embed = await claude.use("embed"); await embed?.render?.(box, {server: "Artifacts", tool: "render_artifact", input: {slug: "https://claude.ai/artifact/T17ixFtN6r4J7QuEUhJLNj", input: {lane}}}); } catch (e) {} })(); }
   if (v) setTimeout(() => box.scrollIntoView({behavior: "smooth", block: "start"}), 80); }
 document.getElementById("tabLearn").onclick = () => showLearn(!learnOn);

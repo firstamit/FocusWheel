@@ -1,0 +1,364 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>My Learning Timeline</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one endless horizontal date ruler across the screen; each learning day sends a thin line up to a small stack of 2–3 word labels; zoom stretches the ruler sideways only, like My Day Timeline */
+:root{
+  --bg:#0D0D0D;--panel:#151515;--fg:#E6E6E6;--muted:#9A9A9A;--line:#3A3A3A;
+  --accent:#79C0FF;--gold:#FAC775;--ruler:#F2F2F2;--winbg:#2A2614;--iv:#79C0FF;
+  --t-ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 var(--t-ui)}
+[hidden]{display:none!important}
+#app{height:100%;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding-block:10px 8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid #222}
+.apps{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-right:6px}
+.apps a{color:var(--accent);text-decoration:none;font-size:13px;display:inline-flex;align-items:center;gap:5px}
+.apps a:hover{text-decoration:underline}
+.apps .cur{font-size:17px;margin:0}
+.apps svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font:13px var(--t-ui);color:var(--fg);background:#1E1E1E;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#mlb[aria-pressed="true"]{border-color:#FF7B72;background:#2A1616;color:#FFD2CE}
+.hint{color:var(--muted);font-size:12px}
+details.hint summary{cursor:pointer;color:var(--accent);width:max-content;font-size:13px}
+details.hint[open]{width:100%}
+#count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#map{flex:1;min-height:360px;position:relative;overflow:hidden;touch-action:none;cursor:grab}
+#map:active{cursor:grabbing}
+#svg{display:block;width:100%;height:100%}
+.mon{fill:#F2F2F2;font:700 30px var(--t-ui);letter-spacing:.14em}
+.yr{fill:var(--muted);font:12px var(--t-ui);letter-spacing:.08em}
+.dl{fill:var(--muted);font:12px var(--t-ui);font-variant-numeric:tabular-nums}
+.dl.mo1{fill:#F2F2F2}
+.lbl{cursor:pointer}
+.lbl rect{fill:#161616;stroke-width:1.6}
+.lbl:hover rect,.lbl.sel rect{fill:#1E1E1E;stroke-width:2.4}
+.lbl text{fill:#F2F2F2;font:500 13px var(--t-ui)}
+.lbl text.dt{fill:var(--muted);font:11.5px var(--t-ui);font-variant-numeric:tabular-nums}
+#card{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:12px;width:min(380px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px #0008;box-sizing:border-box;cursor:default}
+#card h2{font-size:15px;margin:0 28px 2px 0;text-wrap:balance}
+#card .when{font-size:12px;color:var(--muted);margin-bottom:8px}
+#card p{margin:0;color:#CFCFCF;font-size:13px;white-space:pre-line}
+#card .x{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--muted);font-size:16px;padding:2px 6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+body.helpopen #map{opacity:.12;transition:opacity .25s}#map{transition:opacity .25s}
+</style>
+
+<style id="web-css">#ltWebBar{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:50;display:flex;gap:8px;align-items:center;font:13px -apple-system,BlinkMacSystemFont,sans-serif;color:#E6E6E6}
+#ltWebBar button{font:600 13px sans-serif;background:#1F3A2A;border:1px solid #7EE787;color:#CFF5D6;border-radius:8px;padding:8px 14px;cursor:pointer}
+#ltMsg:empty{display:none}#ltMsg{background:#151515;border:1px solid #3A3A3A;border-radius:8px;padding:6px 10px}
+body.embedded nav.apps,body.embedded details.hint,body.embedded #cl-nav{display:none!important}</style>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script id="web-shim">/* 22 Dec 2026: website version of My Learning Timeline (moved from Claude). No entries are stored in this file:
+   everything loads from the Google Sheet (tabs "Learning Timeline", "Learning Lanes", "Learning View") after the same Google sign-in as My Focus Wheel.
+   ?lane=psy (or several, ?lane=org,kitchen,plan) shows only those rows, like inside a Focus Wheel card. */
+(function(){
+  var SHEET='1A5SK022xNWLdiZCvPYzypmNj08DdwxDrlRY_y39XVeE',CLIENT_ID='611350966468-n52apdcultjs1ej0tf5c625p8tmj8gd8.apps.googleusercontent.com';
+  var token='';try{var s=JSON.parse(localStorage.getItem('fw.token')||'null');if(s&&s.exp>Date.now())token=s.token;}catch(e){}
+  var waiters=[],tokenClient=null;
+  function msg(t){var m=document.getElementById('ltMsg');if(m)m.textContent=t;}
+  function showConnect(t){var b=document.getElementById('ltConnect');if(b)b.hidden=false;msg(t||'');}
+  window.ltConnect=function(){if(!window.google||!google.accounts||!google.accounts.oauth2){msg('Google sign-in is still loading. Try again in a moment.');return;}
+    tokenClient=tokenClient||google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/spreadsheets',callback:function(r){if(r.error){msg('Sign-in failed: '+r.error);return;}
+      try{localStorage.setItem('fw.token',JSON.stringify({token:r.access_token,exp:Date.now()+(Number(r.expires_in||3600)-60)*1000}));}catch(e){}
+      var b=document.getElementById('ltConnect');if(b)b.hidden=true;msg('');var had=!!token;token=r.access_token;if(had)location.reload();else{var w=waiters;waiters=[];w.forEach(function(f){f();});}}});
+    tokenClient.requestAccessToken({prompt:''});};
+  function api(path,opts){opts=opts||{};return fetch('https://sheets.googleapis.com/v4/spreadsheets/'+SHEET+path,Object.assign({},opts,{headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'}}))
+    .then(function(r){if(r.status===401){try{localStorage.removeItem('fw.token');}catch(e){}token='';showConnect('Your Google sign-in has run out. Tap Connect Google.');throw {code:'tool_error'};}if(!r.ok)throw {code:'tool_error',message:'Google Sheets error '+r.status};return r.json();});}
+  var mcp={callTool:function(server,tool,a){
+    if(tool==='get_values')return api('/values/'+encodeURIComponent(a.range)).then(function(j){return {payload:{values:j.values||[]}};});
+    if(tool==='update_values'){if(/Learning (Timeline|Lanes)/.test(a.range)||(lane&&/Learning View/.test(a.range)))return Promise.resolve({payload:{}});   /* the website never rewrites the entries or rows: only Claude and the sheet do */
+      return api('/values/'+encodeURIComponent(a.range)+'?valueInputOption=RAW',{method:'PUT',body:JSON.stringify({values:a.values})}).then(function(j){return {payload:j};});}
+    return Promise.reject({code:'tool_error'});}};
+  var lane=(new URLSearchParams(location.search)).get('lane');
+  var emb=lane?{input:function(){return {lane:lane};},onInput:function(){},emit:function(){},fit:function(){}}:null;
+  window.claude={use:function(name){
+    if(name==='mcp')return new Promise(function(res){if(token)res(mcp);else{waiters.push(function(){res(mcp);});setTimeout(function(){showConnect('Tap Connect Google to load your learnings.');},300);}});
+    if(name==='embed')return Promise.resolve(emb);
+    return Promise.resolve(null);}};
+  document.addEventListener('DOMContentLoaded',function(){var bar=document.createElement('div');bar.id='ltWebBar';
+    bar.innerHTML='<button id="ltConnect" hidden>Connect Google</button><span id="ltMsg"></span>';document.body.appendChild(bar);document.getElementById('ltConnect').onclick=window.ltConnect;
+    if(lane)document.body.classList.add('embedded');});
+})();
+</script>
+<div id="app">
+<header>
+  <nav class="apps" aria-label="My apps"><a target="_blank" rel="noopener" href="https://claude.ai/artifact/FiMDbMqRZVxS41NMXc6m5r">My Maps</a><a target="_blank" rel="noopener" href="https://claude.ai/artifact/RibZgX6tNAtgodYkwVzAxK">My Timelines</a>
+    <a target="_blank" rel="noopener" href="mindmap.html">Mind Map</a>
+    <a target="_blank" rel="noopener" href="https://claude.ai/artifact/USEu5EDgP5miE3fkA6LYdF"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>My Topic Timers</a>
+    <a target="_blank" rel="noopener" href="calendar.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>My Month Calendar</a>
+    <a target="_blank" rel="noopener" href="https://claude.ai/artifact/8PJFnKokb5ftFkXva4kndc">My Day Timeline</a>
+    <a target="_blank" rel="noopener" href="https://claude.ai/artifact/8LvdoTCtQUhnLb1M1v6ULM">My Daily Flow</a>
+    <a target="_blank" rel="noopener" href="https://claude.ai/artifact/42CQko3yko3bzBAYZ16Rtq">My Savings Board</a>
+    <a target="_blank" rel="noopener" href="https://claude.ai/artifact/2VzZx8LnLucMkCj1X4KCr6">My Productive Time</a>
+    <a target="_blank" rel="noopener" href="https://claude.ai/artifact/Q4gsC5kdQhjPXxR7qDqQB9">My Week Planner</a>
+    <a target="_blank" rel="noopener" href="https://claude.ai/artifact/3te3irdyHvMbS3hfmUbCvC">My Artifacts</a><h1 class="cur">My Learning Timeline</h1>
+  </nav>
+  <button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zin" aria-label="Zoom in">+</button>
+  <button type="button" id="fit">Center</button>
+  <button type="button" id="today">Today</button>
+  <button type="button" id="mlb" aria-pressed="false"><span style="color:#FF7B72">★</span> Mistakes &amp; Learnings <span style="color:#7EE787">★</span></button>
+  <span id="count"></span>
+  <details class="hint"><summary>Help</summary>The white line is time, one day after the other, with no end. Zoomed out you see the month names (NOV, DEC). Zoom out even further and the months change to years (2026, 2027, 2028), so you can see many years at once. Zoom in with pinch, scroll or the + button and the single dates appear. Zoom in even further and each day opens into hours (06:00, 12:00, 18:00), then every hour, and at the deepest zoom quarter hours. Each topic has its own row (Octane, Playwright, JavaScript, and so on). Wins sit in their topic's row with a gold ★. Below the line are your psychology and brain research (with psychology wins), your parents and family, and your core ideas, on the day they were added. From each day, a thin line goes up to a small box with two or three words of what you learned. Click a box to read the full entry. Drag to move along the line. <b>Center</b> shows all learnings at once; <b>Today</b> jumps to today. Boxes with a gold ★ are wins. A blue I★ marks a story you can tell in an interview. Dates marked ≈ are not exact. Each mistake sits in its own topic's row (for example Health, Organizing or Planning) as a red ★ box, with the learning from it as a green ★ box right under it. A dotted green box means no learning is written for that mistake yet. Press <b>Mistakes &amp; Learnings</b> to make everything else dark, so only these pairs stay bright; press it again to go back. When Help is open, everything else fades. The full text stays in the Google Doc "My Learning Timeline".</details>
+</header>
+<div id="map"><svg id="svg" aria-label="Learning timeline"></svg><div id="card" hidden></div></div>
+</div>
+
+<script id="entries" type="application/json">[]</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+(function(){
+var E=JSON.parse(document.getElementById('entries').textContent);
+/* dates may come back from the sheet as 2026-11-20 or 20.11.2026: always use 2026-11-20 inside */
+function iso(s){s=String(s||'').trim();var m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2);
+  m=s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);if(m)return m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2);m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return m[3]+'-'+('0'+m[1]).slice(-2)+'-'+('0'+m[2]).slice(-2);return s;}
+var DAY=864e5, MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function dnum(s){var p=iso(s).split('-');return Math.round(Date.UTC(+p[0],+p[1]-1,+p[2])/DAY);}   // day number since 1970
+function fromNum(n){var d=new Date(n*DAY);return {y:d.getUTCFullYear(),m:d.getUTCMonth(),d:d.getUTCDate(),w:d.getUTCDay()};}
+function todayNum(){var t=new Date();return Math.round(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/DAY);}
+function nice(n){var f=fromNum(n);return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][f.w]+' '+(f.d<10?'0':'')+f.d+'.'+(f.m<9?'0':'')+(f.m+1)+'.'+f.y;}
+var COLORS=['#79C0FF','#D2A8FF','#7EE787','#FF7B72','#9FE1CB','#ED93B1','#85B7EB','#C0DD97'];   // no gold or orange: gold is kept for wins
+
+/* one row (lane) per topic, like the main-node rows in My Day Timeline; wins sit in their topic's row, marked with a gold star */
+var LANES0=[
+  {id:'oct',name:'Octane & TeamCity',c:'#79C0FF'},
+  {id:'pw',name:'Playwright',c:'#7EE787'},
+  {id:'js',name:'JavaScript & TypeScript',c:'#D2A8FF'},
+  {id:'git',name:'Git & release',c:'#FF7B72'},
+  {id:'learn',name:'Ways of learning & explaining',c:'#9FE1CB'},
+  {id:'apps',name:'My apps & time tracking',c:'#ED93B1'},
+  {id:'biz',name:'My own business: animations & pages',c:'#B4A7F5'},
+  /* below the ruler: thinking and psychology */
+  {id:'health',name:'Health',c:'#56D4C4',down:true},
+  {id:'org',name:'Organizing',c:'#F2CC60',down:true},
+  {id:'kitchen',name:'Home – Kitchen',c:'#E8A59E',down:true},
+  {id:'plan',name:'Planning',c:'#FFA657',down:true},
+  {id:'psy',name:'Psychology & brain',c:'#F4C2A1',down:true},
+  {id:'fam',name:'Parents & family',c:'#85B7EB',down:true},
+  {id:'core',name:'Core ideas',c:'#C0DD97',down:true}];
+var LANES=[],LBY={},ORIGIN=0,days={};
+/* 21 Dec 2026: show only one row (section) when asked, e.g. from the Psychology card of My Focus Wheel: input {lane:'psy'} or #lane=psy */
+/* 22 Dec 2026: several rows can be asked for at once, e.g. the My System card: {lane:'org,kitchen,plan'}.
+   Tapping a row's name shows only that row (PICK); tapping it again shows all the rows again. */
+var ONLY=(location.hash.match(/lane=([\w,-]+)/)||[])[1]||null,PICK=null;
+function onlyList(){return ONLY?String(ONLY).split(',').map(function(s){return s.trim();}).filter(Boolean):null;}
+try{if(window.claude&&claude.use)claude.use('embed').then(function(em){if(!em)return;var i=em.input&&em.input();if(i&&i.lane){ONLY=String(i.lane);PICK=null;try{prep();draw();if(typeof fit==="function")fit();}catch(e){}}
+  if(em.onInput)em.onInput(function(v){ONLY=v&&v.lane?String(v.lane):null;PICK=null;try{prep();draw();}catch(e){}});}).catch(function(){});}catch(e){}
+
+
+
+function showCountLine(){var nw=E.filter(function(e){return e.w;}).length,nc=E.filter(function(e){return e.g==='core';}).length,ni=E.filter(function(e){return e.iv;}).length,nm=E.filter(isM).length;document.getElementById('count').textContent=(E.length-nw-nc-nm)+' learnings, '+nw+' wins (★), '+nm+' mistakes with their learnings, '+ni+' interview stories (I★) and '+nc+' core idea entries · '+SYNC;}
+
+var svg=d3.select('#svg'),map=document.getElementById('map'),card=document.getElementById('card');
+var BASE=24;   // pixels per day at zoom 1
+var view={x:0,y:0,k:1},selI=null,mlOn=false;try{mlOn=localStorage.getItem('lt-ml')==='1';}catch(_){}
+var cv=document.createElement('canvas').getContext('2d');
+function tw(s,font){cv.font=font;return cv.measureText(s).width;}
+var FF=getComputedStyle(document.body).fontFamily,FONT='500 13px '+FF,FDT='11.5px '+FF;
+function short(e){var f=fromNum(e.n),m=MON[f.m].charAt(0)+MON[f.m].slice(1).toLowerCase();return e.mo?'≈ '+m:(e.a?'≈ ':'')+f.d+' '+m;}
+/* prepare the entries: lanes, day numbers, box widths. Runs again whenever the sheet brings new data */
+function prep(){LBY={};LANES=LANES0.map(function(x){var y={};for(var k in x)y[k]=x[k];y.items=[];return y;});LANES.forEach(function(x){LBY[x.id]=x;});
+  E.forEach(function(e,i){e.i=i;e.n=dnum(e.d);(LBY[e.g]||LBY.learn||LANES[0]).items.push(e);});
+  LANES=LANES.filter(function(x){return x.items.length;});var OL=onlyList();if(OL&&OL.some(function(id){return LBY[id];}))LANES=LANES.filter(function(x){return OL.indexOf(x.id)>=0;});if(PICK&&LANES.some(function(x){return x.id===PICK;}))LANES=LANES.filter(function(x){return x.id===PICK;});else PICK=null;LANES.forEach(function(x){x.pair=x.items.some(isM);});days={};E.forEach(function(e){days[e.n]=1;});
+  E.forEach(function(e){e.dt=short(e);e.wt=isM(e)?Math.max(tw('★ '+e.t,FONT),tw('★ '+(e.lt||'no learning yet'),FONT)):tw((e.w?'★ ':'')+e.t,FONT);e.w2=Math.ceil(10+e.wt+8+tw(e.dt,FDT)+10+(e.iv?tw(' I★',FONT)+4:0));});
+  ORIGIN=E.length?d3.min(E,function(e){return e.n;}):todayNum();showCountLine();}
+var SYNC='saved in this page only';prep();
+
+/* a mistake (red star) with its learning (green star) sits in its own topic's row, not in a row of its own */
+function isM(e){return e.g==='ml'||!!e.mx||!!e.lt;}
+function PXD(){return BASE*view.k;}
+function X(n){return (n-ORIGIN)*PXD();}
+
+/* lanes from the ruler upwards; inside a lane, boxes that would touch go into a second (third…) line of that lane */
+var BH0=22,RG0=6,LT=26,BH=22,RG=6,SC=1;   // box height, gap between lines, room for the lane name
+/* boxes grow and shrink with the zoom, like the labels in My Day Timeline: full size from about 22 px per day, smaller below that */
+function SCL(){return Math.max(0.4,Math.min(1,PXD()/22));}
+function place(){var y=-44,yd=104;SC=SCL();BH=BH0*SC;RG=Math.max(3,RG0*SC);
+  LANES.forEach(function(L){var ends=[];L.items.slice().sort(function(a,b){return a.n-b.n;}).forEach(function(e){var cx=X(e.n+0.5);var ww=e.w2*SC;e.ww=ww;e.x0=cx-ww/2;e.x1=cx+ww/2;e.cx=cx;
+      var r=0;if(PXD()>=4){while(ends[r]!=null&&e.x0<ends[r]+6*SC)r++;}ends[r]=Math.max(ends[r]||-1e9,e.x1);e.row=r;});   // zoomed far out: one line per lane (dots only)
+    L.rows=Math.max(1,ends.length);
+    var RH=L.pair?2*BH+3*SC+RG:BH+RG;   // a mistake & learning pair is two boxes tall
+    if(L.down){L.top=yd;L.bot=yd+LT+L.rows*RH;L.items.forEach(function(e){e.y=L.top+LT+e.row*RH;});yd=L.bot+14;return;}   // below the ruler: rows grow downwards
+    L.bot=y;L.top=y-L.rows*RH-LT;
+    L.items.forEach(function(e){e.y=L.bot-(e.row+1)*RH;});
+    y=L.top-14;});}
+
+function draw(){
+  var W=map.clientWidth,H=map.clientHeight,p=PXD();
+  var s='<g transform="translate('+view.x+','+view.y+')">';
+  /* ruler */
+  var n0=Math.floor(ORIGIN+(-view.x-60)/p),n1=Math.ceil(ORIGIN+(-view.x+W+60)/p);
+  s+='<line x1="'+X(n0)+'" y1="0" x2="'+X(n1)+'" y2="0" stroke="var(--ruler)" stroke-width="1.6"/>';
+  var YM=p<1;   // zoomed far out: years instead of months
+  var labStep=p>=34?1:p>=14?7:p>=5?14:0;   // which dates get a number
+  for(var n=n0;n<=n1;n++){var f=fromNum(n),x=X(n),first=f.d===1,mon=f.w===1;
+    if(first&&YM&&f.m!==0){if(p>=0.25)s+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="6" stroke="var(--ruler)" stroke-width="1"/>';continue;}   // year view: only small ticks for the months, a big tick for each new year
+    if(first){s+='<line x1="'+x+'" y1="-10" x2="'+x+'" y2="16" stroke="var(--ruler)" stroke-width="1.6"/>';}
+    else if(p>=4||(mon&&p>=1.2)){if(p<4&&!mon)continue;s+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="'+(mon?9:5)+'" stroke="var(--ruler)" stroke-width="1"/>';}
+    var ph=p/24,hs=ph>=70?1:ph>=36?2:ph>=22?3:ph>=12?6:0;   // zoomed in past the dates: hours inside each day
+    if(hs){for(var h=1;h<24;h++){var hx=x+h*ph;if(hx<-view.x-60||hx>-view.x+W+60)continue;var big=h%6===0;
+      if(ph>=4)s+='<line x1="'+hx+'" y1="0" x2="'+hx+'" y2="'+(big?6:3)+'" stroke="var(--ruler)" stroke-width="'+(big?1:.6)+'" opacity=".8"/>';
+      if(h%hs===0)s+='<text class="dl" x="'+hx+'" y="28" text-anchor="middle" style="opacity:.7">'+(h<10?'0':'')+h+':00</text>';}
+      if(ph>=200){for(var q=0;q<24*4;q++){if(q%4===0)continue;var qx=x+q*ph/4;if(qx<-view.x-60||qx>-view.x+W+60)continue;s+='<line x1="'+qx+'" y1="0" x2="'+qx+'" y2="2" stroke="var(--ruler)" stroke-width=".5" opacity=".6"/>';if(ph>=360)s+='<text class="dl" x="'+qx+'" y="20" text-anchor="middle" style="font-size:9px;opacity:.5">:'+((q%4)*15)+'</text>';}}}
+    if(hs){var DN=['SUN','MON','TUE','WED','THU','FRI','SAT'][new Date(n*DAY).getUTCDay()],dlx=Math.min(Math.max(x+4,-view.x+12),x+p-110);   // the day name stays at the left edge while you are inside that day
+      if(!first)s+='<line x1="'+x+'" y1="-6" x2="'+x+'" y2="12" stroke="var(--ruler)" stroke-width="1.3"/>';s+='<text class="dl" x="'+dlx+'" y="44" style="font-weight:700">'+DN+' '+f.d+' '+MON[f.m]+'</text>';}
+    if(labStep&&!first&&(labStep===1||(labStep===7&&mon)||(labStep===14&&mon&&Math.floor(n/7)%2===0)))s+='<text class="dl" x="'+x+'" y="28" text-anchor="middle">'+f.d+'</text>';}
+  /* month names: big, under the ruler; the current month's name stays at the left edge */
+  if(YM){var y0=fromNum(n0).y,y1=fromNum(n1).y,yp=365.25*p,ys=yp>=110?1:yp*2>=110?2:yp*5>=110?5:10,FY='700 30px '+getComputedStyle(document.body).fontFamily;
+    for(var yy=y0;yy<=y1;yy++){if(yy%ys)continue;var yx=X(Math.round(Date.UTC(yy,0,1)/DAY)),ynx=X(Math.round(Date.UTC(yy+ys,0,1)/DAY)),yw=tw(String(yy),FY)+16,ylx=yx+8;
+      if(ys===1){ylx=Math.max(yx+8,-view.x+12);if(ylx+yw>ynx-8)ylx=Math.max(yx+8,ynx-8-yw);}   // the current year's name stays at the left edge, like the month names
+      s+='<text class="mon" x="'+ylx+'" y="52">'+yy+'</text>';}}
+  else{var m0=fromNum(n0),firsts=[];for(var y=m0.y,m=m0.m;;m++){if(m>11){m=0;y++;}var fn=Math.round(Date.UTC(y,m,1)/DAY);if(fn>n1)break;firsts.push({n:fn,y:y,m:m});}
+  firsts.unshift({n:Math.round(Date.UTC(m0.y,m0.m,1)/DAY),y:m0.y,m:m0.m});
+  firsts.forEach(function(F,i){if(i>0&&F.n===firsts[0].n)return;var x=X(F.n),nx=i+1<firsts.length?X(firsts[i+1].n):1e9,lx=Math.max(x+8,-view.x+12);
+    var mw=tw(MON[F.m],'700 30px '+getComputedStyle(document.body).fontFamily)+16;if(lx+mw>nx-8)lx=nx-8-mw;if(lx<x+8&&x+8<nx-mw)lx=x+8;
+    if(nx-x<mw+12){if(nx-x<30)return;s+='<text class="dl mo1" x="'+(x+5)+'" y="30">'+MON[F.m]+(F.m===0?' '+F.y:'')+'</text>';return;}   // little room: a small name
+    s+='<text class="mon" x="'+lx+'" y="'+(labStep?66:52)+'">'+MON[F.m]+'</text><text class="yr" x="'+(lx+2)+'" y="'+(labStep?84:70)+'">'+F.y+'</text>';});}
+  /* today */
+  var tn=todayNum();s+='<line x1="'+X(tn+0.5)+'" y1="-2000" x2="'+X(tn+0.5)+'" y2="40" stroke="var(--gold)" stroke-width="1" stroke-dasharray="3 5" opacity=".7"/><text x="'+(X(tn+0.5)+6)+'" y="-8" fill="var(--gold)" font-size="11">Today</text>';
+  /* topic lanes */
+  place();var vl=-view.x+12,far=p<4;
+  LANES.forEach(function(L){var gy=L.down?L.top+LT+(BH+RG)/2:L.bot-(BH+RG)/2,gl=L.down?L.top:L.bot,dim=mlOn&&!L.pair;   // Mistakes & Learnings button: only the mistakes stay bright
+    s+='<g'+(dim?' opacity=".13"':'')+'>';
+    s+='<line x1="'+(-view.x)+'" y1="'+gl+'" x2="'+(-view.x+W)+'" y2="'+gl+'" stroke="'+L.c+'" stroke-opacity=".18" stroke-dasharray="2 6"/>';
+    s+='<text class="lname" data-l="'+esc(L.id)+'" role="button" tabindex="0" x="'+vl+'" y="'+(L.top+16)+'" font-size="12" font-weight="700" letter-spacing=".06em" style="fill:'+L.c+';cursor:pointer"><title>'+(PICK?'Tap to show all rows again':'Tap to show only this row')+'</title>'+esc(L.name.toUpperCase())+(PICK?'  ✕ show all':'')+'</text>';
+    L.items.forEach(function(e){var s1=s,md=mlOn&&!isM(e)&&!dim;s='';(function(){var c=L.c,x=X(e.n+0.5);
+      // thin line from the day on the ruler up to the box (or the dot)
+      s+='<line x1="'+x+'" y1="'+(L.down?3:-3)+'" x2="'+x+'" y2="'+(far?gy:(L.down?e.y:e.y+BH))+'" stroke="'+c+'" stroke-width="1" stroke-opacity=".35"/><circle cx="'+x+'" cy="0" r="3" fill="'+c+'"/>';
+      if(far&&isM(e)){s+='<g class="lbl" data-i="'+e.i+'" style="cursor:pointer"><title>'+esc(e.t)+'</title><circle cx="'+x+'" cy="'+gy+'" r="5" fill="#FF7B72" stroke="var(--bg)" stroke-width="1.5"/><circle cx="'+x+'" cy="'+(gy+12)+'" r="5" fill="'+(e.lt?'#7EE787':'none')+'" stroke="'+(e.lt?'var(--bg)':'#7EE787')+'" stroke-width="1.5"'+(e.lt?'':' stroke-dasharray="2 2"')+'/></g>';return;}
+      if(far){s+='<circle class="lbl" data-i="'+e.i+'" cx="'+x+'" cy="'+gy+'" r="5" fill="'+c+'" stroke="var(--bg)" stroke-width="1.5" style="cursor:pointer"><title>'+esc(e.t)+'</title></circle>';return;}
+      var sel=selI===e.i;
+      if(isM(e)){var ly=e.y+BH+3*SC,sw=Math.max(0.8,1.6*SC)*(sel?1.5:1),fs=13*SC,tx=e.x0+10*SC;
+        s+='<g class="lbl'+(sel?' sel':'')+'" data-i="'+e.i+'" role="button" tabindex="0" aria-label="'+esc('Mistake: '+e.t+'. Learning: '+(e.lt||'none yet')+', '+e.dt)+'">'+
+          '<rect x="'+e.x0+'" y="'+e.y+'" width="'+e.ww+'" height="'+BH+'" rx="'+(6*SC)+'" style="fill:#2A1616;stroke-width:'+sw+'px" stroke="#FF7B72"/>'+
+          '<text x="'+tx+'" y="'+(e.y+15.5*SC)+'" style="font-size:'+fs+'px"><tspan style="fill:#FF7B72">★ </tspan>'+esc(e.t)+'<tspan dx="'+(8*SC)+'" style="fill:var(--muted);font-weight:400;font-size:'+(11.5*SC)+'px">'+esc(e.dt)+'</tspan></text>'+
+          '<rect x="'+e.x0+'" y="'+ly+'" width="'+e.ww+'" height="'+BH+'" rx="'+(6*SC)+'" style="fill:'+(e.lt?'#142A18':'#161616')+';stroke-width:'+sw+'px"'+(e.lt?'':' stroke-dasharray="4 3"')+' stroke="#7EE787"/>'+
+          '<text x="'+tx+'" y="'+(ly+15.5*SC)+'" style="font-size:'+fs+'px'+(e.lt?'':';fill:var(--muted)')+'"><tspan style="fill:#7EE787">★ </tspan>'+esc(e.lt||'no learning yet')+'</text></g>';return;}
+      s+='<g class="lbl'+(sel?' sel':'')+'" data-i="'+e.i+'" role="button" tabindex="0" aria-label="'+esc(e.t+', '+e.dt)+'"><rect x="'+e.x0+'" y="'+e.y+'" width="'+e.ww+'" height="'+BH+'" rx="'+(6*SC)+'" style="stroke-width:'+Math.max(0.8,1.6*SC)+'px'+(e.w?';fill:var(--winbg)':'')+'" stroke="'+c+'"/>'+
+        '<text x="'+(e.x0+10*SC)+'" y="'+(e.y+15.5*SC)+'" style="font-size:'+(13*SC)+'px">'+(e.w?'<tspan style="fill:var(--gold)">★ </tspan>':'')+esc(e.t)+(e.iv?'<tspan dx="'+(4*SC)+'" style="fill:var(--iv);font-weight:700">I★</tspan>':'')+'<tspan class="dt" dx="'+(8*SC)+'" style="fill:var(--muted);font-weight:400;font-size:'+(11.5*SC)+'px">'+esc(e.dt)+'</tspan></text></g>';})();s=s1+(md?'<g opacity=".13">'+s+'</g>':s);});s+='</g>';});
+  s+='</g>';svg.html(s);}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+
+/* zoom stretches the ruler sideways only; drag moves in both directions */
+var zoom=d3.zoom().scaleExtent([0.003,400]).filter(function(e){return !e.target.closest('#card')&&!e.target.closest('.lbl')&&(!e.button||e.type==='wheel');})
+  .on('zoom',function(e){var t=e.transform;view={x:t.x,y:t.y,k:t.k};draw();save();});
+d3.select(map).call(zoom).on('dblclick.zoom',null);
+function zoomBy(f){var W=map.clientWidth,k=Math.max(0.003,Math.min(400,view.k*f)),cx=W/2,nx=cx-(cx-view.x)*(k/view.k);map.__zoom=d3.zoomIdentity.translate(nx,view.y).scale(k);view={x:nx,y:view.y,k:k};draw();save();}
+document.getElementById('zin').onclick=function(){zoomBy(2);};document.getElementById('zout').onclick=function(){zoomBy(0.5);};
+function setView(x,y,k){d3.select(map).call(zoom.transform,d3.zoomIdentity.translate(x,y).scale(k));}
+/* zoom must not stretch the stacks upwards: keep the vertical position when the zoom level changes */
+zoom.on('zoom',function(e){var t=e.transform;if(e.sourceEvent&&Math.abs(t.k-view.k)>1e-9){map.__zoom=d3.zoomIdentity.translate(t.x,view.y).scale(t.k);view={x:t.x,y:view.y,k:t.k};}else view={x:t.x,y:t.y,k:t.k};draw();save();});
+
+function fit(){var W=map.clientWidth,H=map.clientHeight;if(!E.length){setView(W/2,H*0.7,1);return;}
+  var a=d3.min(E,function(e){return e.n;})-3,b=Math.max(d3.max(E,function(e){return e.n;}),todayNum())+4,k=Math.max(0.003,Math.min(8,(W-48)/((b-a)*BASE)));
+  view.k=k;place();var top=d3.min(LANES,function(L){return L.top;})-10,bot=d3.max(LANES,function(L){return L.bot;})+10,h=bot-top,y=h<H?(H-h)/2-top:Math.round(H*0.6);   // too tall: the ruler a little below the middle, drag up or down for the rest   // too tall: keep the ruler and the wins in view, drag down to see the upper rows
+  setView(24-(a-ORIGIN)*BASE*k,y,k);}
+function goToday(){var W=map.clientWidth,k=Math.max(view.k,1.4);view.k=k;setView(W*0.7-(todayNum()-ORIGIN)*BASE*k,view.y,k);}
+document.getElementById('fit').onclick=fit;document.getElementById('today').onclick=goToday;
+var mlb=document.getElementById('mlb');function mlSet(){mlb.setAttribute('aria-pressed',mlOn?'true':'false');}mlSet();
+mlb.onclick=function(){mlOn=!mlOn;mlSet();try{localStorage.setItem('lt-ml',mlOn?'1':'0');}catch(_){}draw();};
+function save(){try{localStorage.setItem('lt-view',JSON.stringify(view));}catch(_){}clearTimeout(viewTimer);viewTimer=setTimeout(pushView,2500);}
+var viewTimer=null,viewPushedAt=0;
+
+/* card with the full entry */
+function open(i){selI=i;var e=E[i],n=dnum(e.d);
+  if(isM(e)){card.innerHTML='<button type="button" class="x" aria-label="Close">✕</button><h2><span style="color:#FF7B72">★</span> '+esc(e.t)+'</h2><div class="when">Mistake · '+(e.a?'≈ about ':'')+nice(n)+'</div><p>'+esc(e.mx)+'</p><h2 style="margin-top:14px"><span style="color:#7EE787">★</span> '+esc(e.lt||'No learning yet')+'</h2><div class="when">Learning</div><p>'+esc(e.lx||'No learning is written for this mistake yet.')+'</p>';card.hidden=false;popIn();
+    card.querySelector('.x').onclick=closeCard;draw();return;}card.innerHTML='<button type="button" class="x" aria-label="Close">✕</button><h2>'+esc(e.t)+'</h2><div class="when">'+(e.w?'<span style="color:var(--gold)">★ Win</span> · ':'')+(e.iv?'<span style="color:var(--iv);font-weight:700">I★ Interview story</span> · ':'')+(e.mo?'≈ some day in '+MON[fromNum(n).m]+' '+fromNum(n).y:(e.a?'≈ about ':'')+nice(n))+'</div><p>'+esc(e.x)+'</p>';card.hidden=false;popIn();
+  card.querySelector('.x').onclick=closeCard;draw();}
+/* the card grows out of its box, and shrinks and fades back into that box when closed */
+var closing=null;
+function boxOrigin(){var el=selI!=null&&svg.node().querySelector('.lbl[data-i="'+selI+'"]'),cr=card.getBoundingClientRect();if(!el)return '50% 100%';var r=el.getBoundingClientRect();return (r.left+r.width/2-cr.left)+'px '+(r.top+r.height/2-cr.top)+'px';}
+function popIn(){clearTimeout(closing);requestAnimationFrame(function(){card.style.transition='none';card.style.transformOrigin=boxOrigin();card.style.transform='scale(.06)';card.style.opacity='0';void card.offsetWidth;card.style.transition='transform .28s cubic-bezier(.2,.8,.2,1),opacity .22s ease';card.style.transform='';card.style.opacity='';});}
+function closeCard(){if(card.hidden)return;clearTimeout(closing);card.style.transition='transform .26s cubic-bezier(.4,0,.6,1),opacity .26s ease';card.style.transformOrigin=boxOrigin();card.style.transform='scale(.06)';card.style.opacity='0';
+  closing=setTimeout(function(){card.hidden=true;card.style.transition='none';card.style.transform='';card.style.opacity='';selI=null;draw();},270);}
+var pd=null;
+map.addEventListener('pointerdown',function(e){pd={x:e.clientX,y:e.clientY};},true);
+map.addEventListener('pointerup',function(e){if(!pd)return;var moved=Math.hypot(e.clientX-pd.x,e.clientY-pd.y)>6;pd=null;if(moved||card.hidden)return;if(e.target.closest&&(e.target.closest('#card')||e.target.closest('.lbl')))return;closeCard();},true);
+function pickLane(id){PICK=PICK?null:id;selI=null;card.hidden=true;prep();draw();fit();}
+map.addEventListener('click',function(e){var ln=e.target.closest&&e.target.closest('.lname');if(ln){pickLane(ln.getAttribute('data-l'));return;}var l=e.target.closest&&e.target.closest('.lbl');if(l){open(+l.getAttribute('data-i'));return;}if(!e.target.closest('#card'))closeCard();});
+map.addEventListener('keydown',function(e){var ln=e.target.closest&&e.target.closest('.lname');if(ln&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickLane(ln.getAttribute('data-l'));return;}var l=e.target.closest&&e.target.closest('.lbl');if(l&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(+l.getAttribute('data-i'));}if(e.key==='Escape')closeCard();});
+window.addEventListener('resize',draw);
+
+requestAnimationFrame(function(){var sv=null;try{sv=JSON.parse(localStorage.getItem('lt-view')||'null');}catch(_){}
+  if(sv&&sv.k)setView(sv.x,sv.y,sv.k);else fit();});
+
+/* ===== Google Sheet (Topic Timers Log). Everything on this page comes from three tabs:
+   "Learning Timeline": one row per entry: Date, Lane, Title, Text, Win, Interview story, Date is about, Month only,
+       Mistake, Learning title, Learning text, Show. A win is a row with "yes" in Win (gold star).
+   "Learning Lanes": the rows of the timeline, top to bottom: Id, Name, Colour, Below ruler, Mistake pairs.
+   "Learning View": where the view was left (x, y, zoom), so it opens in the same place on every device.
+   The page reads the sheet on open and every 30 seconds. ===== */
+var SHEET='1A5SK022xNWLdiZCvPYzypmNj08DdwxDrlRY_y39XVeE',MCP=null,pulling=false,firstPull=true,lastSig='';
+function gsx(t,a){var b={spreadsheetId:SHEET};for(var k in a)b[k]=a[k];return MCP.callTool('Google Sheets',t,b,{cache:false});}
+function pv(r){var p=r&&r.payload;if(typeof p==='string'){try{p=JSON.parse(p);}catch(_){}}return (p&&p.values)||(p&&p.content&&p.content.values)||[];}
+function yes(v){return /^(y|yes|ja|true|1|x)$/i.test(String(v==null?'':v).trim());}
+function cell(r,i){return r[i]==null?'':String(r[i]);}
+function setSync(t){SYNC=t;showCountLine();}
+function pushView(){if(!MCP)return;viewPushedAt=Date.now();
+  gsx('update_values',{range:"'Learning View'!A1:B5",values:[['Setting','Value'],['x',Math.round(view.x)],['y',Math.round(view.y)],['zoom',Math.round(view.k*10000)/10000],['Updated',new Date().toLocaleString('de-DE')]]}).catch(function(){});}
+function seed(){if(!E.length)return;var Y=function(v){return v?'yes':'';};
+  var rows=[['Date','Lane','Title','Text','Win','Interview story','Date is about','Month only','Mistake','Learning title','Learning text','Show']].concat(E.map(function(e){return [e.d,e.g,e.t,e.x||'',Y(e.w),Y(e.iv),Y(e.a),Y(e.mo),e.mx||'',e.lt||'',e.lx||'','yes'];}));
+  var lr=[['Id','Name','Colour','Below ruler','Mistake pairs']].concat(LANES0.map(function(x){return [x.id,x.name,x.c,Y(x.down),Y(x.pair)];}));
+  gsx('update_values',{range:"'Learning Timeline'!A1:L"+rows.length,values:rows}).then(function(){return gsx('update_values',{range:"'Learning Lanes'!A1:E"+lr.length,values:lr});}).catch(function(){});}
+function pull(){if(!MCP||pulling)return;pulling=true;
+  Promise.all([gsx('get_values',{range:"'Learning Timeline'!A1:L1000"}),gsx('get_values',{range:"'Learning Lanes'!A1:E60"}),gsx('get_values',{range:"'Learning View'!A1:B5"})]).then(function(R){
+    var er=pv(R[0]).slice(1).filter(function(r){return r&&cell(r,0)&&cell(r,2)&&!/^n/i.test(cell(r,11).trim());});
+    var lr=pv(R[1]).slice(1).filter(function(r){return r&&cell(r,0);});
+    if(!er.length&&firstPull){seed();}   /* empty tab: write this page's saved copy into the sheet once */
+    var sig=JSON.stringify([er,lr]);
+    if(sig!==lastSig&&er.length){lastSig=sig;
+      if(lr.length)LANES0=lr.map(function(r){var o={id:cell(r,0).trim(),name:cell(r,1)||cell(r,0),c:cell(r,2)||'#B5B5B5'};if(yes(r[3]))o.down=true;if(yes(r[4]))o.pair=true;return o;});
+      E=er.map(function(r){var e={d:iso(cell(r,0)),g:cell(r,1).trim()||'learn',t:cell(r,2)};if(cell(r,3))e.x=cell(r,3);if(yes(r[4]))e.w=true;if(yes(r[5]))e.iv=true;if(yes(r[6]))e.a=true;if(yes(r[7]))e.mo=true;
+        if(cell(r,8))e.mx=cell(r,8);if(cell(r,9))e.lt=cell(r,9);if(cell(r,10))e.lx=cell(r,10);return e;}).filter(function(e){return /^\d{4}-\d{2}-\d{2}$/.test(e.d);});
+      selI=null;card.hidden=true;prep();draw();}
+    var vr=pv(R[2]),vv={};vr.forEach(function(r){if(r&&r[0])vv[String(r[0]).trim()]=+r[1];});
+    if(firstPull&&vv.zoom>0&&!isNaN(vv.x)&&!isNaN(vv.y))setView(vv.x,vv.y,vv.zoom);
+    firstPull=false;setSync('synced with the sheet');
+  }).catch(function(){setSync('sheet not reachable, showing the saved copy');}).then(function(){pulling=false;});}
+(window.claude&&claude.use?claude.use('mcp'):Promise.resolve(null)).then(function(m){MCP=m;if(m)pull();}).catch(function(){});
+setInterval(function(){if(!document.hidden)pull();},30000);
+})();
+
+/* Help open: everything else fades, so the help text is easy to read */
+(function(){var d=document.querySelector('details.hint');if(d)d.addEventListener('toggle',function(){document.body.classList.toggle('helpopen',d.open);});})();
+</script>
+
+<script>{try{const MM="F2zsK5eecqDhPJTo33TXjY";if(!document.getElementById("cl-nav")){const hasR=!!document.getElementById("reloadbtn"),hasM=false||[...document.querySelectorAll("a[href]")].some(a=>a.href.indexOf(MM)>=0);const d=document.createElement("div");d.id="cl-nav";d.style.cssText="position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:max(6px,env(safe-area-inset-right,0px));z-index:2147483000;display:flex;gap:4px;font:600 12px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";const st="display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:999px;border:1px solid rgba(250,199,117,.65);background:rgba(18,18,18,.88);color:#FAC775;text-decoration:none;cursor:pointer;font:inherit;box-shadow:0 2px 8px rgba(0,0,0,.35)";if(!hasM){const a=document.createElement("a");a.href="https://claude.ai/artifact/"+MM;a.target="_blank";a.rel="noopener";a.textContent="⌂ Mind Map";a.title="Open my main Mind Map";a.style.cssText=st;d.appendChild(a);}if(!hasR){const b=document.createElement("button");b.type="button";b.textContent="↻";b.title="Reload: load the newest version of this page";b.setAttribute("aria-label","Reload the page");b.style.cssText=st;b.addEventListener("click",()=>{try{location.reload();}catch(e){location.href=location.href;}});d.appendChild(b);}if(d.children.length)document.body.appendChild(d);}}catch(e){}}</script>
+<style id="appmenu-css">nav.apps.has-menu>a{display:none!important}
+.appmenu{display:inline-block;margin-right:8px;flex:0 0 auto}
+.appmenu>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(250,199,117,.6);background:#161616;color:#FAC775;font:600 13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;white-space:nowrap}
+.appmenu>summary::-webkit-details-marker{display:none}
+.appmenu .amenu{position:fixed;z-index:99999;background:#1C1C1E;border:1px solid #3A3A3C;border-radius:12px;padding:6px;min-width:230px;max-height:70vh;overflow:auto;box-shadow:0 10px 30px #000b}
+.appmenu .amenu a,.appmenu .amenu span{display:block;padding:9px 12px;border-radius:8px;color:#F2F2F2;text-decoration:none;font:500 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;white-space:nowrap}
+.appmenu .amenu a:hover{background:#2C2C2E;color:#FAC775}
+.appmenu .amenu span{color:#7D7D7D}
+.appmenu .amenu .grp{padding:8px 12px 2px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8A8A8A}</style>
+<script id="appmenu-js">(function(){
+var A=[["Start",[["Mind Map","F2zsK5eecqDhPJTo33TXjY"],["My Artifacts","3te3irdyHvMbS3hfmUbCvC"],["My Maps","FiMDbMqRZVxS41NMXc6m5r"]]],
+["Time",[["My Topic Timers","USEu5EDgP5miE3fkA6LYdF"],["My Day Timeline","8PJFnKokb5ftFkXva4kndc"],["My Month Calendar","XjQBFBJ5fdukKSCXmBNXXi"],["My Week Planner","Q4gsC5kdQhjPXxR7qDqQB9"],["My Daily Flow","8LvdoTCtQUhnLb1M1v6ULM"],["My Productive Time","2VzZx8LnLucMkCj1X4KCr6"],["My Focus Map","36dWhuXFUJ2vLSA7HeqLds"]]],
+["Timelines",[["My Timelines","RibZgX6tNAtgodYkwVzAxK"],["My Learning Timeline","T17ixFtN6r4J7QuEUhJLNj"]]],
+["Ideas and money",[["My Core Ideas","UqRQ1wWuGDxCjGPawENx4t"],["Playwright Map","95RCDr3mzMAzRP3HA3y3ok"],["My Savings Board","42CQko3yko3bzBAYZ16Rtq"]]]];
+var SHEET='1A5SK022xNWLdiZCvPYzypmNj08DdwxDrlRY_y39XVeE';
+try{var c0=JSON.parse(localStorage.getItem('appmenu-list')||'null');if(c0&&c0.length)A=c0;}catch(e){}
+function cur(nav){var h=nav.querySelector('h1');return(((h&&h.textContent)||document.title||'').trim().toLowerCase());}
+function fill(m,c,d){m.innerHTML='';A.forEach(function(g){var gh=document.createElement('div');gh.className='grp';gh.textContent=g[0];m.appendChild(gh);
+ g[1].forEach(function(x){var el;if(x[0].toLowerCase()===c){el=document.createElement('span');el.textContent='\u2713 '+x[0];}else{el=document.createElement('a');el.href='https://claude.ai/artifact/'+x[1];el.target='_blank';el.rel='noopener';el.textContent=x[0];el.onclick=function(){d.open=false;};}m.appendChild(el);});});}
+function build(nav){if(nav.getAttribute('data-menu'))return;nav.setAttribute('data-menu','1');nav.classList.add('has-menu');
+ var c=cur(nav),d=document.createElement('details');d.className='appmenu';var s=document.createElement('summary');s.textContent='\u2630 My apps \u25BE';d.appendChild(s);
+ var m=document.createElement('div');m.className='amenu';fill(m,c,d);d.appendChild(m);d._fill=function(){fill(m,c,d);};
+ d.addEventListener('toggle',function(){if(!d.open)return;var r=s.getBoundingClientRect();m.style.top=(r.bottom+4)+'px';m.style.left=Math.max(6,Math.min(r.left,innerWidth-250))+'px';});
+ nav.insertBefore(d,nav.firstChild);}
+function run(){var n=document.querySelectorAll('nav.apps');for(var i=0;i<n.length;i++)build(n[i]);}
+document.addEventListener('click',function(e){var ds=document.querySelectorAll('details.appmenu[open]');for(var i=0;i<ds.length;i++)if(!ds[i].contains(e.target))ds[i].open=false;},true);
+run();try{new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
+/* one shared list: the "Apps Menu" tab of the Topic Timers Log sheet */
+try{if(window.claude&&claude.use)claude.use('mcp').then(function(G){if(!G)return;return G.callTool('Google Sheets','get_values',{spreadsheetId:SHEET,range:"'Apps Menu'!A2:C100"},{cache:false}).then(function(r){var p=r&&r.payload;if(typeof p==='string'){try{p=JSON.parse(p);}catch(e){}}var v=(p&&p.values)||[];var L=[],ix={};
+ v.forEach(function(row){var g=String(row[0]||'').trim(),n=String(row[1]||'').trim(),id=String(row[2]||'').trim().replace(/^.*artifact\//,'');if(!n||!/^[A-Za-z0-9]{10,40}$/.test(id))return;if(!(g in ix)){ix[g]=L.length;L.push([g||'Apps',[]]);}L[ix[g]][1].push([n,id]);});
+ if(!L.length)return;A=L;try{localStorage.setItem('appmenu-list',JSON.stringify(L));}catch(e){}var ds=document.querySelectorAll('details.appmenu');for(var i=0;i<ds.length;i++)if(ds[i]._fill)ds[i]._fill();});}).catch(function(){});}catch(e){}
+})();</script>
+
+</body></html>
