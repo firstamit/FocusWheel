@@ -1336,9 +1336,9 @@ $("lrnMonthX").onclick = () => { lrn.month = ""; $("lrnMonth").value = ""; lrnBu
 lrnButtons();
 /* 22 Dec 2026: the card shows my real main Mind Map (same look, buttons and rules), opened at the card's own box with everything else closed.
    "Simple map" switches back to the small map of this page (with the learning filters). */
-let useMain = IN_CLAUDE; try { const v = localStorage.getItem("fw.mapMain"); if (v !== null) useMain = v === "1" && IN_CLAUDE; } catch (e) {}
+let useMain = !DEMO; try { const v = localStorage.getItem("fw.mapMain"); if (v !== null) useMain = v === "1" && !DEMO; } catch (e) {}
 let mainEmbed = null, mainOpenId = null;
-function paintKind() { $("mapKind").textContent = useMain ? "Simple map" : "Main Mind Map"; $("mapKind").hidden = !IN_CLAUDE;
+function paintKind() { $("mapKind").textContent = useMain ? "Simple map" : "Main Mind Map"; $("mapKind").hidden = DEMO;
   $("mainMap").hidden = !useMain; $("mapTree").hidden = useMain;
   for (const el of [document.querySelector(".mapbar"), $("lrnBar"), $("mapChange")]) if (el) el.hidden = useMain; }
 $("mapKind").onclick = () => { useMain = !useMain; try { localStorage.setItem("fw.mapMain", useMain ? "1" : "0"); } catch (e) {} paintKind(); showMap(); };
@@ -1346,6 +1346,13 @@ async function showMain(t) {
   let id = null;
   try { const nodes = await getMap(); const r = findRoot(nodes, t); id = r ? r.id : null; $("mapRootName").textContent = r ? r.name : "none yet"; } catch (e) {}
   if (current !== t || !useMain) return;
+  /* 22 Dec 2026: on the website the main Mind Map is its own page here (mindmap.html), shown in the card and opened at the card's box */
+  if (!IN_CLAUDE) {
+    let f = $("mainMap").querySelector("iframe");
+    if (!f) { $("mainMap").replaceChildren(); f = document.createElement("iframe"); f.title = "Main Mind Map"; f.style.cssText = "width:100%;height:100%;border:0;border-radius:8px;background:#0D0D0D"; $("mainMap").append(f); mainOpenId = undefined; }
+    if (mainOpenId !== id) { mainOpenId = id; if (/[?&]open=/.test(f.src) && f.contentWindow && id) { try { f.contentWindow.postMessage({mmOpen: id}, location.origin); return; } catch (e) {} } f.src = "mindmap.html" + (id ? "?open=" + encodeURIComponent(id) : ""); }
+    return;
+  }
   const call = {server: "Artifacts", tool: "render_artifact", input: {slug: "https://claude.ai/artifact/F2zsK5eecqDhPJTo33TXjY", input: id ? {open: id} : {}}};
   try {
     if (mainEmbed && mainOpenId !== id) { mainOpenId = id; await mainEmbed.update(call); return; }

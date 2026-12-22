@@ -1,0 +1,884 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+
+
+<title>Mind Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style id="st">:root{--bg:#0D0D0D;--panel:#151515;--fg:#E6E6E6;--muted:#9A9A9A;--line:#3A3A3A;--accent:#79C0FF;--gold:#FAC775;--red:#E24B4A;color-scheme:dark}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+#app{height:100%;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding-block:10px 8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid #222}
+h1{font-size:18px;margin:0 6px 0 0}
+input,textarea,button{font:13px sans-serif;color:var(--fg);background:#1E1E1E;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+input,textarea{min-width:0}
+#q{width:180px}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:#1F3A2A;border-color:#7EE787;color:#CFF5D6}
+button.danger{border-color:var(--red);color:#FFB3B3}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent)}
+#status{flex:none}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;transition:background .3s}.dot.ok{background:#7EE787}.dot.dirty{background:#FFA657}.dot.bad{background:#E24B4A}
+
+.hint{color:var(--muted);font-size:12px}.apps{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-right:6px}.apps a{color:var(--accent);text-decoration:none;font-size:13px;display:inline-flex;align-items:center;gap:5px}.apps a:hover{text-decoration:underline}.apps .cur{font-size:17px;margin:0;display:inline-flex;align-items:center;gap:6px}.apps svg{display:inline-block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;cursor:inherit;flex:none}.apps .cur svg{width:18px;height:18px}details.hint summary{cursor:pointer;color:var(--accent);width:max-content;font-size:13px}details.hint[open]{width:100%}details.hint[open] summary{margin-bottom:4px}
+#inl{position:absolute;z-index:6;box-sizing:border-box;background:#1E1E1E;color:var(--fg);border:2.4px solid #fff;border-radius:7px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;outline:none;min-width:0}
+#map{flex:1;min-height:380px;position:relative;overflow:hidden;touch-action:none}
+svg{display:block;width:100%;height:100%;cursor:grab}
+.link{fill:none;stroke-width:1.6;stroke-opacity:.55}
+.node rect.box{fill:#161616;stroke-width:1.6;cursor:pointer}
+.node.sel rect.box{stroke-width:2.4;fill:#1E1E1E}
+.node.hit rect.box{fill:#2A2614}
+.tog{cursor:pointer}
+.lnk{cursor:pointer}.lnk circle{fill:transparent;stroke:none}.lnk path{fill:none;stroke:#79C0FF;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.lnk:hover path{stroke:#CFE6FF}
+.tog circle{fill:#0D0D0D;stroke-width:1.6}
+.tog path.pm{fill:none;stroke:#E6E6E6;stroke-width:2;stroke-linecap:round;pointer-events:none}
+.tog text{display:none;fill:#E6E6E6;font:bold 14px sans-serif;text-anchor:middle;pointer-events:none;stroke:none}
+.node text.lbl{fill:var(--fg);font-size:13px;cursor:pointer}
+.node text.lbl.root{font-weight:700}text.lbl.done{text-decoration:line-through;opacity:.7}
+.node text.has-link{fill:#CFE6FF;text-decoration:underline;text-decoration-color:#4A6A8A}
+.node.hit text.lbl{fill:var(--gold)}
+#card{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:12px;width:min(400px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px #0008;box-sizing:border-box}
+#card h2{font-size:15px;margin:0 28px 4px 0}
+#card p{margin:0 0 8px;color:#CFCFCF;font-size:13px}
+#card a{display:inline-block;margin:2px 8px 2px 0;color:var(--accent);font-size:13px}
+#card .x{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--muted);font-size:16px;padding:2px 6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ed label{display:block;font-size:12px;color:var(--muted);margin:8px 0 2px}
+.ed input,.ed textarea{width:100%;box-sizing:border-box}
+.ed textarea{min-height:56px;resize:vertical}
+.lk{display:grid;grid-template-columns:1fr 1.6fr auto;gap:4px;margin-bottom:4px}
+.lk input{width:100%;box-sizing:border-box}
+.confirm{color:#FFB3B3;font-size:12px;margin-top:6px}
+.node.dragging rect.box{stroke:#FAC775;stroke-dasharray:4 3;fill:#222}
+.node.dragging{opacity:.9}
+.ico{display:inline-flex;align-items:center;justify-content:center;width:36px;min-width:36px;padding:0}.ico svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#lock{min-height:30px;width:38px}#turn[aria-pressed=true]{border-color:#FAC775;color:#FAC775}#lock[aria-pressed=false]{border-color:#FAC775;color:#FAC775}
+.node.msel rect.box{stroke:#FAC775;stroke-dasharray:5 3;fill:#2A2614}
+rect.marquee{fill:#FAC77522;stroke:#FAC775;stroke-width:1.5;stroke-dasharray:6 4;pointer-events:none}
+.dropmark.in{fill:none;stroke:#FAC775;stroke-width:2;stroke-dasharray:5 3}
+.dropmark.line{stroke:#FAC775;stroke-width:3;stroke-linecap:round}
+.node rect.box,.node text.lbl{touch-action:none}
+#mode.on{border-color:#FAC775;color:#FAC775}
+.node text.cl{fill:#D97757;font-size:15px;font-weight:700;pointer-events:none}.node text.cl.anim{fill:#7EE787;font-size:13px}.node.isanim rect.box{fill:#12261A}.node text.cl.doc{font-size:13px}.node.isdoc rect.box{fill:#101C2A}.lg u{text-decoration:none}.lg{font-size:12px;color:#9A9A9A;white-space:nowrap}.lg b{color:#7EE787}.lg i{color:#D97757;font-style:normal;font-weight:700}
+.node text.ac{fill:#7EE787;font-size:12px;font-weight:700;pointer-events:none}
+.addp{cursor:pointer}
+.addp path{fill:none;stroke:#FFA657;stroke-width:3;stroke-linecap:round;pointer-events:none;animation:addpulse 1.8s ease-in-out infinite}
+.addp rect{fill:transparent}
+.addp:hover path{stroke:#FFC07A}
+@keyframes addpulse{0%,100%{opacity:1}50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.addp path{animation:none}}
+path.reline{fill:none;stroke:#FFA657;stroke-width:2;stroke-dasharray:6 5;pointer-events:none}
+body.embedded nav.apps,body.embedded #cmdwrap,body.embedded details.hint,body.embedded .lg,body.embedded #cl-nav{display:none!important}
+</style>
+<style id="web-css">#cmdwrap,#cmdmic{display:none!important}
+#mmWebBar{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:50;display:flex;gap:8px;align-items:center;font:13px -apple-system,BlinkMacSystemFont,sans-serif;color:#E6E6E6}
+#mmWebBar button{font:600 13px sans-serif;background:#1F3A2A;border:1px solid #7EE787;color:#CFF5D6;border-radius:8px;padding:8px 14px;cursor:pointer}
+#mmMsg:empty{display:none}#mmMsg{background:#151515;border:1px solid #3A3A3A;border-radius:8px;padding:6px 10px}</style>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script id="web-shim">/* 22 Dec 2026: website version of my main Mind Map (moved from Claude). No boxes are stored in this file: they all load from the Google Sheet after sign-in.
+   It saves through Google Sheets only (tab "Map" of the Topic Timers Log), with the same Google sign-in as My Focus Wheel.
+   This small part stands in for the Claude-only features: saving (kept in this browser + the sheet backup), the sheet connector, and the card view.
+   The "Tell the map what to do" box and the microphone need Claude's AI, so they are left out here. */
+(function(){
+  var SHEET='1A5SK022xNWLdiZCvPYzypmNj08DdwxDrlRY_y39XVeE';
+  var CLIENT_ID='611350966468-n52apdcultjs1ej0tf5c625p8tmj8gd8.apps.googleusercontent.com';
+  var KEY='mm.web.data';
+  var token='';
+  function readTok(){try{var s=JSON.parse(localStorage.getItem('fw.token')||'null');if(s&&s.exp>Date.now())return s.token;}catch(e){}return '';}
+  token=readTok();
+  var waiters=[];function haveToken(t){token=t;var w=waiters;waiters=[];w.forEach(function(f){f();});}
+  var tokenClient=null;
+  window.mmConnect=function(){
+    if(!window.google||!google.accounts||!google.accounts.oauth2){mmMsg('Google sign-in is still loading. Try again in a moment.');return;}
+    tokenClient=tokenClient||google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/spreadsheets',
+      callback:function(r){if(r.error){mmMsg('Sign-in failed: '+r.error);return;}
+        try{localStorage.setItem('fw.token',JSON.stringify({token:r.access_token,exp:Date.now()+(Number(r.expires_in||3600)-60)*1000}));}catch(e){}
+        mmMsg('');var b=document.getElementById('mmConnect');if(b)b.hidden=true;
+        if(token){token=r.access_token;location.reload();}else haveToken(r.access_token);}});
+    tokenClient.requestAccessToken({prompt:''});
+  };
+  function mmMsg(t){var m=document.getElementById('mmMsg');if(m)m.textContent=t;}
+  function api(path,opts){opts=opts||{};
+    return fetch('https://sheets.googleapis.com/v4/spreadsheets/'+SHEET+path,Object.assign({},opts,{headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'}}))
+      .then(function(r){if(r.status===401){try{localStorage.removeItem('fw.token');}catch(e){}token='';showConnect('Your Google sign-in has run out. Tap Connect Google.');throw {code:'tool_error',message:'signed out'};}
+        if(!r.ok)throw {code:'tool_error',message:'Google Sheets error '+r.status};return r.json();});}
+  var mcp={callTool:function(server,tool,a){
+    if(tool==='get_values')return api('/values/'+encodeURIComponent(a.range)).then(function(j){return {payload:{values:j.values||[]}};});
+    if(tool==='update_values'&&/^Map!A1:/.test(a.range)&&(a.values||[]).filter(function(r){return r&&r[0];}).length<50)return Promise.reject({code:'tool_error',message:'refused: the map looks too small to write over the sheet'});
+    if(tool==='update_values')return api('/values/'+encodeURIComponent(a.range)+'?valueInputOption=RAW',{method:'PUT',body:JSON.stringify({values:a.values})}).then(function(j){return {payload:j};});
+    if(tool==='append_values')return api('/values/'+encodeURIComponent(a.range)+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',{method:'POST',body:JSON.stringify({values:a.values})}).then(function(j){return {payload:j};});
+    return Promise.reject({code:'tool_error',message:'unknown tool'});}};
+  /* saving: the map is kept in this browser; the page then writes the whole map to the sheet's Map tab (its normal backup) */
+  var art={publish:function(x){try{if(x&&typeof x==='object'&&x['data/map.json'])localStorage.setItem(KEY,x['data/map.json'].content);}catch(e){}return Promise.resolve({});}};
+  var openId=(new URLSearchParams(location.search)).get('open');
+  var embIn=null;
+  var emb=openId?{input:function(){return {open:openId};},onInput:function(f){embIn=f;},emit:function(){},fit:function(){}}:null;
+  window.addEventListener('message',function(e){if(e.origin!==location.origin)return;var d=e.data;if(d&&d.mmOpen&&embIn)embIn({open:String(d.mmOpen)});});
+  function showConnect(t){var b=document.getElementById('mmConnect');if(b)b.hidden=false;mmMsg(t||'');}
+  window.claude={use:function(name){
+    if(name==='mcp')return new Promise(function(res){if(token)res(mcp);else{waiters.push(function(){res(mcp);});setTimeout(function(){showConnect('Tap Connect Google to load and save your map.');},300);}});
+    if(name==='artifact')return Promise.resolve(art);
+    if(name==='embed')return Promise.resolve(emb);
+    return Promise.resolve(null);}};
+  /* the page asks for "data/map.json" (Claude's saved copy): here it is the copy kept in this browser */
+  var f0=window.fetch.bind(window);
+  window.fetch=function(u,o){if(typeof u==='string'&&u.indexOf('data/map.json')>=0){var s=null;try{s=localStorage.getItem(KEY);}catch(e){}
+      return Promise.resolve(new Response(s||'null',{status:s?200:404,headers:{'Content-Type':'application/json'}}));}
+    return f0(u,o);};
+  document.addEventListener('DOMContentLoaded',function(){
+    var bar=document.createElement('div');bar.id='mmWebBar';
+    bar.innerHTML='<button id="mmConnect" hidden>Connect Google</button><span id="mmMsg"></span>';
+    document.body.appendChild(bar);document.getElementById('mmConnect').onclick=window.mmConnect;
+    if(openId)document.body.classList.add('embedded');
+  });
+})();
+</script>
+<div id="app"></div>
+<script id="mapdata" type="application/json">{"name": "My Google Docs", "desc": "", "links": [], "webRoot": 1, "children": [{"id": "n142", "name": "Actions", "desc": "", "links": [], "children": []}], "id": "n1", "layout": "free", "savedAt": 0, "open": ["n1"], "migActions": 1, "freeAbs": true, "mapSyncV": 1}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script id="main">function boot(data){
+var MARKUP='<header><nav class="apps" aria-label="My apps"><a target="_blank" rel="noopener" href="https://claude.ai/artifact/3te3irdyHvMbS3hfmUbCvC">My Artifacts</a><a target="_blank" rel="noopener" href="https://claude.ai/artifact/FiMDbMqRZVxS41NMXc6m5r">My Maps</a><a target="_blank" rel="noopener" href="https://claude.ai/artifact/RibZgX6tNAtgodYkwVzAxK">My Timelines</a><a target="_blank" rel="noopener" href="https://claude.ai/artifact/T17ixFtN6r4J7QuEUhJLNj">My Learning Timeline</a><a target="_blank" rel="noopener" href="https://claude.ai/artifact/36dWhuXFUJ2vLSA7HeqLds">My Focus Map</a><h1 class="cur">Mind Map</h1><a target="_blank" rel="noopener" href="https://claude.ai/artifact/USEu5EDgP5miE3fkA6LYdF"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>My Topic Timers</a><a target="_blank" rel="noopener" href="https://claude.ai/artifact/XjQBFBJ5fdukKSCXmBNXXi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>My Month Calendar</a><a target="_blank" rel="noopener" href="https://claude.ai/artifact/8PJFnKokb5ftFkXva4kndc">My Day Timeline</a><a target="_blank" rel="noopener" href="https://claude.ai/artifact/8LvdoTCtQUhnLb1M1v6ULM">My Daily Flow</a><a target="_blank" rel="noopener" href="https://claude.ai/artifact/42CQko3yko3bzBAYZ16Rtq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5a4.5 4.5 0 1 0 0 7M7 10.5h6M7 13.5h6"/></svg>My Savings Board</a></nav><button type="button" id="qbtn" class="ico" title="Search a box by its name" aria-label="Search a box by its name">🔍</button><input id="q" type="search" placeholder="Search a box name…" aria-label="Search a box by its name"><span id="qn" class="hint"></span><span id="cmdwrap" style="display:inline-flex;gap:6px;align-items:center"><button type="button" id="cmdmic" class="ico" title="Speak a command" aria-label="Speak a command" hidden>🎤</button><input id="cmd" type="text" placeholder="Tell the map what to do…" aria-label="Command for the map" style="width:220px"><button type="button" id="cmdgo">Do it</button><span id="cmdst" class="hint" aria-live="polite"></span></span><button type="button" id="open">Open all</button><button type="button" id="close">Close all</button><button type="button" id="fit">Center</button><button type="button" id="unfocus" hidden style="border-color:#FAC775;color:#FAC775" title="Show the whole map again">✕ Exit focus</button><button type="button" id="addfree" title="Add a free box with no parent (for example a day)">+ Free box</button><button type="button" id="lock" class="ico" aria-pressed="true"></button><button type="button" id="turn" aria-pressed="false" title="Rotating is off. Tap to allow rotating with two fingers.">Rotate: off</button><button type="button" id="rotl" hidden title="Rotate left" aria-label="Rotate left">↺</button><button type="button" id="rotr" hidden title="Rotate right" aria-label="Rotate right">↻</button><button type="button" id="undo" title="Undo the last change (Ctrl+Z)" disabled>↶ Undo</button><button type="button" id="refresh" title="Load the newest map and the newest data from the Google Sheet">⟳ Refresh</button><button type="button" id="mode">Layout: Auto</button><button type="button" id="tidy" hidden>Tidy up</button><button type="button" id="align" title="Put every box back in its standard place and line length">Align</button><span id="status" class="dot ok" role="img" title="All changes saved" aria-label="All changes saved"></span><span class="lg"><b>▶</b> animation &nbsp;<u>📄</u> document &nbsp;<i>✻</i> other Claude page</span><details class="hint"><summary>Help</summary>Click a box to see its links and buttons (Rename, Add branch, Edit, Delete). Double-click a box name to change it right there; press Enter to keep it or Esc to cancel. Press + on the right of a box to open its branch, and − to close it. When a box is selected, orange + signs appear: the top + adds a box above it, the bottom + adds a box below it, and the + on its outer side adds a child (only when it has no children yet). Drag a box to move it. In Auto layout: drop above or below another box to place it there (gold line), or on its middle to put it inside. Pull it far away from everything (its line turns faint and dotted) and drop it there to make it a free box with no parent. Free boxes like a day can be moved in Auto layout too and keep their place. In Free form: the box (with its branch) stays where you drop it; drag it next to another box to make that box its new parent (an orange dotted line shows it). Press and hold on an empty spot, then drag, to draw a selection box; in Free form you can then drag one of the selected boxes to move them all together. Tap an empty spot to clear the selection. + Free box adds a box with no parent (for example a day); it stays where you put it, also in Auto layout, and you can drag boxes from the tree onto it. The dot shows saving: orange while saving, green when saved.</details></header><div id="map"><svg id="svg"></svg><div id="card" hidden></div></div>';
+document.getElementById('app').innerHTML=MARKUP;
+var maxId=0;(function walk(x){var k=parseInt(String(x.id||'').slice(1))||0;if(k>maxId)maxId=k;(x.children||[]).forEach(walk);})(data);
+function newId(){return 'n'+(++maxId);}
+var COLORS=['#79C0FF','#D2A8FF','#7EE787','#FAC775','#FF7B72','#F4C2A1','#ED93B1','#9FE1CB','#B4B2A9','#85B7EB','#C0DD97','#FFA657'];
+/* Lock (29 Nov 2026): when the lock is closed nothing can be changed; only + and − open and close branches */
+function ro(){return readOnly||(typeof mmLocked==='function'&&mmLocked());}
+var ICO_PEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',ICO_BIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+function syncLockUI(){var L=ro();['addfree','align','tidy','mode'].forEach(function(i){var b=document.getElementById(i);if(b)b.disabled=L;});updUndo();}
+var EMB=null,EMBOPEN=null;   /* 22 Dec 2026: set when the map is shown inside a Focus Wheel card */
+var openIds=new Set((data.open&&data.open.length?data.open:[]).concat([data.id])),hits=new Set(),selId=null,dirty=false,readOnly=false,editing=false,confirmDel=false;
+var svg=d3.select('#svg'),g=svg.append('g');
+var MROT=0,MPIV=[0,0];   /* turning angle (degrees) and the fixed point it turns around */
+function rotStr(){return ' rotate('+MROT+','+MPIV[0]+','+MPIV[1]+')';}
+var zoom=d3.zoom().scaleExtent([0.2,3]).on('zoom',function(e){if(inl&&e.sourceEvent)endInline(true);if(selecting&&e.sourceEvent){svg.node().__zoom=selT0;g.attr('transform',selT0+rotStr());return;}g.attr('transform',e.transform+rotStr());}).on('end',function(e){if(!booted||selecting||EMB)return;var t=e.transform;data.view={x:t.x,y:t.y,k:t.k};schedule(4000);});
+var booted=false;
+svg.call(zoom).on('dblclick.zoom',null);
+var msel=new Set(),selecting=false,selT0=null,selRect=null,bg=null,npts=0;
+function isBg(t){return !(t.closest&&(t.closest('.node')||t.closest('.tog')||t.closest('#card')));}
+function bgRect(){var r=svg.node().getBoundingClientRect();var x0=Math.min(bg.x0,bg.lx)-r.left,y0=Math.min(bg.y0,bg.ly)-r.top;return {x:x0,y:y0,w:Math.abs(bg.lx-bg.x0),h:Math.abs(bg.ly-bg.y0)};}
+function inSel(){var t=d3.zoomTransform(svg.node()),q=bgRect(),ax=t.invertX(q.x),ay=t.invertY(q.y),bx=t.invertX(q.x+q.w),by=t.invertY(q.y+q.h),out=new Set();root.descendants().forEach(function(n){if(n.depth===0)return;var cx=n.y+n.w/2,cy=n.x;if(cx>=ax&&cx<=bx&&cy>=ay&&cy<=by)out.add(n.data.id);});return out;}
+svg.node().addEventListener('pointerdown',function(e){npts++;if(npts>1){if(bg){clearTimeout(bg.t);bg=null;}if(selecting)endSel(false);return;}if(e.button||!isBg(e.target))return;bg={id:e.pointerId,x0:e.clientX,y0:e.clientY,lx:e.clientX,ly:e.clientY,moved:false};bg.t=setTimeout(function(){if(bg&&!bg.moved){selecting=true;selT0=d3.zoomTransform(svg.node());selRect=svg.append('rect').attr('class','marquee');drawSel();}},450);});
+window.addEventListener('pointermove',function(e){if(!bg||e.pointerId!==bg.id)return;bg.lx=e.clientX;bg.ly=e.clientY;if(selecting){drawSel();return;}if(Math.abs(bg.lx-bg.x0)+Math.abs(bg.ly-bg.y0)>6){bg.moved=true;clearTimeout(bg.t);}});
+function drawSel(){var q=bgRect();selRect.attr('x',q.x).attr('y',q.y).attr('width',q.w).attr('height',q.h);var ids=inSel();g.selectAll('g.node').classed('msel',function(d){return ids.has(d.data.id);});}
+function endSel(apply){if(apply)msel=inSel();if(selRect){selRect.remove();selRect=null;}selecting=false;render();}
+function upBg(e){npts=Math.max(0,npts-1);if(!bg||e.pointerId!==bg.id)return;clearTimeout(bg.t);if(selecting)endSel(true);else if(!bg.moved&&(msel.size||selId)){msel.clear();selId=null;editing=false;confirmDel=false;document.getElementById('card').hidden=true;render();}bg=null;}
+window.addEventListener('pointerup',upBg);window.addEventListener('pointercancel',upBg);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&msel.size){msel.clear();render();}});
+var tree=d3.tree().nodeSize([38,260]),root,prevPos={};
+/* 19.12.2026: a link whose address is "#node:<box id>" is a shortcut: it opens that box somewhere else in the map (all boxes above it open, the box is selected and centred) */
+function jumpId(l){var m=String((l&&l.url)||'').match(/^#node:(.+)$/);return m?m[1]:null;}
+function jumpTo(id){var path=[];(function w(x,acc){if(x.id===id){path=acc.concat([x.id]);return true;}return (x.children||[]).some(function(c){return w(c,acc.concat([x.id]));});})(data,[]);
+  if(!path.length)return;path.slice(0,-1).forEach(function(p){openIds.add(p);});selId=id;editing=false;confirmDel=false;render(id);showCard();schedule(2500);setTimeout(function(){centerOn(id);},60);}
+function findNode(id,x,parent){x=x||data;if(x.id===id)return {node:x,parent:parent||null};for(var i=0;i<(x.children||[]).length;i++){var r=findNode(id,x.children[i],x);if(r)return r;}return null;}
+/* 22.12.2026: focus mode: only the chosen box and its children show (plus the path of boxes above it) */
+var FOCUS=null;
+function build(){
+  var FOCA=FOCUS?ancIds(FOCUS):null;if(FOCUS&&!FOCA.length&&FOCUS!==data.id){FOCUS=null;FOCA=null;}
+  var uf=document.getElementById('unfocus');if(uf)uf.hidden=!FOCUS;
+  root=d3.hierarchy(data,function(d){if(FOCA){var i=FOCA.indexOf(d.id);if(i>=0){var nx=FOCA[i+1]||FOCUS;var c=(d.children||[]).filter(function(k){return k.id===nx;});return c.length?c:null;}}return openIds.has(d.id)&&d.children&&d.children.length?d.children:null;});
+  root.each(function(d){var top=d.ancestors().slice(-2)[0];d.color=d.depth===0?'#E6E6E6':COLORS[(data.children.indexOf(top.data))%COLORS.length];});
+  tree(root);
+  /* 29.11.2026: free trees (Plans, Actions) are drawn on their own, but the tree layout still kept an empty slot for them between the main boxes. Remove those slots, so the main boxes sit as close as any other boxes, then centre them on My Google Docs again. */
+  /* 29.11.2026 (2): every main box with its whole open branch is one band (an invisible box from its highest to its lowest box). The bands are stacked one under the other, in order, 38 px apart, so a branch that opens (half above, half below its box) pushes the bands above it up and the bands below it down. Bands never cross. */
+  (function(){var ch=root.children||[],nf=ch.filter(function(c){return !c.data.free;}).sort(function(p,q){return p.x-q.x;});if(!nf.length)return;
+    var ext=function(n){var a=1e9,b=-1e9;n.each(function(d){a=Math.min(a,d.x);b=Math.max(b,d.x);});return [a,b];};
+    var cur=null;nf.forEach(function(c){var e=ext(c),dy=cur===null?0:(cur+38)-e[0];if(dy)c.each(function(d){d.x+=dy;});cur=e[1]+dy;});
+    var mid=(nf[0].x+nf[nf.length-1].x)/2,sh=root.x-mid;nf.forEach(function(c){c.each(function(d){d.x+=sh;});});})();
+}
+var mctx=document.createElement('canvas').getContext('2d');
+function tw(s,bold){mctx.font=(bold?'bold ':'')+'13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';return Math.ceil(mctx.measureText(s).width);}
+function isCl(x){return (x.links||[]).some(function(l){return /claude\.ai\/(artifact|public\/artifacts)/.test(l.url||'');});}
+/* 29.11.2026: a box is an animation when its first link is labelled with the word "animation" (e.g. "Open animation"); it gets a green play sign and a green box */
+function isAnim(x){var l=(x.links||[])[0];return !!(l&&/animation/i.test(l.label||''));}
+/* 29.11.2026: a box is a document when its first link is a Google Doc (or its label says Doc or Document); it gets a page sign and a blue box, like animations get the play sign */
+function isDoc(x){if(isAnim(x))return false;var l=(x.links||[])[0];return !!(l&&(/docs\.google\.com\/document/i.test(l.url||'')||/\bdoc(ument)?s?\b/i.test(l.label||'')));}
+/* 29.11.2026: how many animations are inside a box (all levels below it); shown as "▶ 2" on the right side of the box, even when it is closed */
+function animCount(x){var k=0;(x.children||[]).forEach(function(c){if(isAnim(c))k++;k+=animCount(c);});return k;}
+function acW(x){var k=isAnim(x)?0:animCount(x);return k?String(k).length*8+22:0;}
+function baseName(n){return String(n||'').replace(/^\d+\.\s+/,'');}
+function lblText(d){var J=(d.data.links||[]).some(jumpId)?'↪ ':'';return J+lblText0(d);}
+function lblText0(d){var p=d.parent;if(!p||!p.parent||d.data.free)return d.data.name;   // every child box below a main section gets a number that follows its place
+  var k=d.__num;if(!k){k=0;var list=p.data.children||[];for(var i=0;i<list.length;i++){if(list[i].free)continue;k++;if(list[i]===d.data)break;}}return k+'. '+baseName(d.data.name);}
+function numberKids(nodes){nodes.forEach(function(p){if(!p.parent||!p.children)return;var kids=p.children.filter(function(c){return !c.data.free;}).map(function(c,i){return {c:c,i:i};});
+  if(isFree())kids.sort(function(a,b){return (a.c.x-b.c.x)||(a.i-b.i);});   // free form: top to bottom on the screen
+  kids.forEach(function(o,k){o.c.__num=k+1;});});}
+function boxW(d){return tw(lblText(d),d.depth===0)+22+((isCl(d.data)||isAnim(d.data)||isDoc(d.data))?20:0)+acW(d.data);}
+var LKW=24;function ext(d){return firstUrl(d.data)?LKW:0;}
+function firstUrl(x){var l=(x.links||[]).find(function(q){return q&&/^https?:\/\//i.test(q.url||'');});return l?l.url:null;}
+var BTN=18,GAP=56,lastShift=false;
+var dropMark=null,dropT=null,birth=null,dragging=false,reT=null,ADDOFF=12,SHIFT=16;
+function isFree(){return data.layout==='free';}
+function isInside(a,b){for(var p=b;p;p=p.parent)if(p===a)return true;return false;}
+var dragB=d3.drag().clickDistance(5).container(function(){return g.node();})
+ .filter(function(e){return !readOnly&&!mmLocked()&&!e.button&&!(e.target.closest&&e.target.closest('.tog'));})
+ .subject(function(e,d){return {x:d.y,y:d.x};})
+ .on('start',function(e,d){dragging=true;reT=null;var o0=d.data.off||{};d.__o0={h:o0.h||0,v:o0.v||0};d.__grp=null;if(isFree()&&msel.size>1&&msel.has(d.data.id)){var all=root.descendants();d.__grp=all.filter(function(n){return msel.has(n.data.id)&&!n.ancestors().slice(1).some(function(a){return msel.has(a.data.id);});}).map(function(n){var o=n.data.off||{};return {data:n.data,h:o.h||0,v:o.v||0};});}dragFree0=!!d.data.free;dragStart=null;if(d.parent){var pp=d.parent,aa=pp.depth===0?{x:pp.y+pp.w/2,y:pp.x}:outPt(pp);dragStart={id:d.data.id,pid:pp.data.id,dist:Math.hypot(aa.x-(d.y+(d.left?d.w:0)),aa.y-d.x)};}d.__p0={x:d.y,y:d.x};d.__moved=false;d.__sub=new Set(d.descendants().map(function(n){return n.data.id;}));})
+ .on('drag',function(e,d){
+   if(!d.__moved){d.__moved=true;d3.select(this).raise().classed('dragging',true);}
+   if(!isFree()&&d.data.free){d.data.off={h:d.__o0.h+e.x-d.__p0.x,v:d.__o0.v+e.y-d.__p0.y};render();reT=findNewParent(d.data.id);drawReline(d.data.id);return;}   // also in Auto: close to a box shows the dotted line, and dropping makes it the parent   // a free box (like a day) can be moved in Auto too, and keeps its place
+   if(isFree()){var ddx=e.x-d.__p0.x,ddy=e.y-d.__p0.y;if(d.__grp){d.__grp.forEach(function(q){q.data.off={h:q.h+ddx,v:q.v+ddy};});}else{d.data.off={h:d.__o0.h+ddx,v:d.__o0.v+ddy};}render();if(!d.__grp){reT=findNewParent(d.data.id);drawReline(d.data.id);}return;}
+   moveSubtree(d,e.x-d.__p0.x,e.y-d.__p0.y);   // the whole branch and its lines move with the box while dragging
+   var px=e.x+Math.min(d.w,40),py=e.y;dropT=null;var best=1e9;
+   root.descendants().forEach(function(n){
+     if(n===d||isInside(d,n))return;
+     if(px<n.y-40||px>n.y+n.w+BTN+40)return;
+     var dy=py-n.x,ad=Math.abs(dy);if(ad>70||ad>=best)return;
+     var over=px>=n.y-6&&px<=n.y+n.w+BTN;
+     var zone=(n.depth===0||(over&&ad<=7))?'in':(dy<0?'before':'after');
+     if(n.depth===0&&!(over&&ad<=14))return;
+     best=ad;dropT={n:n,zone:zone};
+   });
+   var pa=d.parent?(d.parent.depth===0?{x:d.parent.y+d.parent.w/2,y:d.parent.x}:outPt(d.parent)):null;
+   d.__farFree=!dropT&&pa&&Math.hypot(e.x-d.__p0.x,e.y-d.__p0.y)>FREE_AUTO&&Math.hypot(e.x-pa.x,e.y-pa.y)>FREE_AUTO+120;   // only when pulled far from its parent too, never when moved closer   // pulled far away from everything: it will become a free box
+   g.selectAll('path.link').filter(function(l){return l.target===d;}).style('opacity',d.__farFree?0.12:null).style('stroke-dasharray',d.__farFree?'4 4':null);
+   drawMark();
+ })
+ .on('end',function(e,d){
+   d3.select(this).classed('dragging',false);dragging=false;
+   var t=dropT;dropT=null;drawMark();
+   if(!d.__moved){reT=null;drawReline();return;}
+   if(!isFree()&&d.data.free){var rq=reT;reT=null;drawReline();if(rq){d.data.free=false;reparent(d.data.id,rq);var fq=findNode(d.data.id);if(fq)delete fq.node.off;}markDirty();render();return;}
+   if(isFree()){var rp=reT;reT=null;drawReline();if(rp){d.data.free=false;reparent(d.data.id,rp);}else if(d.data.free&&d.parent&&d.parent.data.id!==data.id){reparent(d.data.id,data.id);var fn=findNode(d.data.id);if(fn)fn.node.free=true;}if(!d.data.free)delete d.data.free;markDirty();render();return;}
+   if(!t&&d.__farFree){var fz=findNode(d.data.id);if(fz&&fz.parent){var sib=fz.parent.children;sib.splice(sib.indexOf(fz.node),1);fz.node.free=true;fz.node.off={h:e.x-root.y,v:e.y-root.x};data.children=data.children||[];data.children.push(fz.node);selId=fz.node.id;}d.__farFree=false;markDirty();render();return;}
+   if(!t){render();return;}
+   var f=findNode(d.data.id);var from=f.parent.children;from.splice(from.indexOf(f.node),1);
+   if(t.zone==='in'){t.n.data.children=t.n.data.children||[];t.n.data.children.push(f.node);openIds.add(t.n.data.id);}
+   else{var p=findNode(t.n.data.id).parent;var arr=p.children,i=arr.indexOf(t.n.data);arr.splice(t.zone==='before'?i:i+1,0,f.node);}
+   selId=f.node.id;markDirty();render();if(!document.getElementById('card').hidden)showCard();
+ });
+var dragDiag=d3.linkHorizontal().x(function(p){return p.y;}).y(function(p){return p.x;});
+function moveSubtree(d,dx,dy){var sub=d.__sub;
+  g.selectAll('g.node').filter(function(n){return sub.has(n.data.id);}).attr('transform',function(n){return 'translate('+(n.y+dx)+','+(n.x+dy)+') scale(1)';});
+  g.selectAll('path.link').filter(function(l){return sub.has(l.target.data.id);}).interrupt().attr('d',function(l){var S=l.source,T=l.target,sIn=sub.has(S.data.id),sx0=S.x+(sIn?dy:0),sy0=S.y+(sIn?dx:0),tx=T.x+dy,ty=T.y+dx;
+    if(T.left){var s=S.depth===0?{x:sx0,y:sy0}:{x:sx0,y:sy0-BTN-2-ext(S)};return dragDiag({source:s,target:{x:tx,y:ty+T.w}});}
+    return dragDiag({source:{x:sx0,y:sy0+S.w+BTN+2+ext(S)},target:{x:tx,y:ty}});});}
+function drawMark(){
+  g.selectAll('.dropmark').remove();
+  if(!dropT)return;var n=dropT.n;
+  if(dropT.zone==='in'){g.append('rect').attr('class','dropmark in').attr('x',n.y-4).attr('y',n.x-18).attr('width',n.w+8).attr('height',36).attr('rx',9);}
+  else{var yy=n.x+(dropT.zone==='before'?-19:19);g.append('line').attr('class','dropmark line').attr('x1',n.y).attr('x2',n.y+n.w).attr('y1',yy).attr('y2',yy);}
+}
+function outPt(n){var e=ext(n);return n.left?{x:n.y-BTN-4-e,y:n.x}:{x:n.y+n.w+BTN+4+e,y:n.x};}
+function inEdge(n){return n.left?{x:n.y+n.w,y:n.x}:{x:n.y,y:n.x};}
+function nodeById(id){return root?root.descendants().find(function(n){return n.data.id===id;}):null;}
+// Free form: which box would become the new parent if the dragged box were dropped now?
+function findNewParent(id){
+  var d=nodeById(id);if(!d||!d.parent)return null;var best=null,bs=1e9,keepFree=d.data.free&&!d.parent.parent;/* a free box never joins the centre box by accident */
+  root.descendants().forEach(function(p){
+    if(p===d||isInside(d,p)||(keepFree&&p===d.parent))return;
+    var side=p.depth===0?(d.y+d.w/2<p.y+p.w/2?'L':'R'):(p.left?'L':'R');
+    var hg=side==='R'?d.y-(p.y+p.w):p.y-(d.y+d.w);
+    var past=side==='R'?d.y>p.y+p.w/2:d.y+d.w<p.y+p.w/2;
+    if(!past||hg>NEAR_H)return;var dv=Math.abs(d.x-p.x);if(dv>NEAR_V)return;
+    var sc=Math.max(0,hg)+0.6*dv;if(sc<bs){bs=sc;best=p;}
+  });
+  /* free node: nothing close by and pulled far away from its own parent */
+  var par=d.parent,a=par.depth===0?{x:par.y+par.w/2,y:par.x}:outPt(par),b={x:d.y+(d.left?d.w:0),y:d.x};
+  var dist=function(n){var q={x:n.y+(n.left?n.w:0),y:n.x};return Math.hypot(a.x-q.x,a.y-q.y);};
+  /* reach = how far the parent's other children already are (and where this box started); detach only beyond twice that */
+  var r=0;(par.children||[]).forEach(function(c){if(c!==d&&!c.data.free)r=Math.max(r,dist(c));});if(dragStart&&dragStart.id===d.data.id&&dragStart.pid===par.data.id)r=Math.max(r,dragStart.dist);
+  var far=dist(d)>Math.max(FREE_D,2*r);
+  /* only a preview while dragging: the box really joins a new parent when it is dropped */
+  if(best===par){if(!keepFree)d.data.free=false;return null;}
+  if(best)return best.data.id;
+  d.data.free=far?true:dragFree0;
+  return null;
+}
+var FREE_AUTO=260,NEAR_H=70,NEAR_V=45,FREE_D=320,dragStart=null,dragFree0=false;
+/* start of the dotted line: right after the +/- button or link icon if the box has one, else the middle of the box edge */
+function relPt(n){var o=(hasKids(n.data)?BTN+4:0)+ext(n);return n.left?{x:n.y-o,y:n.x}:{x:n.y+n.w+o,y:n.x};}
+function drawReline(id){
+  g.selectAll('path.reline').remove();if(!reT||!id)return;
+  var p=nodeById(reT),d=nodeById(id);if(!p||!d)return;
+  var a=p.depth===0?{x:(d.y+d.w/2<p.y+p.w/2?p.y:p.y+p.w),y:p.x}:relPt(p),toLeft=a.x>d.y+d.w/2,b=toLeft?{x:d.y+d.w,y:d.x}:{x:d.y,y:d.x};
+  var diag=d3.linkHorizontal().x(function(q){return q.x;}).y(function(q){return q.y;});
+  g.append('path').attr('class','reline').attr('d',diag({source:a,target:b}));
+}
+// Move a box (with its branch) under a new parent and keep it where it was dropped
+function reparent(id,pid){
+  var d=nodeById(id);if(!d)return;var keep={x:d.y,y:d.x};
+  var f=findNode(id),np=findNode(pid);if(!f||!np||!f.parent)return;
+  f.parent.children.splice(f.parent.children.indexOf(f.node),1);
+  np.node.children=np.node.children||[];
+  var sibs=np.node.children,pos=sibs.length,pn=nodeById(pid);
+  if(pn&&pn.children){for(var i=0;i<pn.children.length;i++){if(keep.y<pn.children[i].x){pos=sibs.indexOf(pn.children[i].data);break;}}}
+  if(pos<0)pos=sibs.length;sibs.splice(pos,0,f.node);openIds.add(pid);
+  delete f.node.off;var dg=dragging;dragging=true;render();dragging=dg;var n2=nodeById(id);
+  if(n2){f.node.off={h:keep.x-n2.y,v:keep.y-n2.x};}
+  selId=id;
+}
+// Orange add signs around the selected box
+function addSpots(){
+  if(ro()||!selId||dragging)return [];var s=nodeById(selId);if(!s)return [];var out=[];
+  if(s.depth>0){out.push({k:'top',x:s.y+s.w/2,y:s.x-14-ADDOFF});out.push({k:'bot',x:s.y+s.w/2,y:s.x+14+ADDOFF});}
+  if(!hasKids(s.data))out.push({k:'side',x:s.left?s.y-ADDOFF-2-ext(s):s.y+s.w+ADDOFF+2+ext(s),y:s.x});
+  return out;
+}
+function drawAdds(){
+  var lay=g.select('g.adds');if(lay.empty())lay=g.append('g').attr('class','adds');lay.raise();
+  var spots=addSpots(),key=selId||'';
+  var sel=lay.selectAll('g.addp').data(spots,function(q){return key+'|'+q.k;});
+  sel.exit().interrupt().transition().duration(400).style('opacity',0).remove();
+  var en=sel.enter().append('g').attr('class','addp').style('opacity',0).attr('role','button')
+    .attr('aria-label',function(q){return q.k==='side'?'Add a child':q.k==='top'?'Add a box above':'Add a box below';});
+  en.append('rect').attr('x',-12).attr('y',-12).attr('width',24).attr('height',24);
+  en.append('path').attr('d','M-6 0H6M0 -6V6');
+  en.on('pointerdown mousedown touchstart',function(e){e.stopPropagation();}).on('click',function(e,q){e.stopPropagation();addAt(q);});
+  en.transition().duration(450).style('opacity',1);
+  en.merge(sel).attr('transform',function(q){return 'translate('+q.x+','+q.y+')';});
+}
+function addAt(q){
+  var f=findNode(selId);if(!f)return;var c={id:newId(),name:'New item',desc:'',links:[],children:[]};
+  if(q.k==='side'){f.node.children=f.node.children||[];f.node.children.push(c);openIds.add(f.node.id);}
+  else{var arr=f.parent.children,i=arr.indexOf(f.node);arr.splice(q.k==='top'?i:i+1,0,c);if(f.node.off)c.off={h:f.node.off.h,v:f.node.off.v};}
+  birth={id:c.id,x:q.x,y:q.y};selId=c.id;editing=false;confirmDel=false;markDirty();render();showCard();
+  setTimeout(function(){startInline(c.id);},420);
+}
+function unOverlap(rt){var GAPV=10,H=28,placed=[];
+  function right(n){return n.left?n.y+n.w:n.y+n.w+ext(n)+(hasKids(n.data)?BTN+6:0);}
+  function left(n){return n.left?n.y-ext(n)-(hasKids(n.data)?BTN+6:0):n.y;}
+  /* 29.11.2026: each tree is its own block: the main tree, and every box without a parent (like Plans) with its branches */
+  function blk(n){for(var a=n;a;a=a.parent){if(!a.parent||a.data.free)return a;}return n;}
+  /* 1. inside one tree: boxes never overlap; a box in the way moves down with its branch */
+  rt.eachBefore(function(n){var moved=true,sh=0,guard=0,bn=blk(n);n.__blk=bn;
+    while(moved&&guard++<500){moved=false;for(var i=0;i<placed.length;i++){var m=placed[i];if(m.__blk!==bn)continue;
+      if(left(m)<right(n)+10&&left(n)<right(m)+10&&Math.abs((n.x+sh)-m.x)<H+GAPV){sh=m.x+H+GAPV-n.x;moved=true;}}}
+    if(sh)n.descendants().forEach(function(c){c.x+=sh;});placed.push(n);});
+  /* 2. between trees: if the box around one tree touches the box around another, the whole second tree moves sideways, away from it */
+  var B=[],bm=new Map();rt.each(function(n){var b=n.__blk;if(!bm.has(b)){bm.set(b,{root:b,ns:[]});B.push(bm.get(b));}bm.get(b).ns.push(n);});
+  function bx(o){var a={l:1e9,r:-1e9,t:1e9,b:-1e9};o.ns.forEach(function(n){a.l=Math.min(a.l,left(n));a.r=Math.max(a.r,right(n));a.t=Math.min(a.t,n.x-H/2);a.b=Math.max(a.b,n.x+H/2);});return a;}
+  var done=[];B.forEach(function(o){var guard=0,hit=true,rc=(left(o.root)+right(o.root))/2;   /* 29.11.2026: the side is decided by where the tree's own top box sits, so a tree on the right always stays on the right */while(hit&&guard++<50){hit=false;var a=bx(o);
+      for(var i=0;i<done.length;i++){var q=bx(done[i]),M=40;if(a.l<q.r+M&&q.l<a.r+M&&a.t<q.b+M&&q.t<a.b+M){var dx=(rc<(q.l+q.r)/2)?(q.l-M-a.r):(q.r+M-a.l);o.ns.forEach(function(n){n.y+=dx;});hit=true;break;}}}
+    done.push(o);});}
+function render(srcId){
+  build();
+  var nodes=root.descendants(),maxW=[];
+  nodes.forEach(function(d){d.w=boxW(d);maxW[d.depth]=Math.max(maxW[d.depth]||0,d.w+ext(d));});
+  var colX=[0];for(var i=1;i<maxW.length;i++)colX[i]=colX[i-1]+maxW[i-1]+BTN+GAP;
+  nodes.forEach(function(d){d.y=colX[d.depth];d.left=false;});
+  /* Auto layout, level 4 and deeper: a child's line is as long as its parent's own line (e.g. Done -> Body care sets Body care -> Blood test) */
+  if(!isFree())nodes.forEach(function(d){if(d.depth>=4){var p=d.parent,gp=p.parent,L=p.y-(gp.y+gp.w+ext(gp)+BTN);d.y=p.y+p.w+ext(p)+BTN+Math.max(L,24);}});
+  /* 29.11.2026: no branch is turned to the left any more; every branch opens to the right */
+  var leftSub=new Set();
+  nodes.forEach(function(d){var o=((isFree()||d.data.free)&&d.data.off)||{h:0,v:0},p=d.parent;
+    /* Auto keeps the line lengths set in Free form (the sideways part of the offset); the up/down order stays automatic. Align resets them. */
+    if(!isFree()&&!d.data.free&&d.depth>=2&&d.data.off&&d.data.off.h){var pw=p.w+ext(p)+BTN,fg=colX[d.depth]-colX[p.depth]-pw+(leftSub.has(d.data.id)?-1:1)*d.data.off.h,sg=d.y-(p.y-(p.ch||0)+pw);o={h:Math.max(fg,24)-sg,v:0};}   // same line length as in Free form, never shorter than a short line
+    /* a free box (no parent) is placed relative to the centre box, not to its slot, so it never moves when the tree changes */
+    if(d.data.free&&p&&!p.parent&&data.freeAbs){d.ch=root.y+(o.h||0)-d.y;d.cv=root.x+(o.v||0)-d.x;}
+    else{d.ch=(p?p.ch:0)+(o.h||0);d.cv=(p?p.cv:0)+(o.v||0);}d.y+=d.ch;d.x+=d.cv;
+    /* 29.11.2026: a child always sits to the right of its parent */
+    if(p&&!d.data.free){var mn=p.y+p.w+ext(p)+BTN+24;if(d.y<mn){d.ch+=mn-d.y;d.y=mn;}}});
+  /* 29.11.2026: no two boxes overlap. When a branch opens, the boxes in its way move down (with their branches); when it closes, they come back. */
+  /* 29.11.2026: the Plans branch is the one exception: its children open to the LEFT of Plans */
+  var PL=nodes.find(function(n){return n.data.id==='cat.plans';});
+  if(PL){var pcx=PL.y+PL.w/2;PL.left=true;PL.descendants().forEach(function(n){if(n===PL)return;n.left=true;n.y=2*pcx-n.y-n.w;});}
+  /* 30.11.2026 (Amit): the top boxes (My Google Docs and the free top boxes such as Actions and Plans) always stand in one row, at the same height,
+     each block placed right after the previous one with a small gap, so closed branches come close together and open branches never overlap */
+  if(root.children){var tops=root.children.filter(function(c){return c.data.free;});
+    if(tops.length){var GAP2=70,inTop=new Set();tops.forEach(function(t){t.descendants().forEach(function(n){inTop.add(n);});});
+      var span=function(L){var l=1e9,r=-1e9;L.forEach(function(n){var e2=ext(n)+BTN+6,a=n.left?n.y-e2:n.y,b=n.left?n.y+n.w:n.y+n.w+e2;if(a<l)l=a;if(b>r)r=b;});return {l:l,r:r};};
+      var cur=span(nodes.filter(function(n){return !inTop.has(n);})).r+GAP2;
+      tops.sort(function(a,b){return a.y-b.y;}).forEach(function(t){var L=t.descendants(),sp=span(L),dy=cur-sp.l,dx=root.x-t.x;L.forEach(function(n){n.y+=dy;n.x+=dx;});cur=sp.r+dy+GAP2;});}}
+  if(!dragging)unOverlap(root);
+  numberKids(nodes);
+  var sN=!readOnly&&!dragging&&selId&&nodes.find(function(n){return n.data.id===selId&&n.depth>0;});
+  if(sN){var a0=sN.y-24,a1=sN.y+sN.w+24,band=nodes.filter(function(n){return n!==sN&&!(n.y>a1||n.y+n.w<a0);}),need=28+ADDOFF+12,dn=1e9,up=1e9;band.forEach(function(n){if(n.x>sN.x)dn=Math.min(dn,n.x-sN.x);else if(n.x<sN.x)up=Math.min(up,sN.x-n.x);});var pd=dn<1e9?Math.max(0,need-dn):0,pu=up<1e9?Math.max(0,need-up):0;band.forEach(function(n){if(n.x>sN.x)n.x+=pd;else if(n.x<sN.x)n.x-=pu;});}
+  var links=root.links().filter(function(l){return !l.target.data.free;}),src=(srcId&&prevPos[srcId])||birth,dur=src?380:(sN||lastShift?220:0);lastShift=!!sN;
+  function bornAt(d){if(birth&&d.data.id===birth.id)return {x:birth.x,y:birth.y};if(d.parent)return outPt(d.parent);return {x:d.y,y:d.x};}
+  var node=g.selectAll('g.node').data(nodes,function(d){return d.data.id;});
+  var ne=node.enter().append('g').attr('class','node').attr('transform',function(d){if(!dur)return 'translate('+d.y+','+d.x+') scale(1)';var b=bornAt(d);return 'translate('+(d.left?b.x-d.w*0.05:b.x)+','+b.y+') scale(0.05)';});
+  ne.append('rect').attr('class','box').attr('y',-14).attr('height',28).attr('rx',7).on('click',function(e,d){select(d.data.id);});
+  ne.append('text').attr('class','cl').attr('dy','0.35em').text('✻');
+  ne.append('text').attr('class','ac').attr('dy','0.35em');
+  ne.append('text').attr('class','lbl').attr('x',11).attr('dy','0.35em').on('click',function(e,d){select(d.data.id);});
+  ne.on('dblclick',function(e,d){if(ro())return;e.preventDefault();renameNow(d.data.id);});
+  var lk=ne.append('a').attr('class','lnk').attr('target','_blank').attr('rel','noopener').on('pointerdown mousedown touchstart',function(e){e.stopPropagation();}).on('click',function(e){e.stopPropagation();});
+  lk.append('circle').attr('r',9);lk.append('path').attr('d','M-2.5 -4.5H-4.5V4.5H4.5V2.5M0.5 -4.5H4.5V-0.5M4.5 -4.5L-0.5 0.5');lk.append('title').text('Open link');
+  var tg=ne.append('g').attr('class','tog').on('click',function(e,d){e.stopPropagation();toggle(d.data.id);});
+  tg.append('circle').attr('r',8);tg.append('text').attr('dy','0.35em');tg.append('path').attr('class','pm');
+  ne.append('title');
+  ne.filter(function(d){return d.depth>0;}).call(dragB);
+  var nu=ne.merge(node);
+  nu.classed('msel',function(d){return msel.has(d.data.id);}).classed('hit',function(d){return hits.has(d.data.id);}).classed('sel',function(d){return d.data.id===selId;});
+  nu.transition().duration(dur).attr('transform',function(d){return 'translate('+d.y+','+d.x+') scale(1)';});
+  nu.select('rect.box').attr('width',function(d){return d.w;}).attr('stroke',function(d){return d.data.id===selId?'#FFFFFF':d.color;});
+  nu.select('text.lbl').text(function(d){return lblText(d);}).classed('has-link',function(d){return d.data.links.length>0;}).classed('root',function(d){return d.depth===0;}).classed('done',function(d){for(var p=d.parent;p;p=p.parent){if(/^(\d+\.\s*)?done$/i.test(String(p.data.name).trim()))return true;}return false;});   // anything inside a Done box is struck through
+  nu.select('a.lnk').style('display',function(d){return ext(d)?null:'none';}).attr('href',function(d){return firstUrl(d.data)||null;}).attr('transform',function(d){return 'translate('+(d.left?-(BTN/2+3):(d.w+BTN/2+3))+',0)';}).select('circle').attr('stroke',function(d){return d.color;});
+  nu.select('g.tog').style('display',function(d){return hasKids(d.data)?null:'none';}).attr('transform',function(d){var e=ext(d);return 'translate('+(d.left?-(BTN/2+2+e):(d.w+BTN/2+2+e))+',0)';});
+  nu.select('g.tog circle').attr('stroke',function(d){return d.color;});
+  nu.select('g.tog text').text(function(d){return openIds.has(d.data.id)?'−':'+';});
+  nu.select('g.tog path.pm').attr('d',function(d){return openIds.has(d.data.id)?'M-4 0H4':'M-4 0H4M0 -4V4';});
+  nu.classed('isanim',function(d){return isAnim(d.data);}).classed('isdoc',function(d){return isDoc(d.data);});nu.select('text.cl').text(function(d){return isAnim(d.data)?'▶':isDoc(d.data)?'📄':'✻';}).classed('anim',function(d){return isAnim(d.data);}).classed('doc',function(d){return isDoc(d.data);}).attr('x',function(d){return d.w-19;}).style('display',function(d){return (isCl(d.data)||isAnim(d.data)||isDoc(d.data))?null:'none';});
+  nu.select('text.ac').text(function(d){var k=isAnim(d.data)?0:animCount(d.data);return k?'▶ '+k:'';}).attr('x',function(d){var cl=(isCl(d.data)||isAnim(d.data)||isDoc(d.data))?20:0;return d.w-cl-acW(d.data)+2;}).style('display',function(d){return acW(d.data)?null:'none';});
+  nu.select('title').text(function(d){return d.data.desc||d.data.name;});
+  node.exit().transition().duration(dur).attr('transform',function(d){var p=d.parent&&nodeById(d.parent.data.id),b=p?outPt(p):{x:d.y,y:d.x};return 'translate('+b.x+','+b.y+') scale(0.05)';}).style('opacity',0).remove();
+  function sx(d){return {x:d.x,y:d.y+d.w+BTN+2+ext(d)};}
+  var diag=d3.linkHorizontal().x(function(d){return d.y;}).y(function(d){return d.x;});
+  var link=g.selectAll('path.link').data(links,function(d){return d.target.data.id;});
+  var le=link.enter().insert('path','g').attr('class','link').attr('d',function(d){var b=dur?bornAt(d.target):(d.target.left?{x:d.target.y+d.target.w,y:d.target.x}:{x:d.target.y,y:d.target.x});var o={x:b.y,y:b.x};return diag({source:o,target:o});});
+  le.merge(link).attr('stroke',function(d){return d.target.color;}).transition().duration(dur).attr('d',function(d){if(d.target.left){var s=d.source.depth===0?{x:d.source.x,y:d.source.y}:{x:d.source.x,y:d.source.y-BTN-2-ext(d.source)};return diag({source:s,target:{x:d.target.x,y:d.target.y+d.target.w}});}return diag({source:sx(d.source),target:{x:d.target.x,y:d.target.y}});});
+  link.exit().remove();
+  prevPos={};nodes.forEach(function(d){prevPos[d.data.id]={x:d.x,y:d.y};});
+  birth=null;drawAdds();
+}
+function hasKids(x){return x.children&&x.children.length>0;}
+/* 19.12.2026: closing a box (−) also closes every box inside it, so a later + opens it with everything inside closed */
+function toggle(id){var opening=!openIds.has(id);if(!opening){if(id!==data.id){openIds.delete(id);var f=findNode(id);if(f)(function w(x){(x.children||[]).forEach(function(c){openIds.delete(c.id);w(c);});})(f.node);}}else openIds.add(id);render(id);schedule(2500);setTimeout(function(){if(opening)fitBranch(id);else centerOn(id);},40);}
+/* 29.11.2026: after + the view shows the whole branch that opened (the box and everything now open under it); after − the box stays in the middle of the screen at the same zoom */
+function nodeBox(n){var e=ext(n)+(hasKids(n.data)?BTN+6:0);return n.left?{l:n.y-e,r:n.y+n.w,t:n.x-16,b:n.x+16}:{l:n.y,r:n.y+n.w+e,t:n.x-16,b:n.x+16};}
+function fitBranch(id){var n=nodeById(id);if(!n)return;MROT=0;var a={l:1e9,r:-1e9,t:1e9,b:-1e9};n.descendants().forEach(function(c){if(c.__blk&&n.__blk&&c.__blk!==n.__blk)return;   /* 29.11.2026: only this box's own tree, never the separate trees (Plans, Actions) */var q=nodeBox(c);a.l=Math.min(a.l,q.l);a.r=Math.max(a.r,q.r);a.t=Math.min(a.t,q.t);a.b=Math.max(a.b,q.b);});
+  var m=document.getElementById('map'),w=m.clientWidth,h=m.clientHeight,s=Math.max(0.2,Math.min(1.2,0.9*w/((a.r-a.l)||1),0.9*h/((a.b-a.t)||1)));
+  svg.transition().duration(400).call(zoom.transform,d3.zoomIdentity.translate(w/2-(a.l+a.r)/2*s,h/2-(a.t+a.b)/2*s).scale(s));}
+function centerOn(id){var n=nodeById(id);if(!n)return;MROT=0;var q=nodeBox(n),t=d3.zoomTransform(svg.node()),m=document.getElementById('map'),w=m.clientWidth,h=m.clientHeight,s=t.k;
+  svg.transition().duration(350).call(zoom.transform,d3.zoomIdentity.translate(w/2-(q.l+q.r)/2*s,h/2-(q.t+q.b)/2*s).scale(s));}
+function keepInView(id){
+  var d=root.descendants().find(function(n){return n.data.id===id;});if(!d||!d.children)return;
+  var t=d3.zoomTransform(svg.node()),m=document.getElementById('map'),W=m.clientWidth,H=m.clientHeight;
+  var xs=d.children.map(function(c){return c.y+c.w+BTN+4;}),ys=d.children.map(function(c){return c.x;});
+  var right=t.applyX(Math.max.apply(null,xs)),top=t.applyY(Math.min.apply(null,ys)-16),bottom=t.applyY(Math.max.apply(null,ys)+16),left=t.applyX(d.y);
+  var dx=0,dy=0;if(right>W-12)dx=Math.max(W-12-right,12-left);
+  if(bottom-top<H){if(top<12)dy=12-top;else if(bottom>H-12)dy=H-12-bottom;}
+  if(dx||dy)svg.transition().duration(300).call(zoom.translateBy,dx/t.k,dy/t.k);
+}
+function renameNow(id){selId=id;editing=false;confirmDel=false;render();showCard();startInline(id);}
+var inl=null;
+function startInline(id){
+  endInline(true);if(ro())return;var d=nodeById(id),f=findNode(id);if(!d||!f)return;
+  var t=d3.zoomTransform(svg.node()),k=t.k,old=f.node.name,el=document.createElement('input');
+  el.id='inl';el.value=old;el.setAttribute('aria-label','Box name');
+  el.style.left=t.applyX(d.y)+'px';el.style.top=t.applyY(d.x-14)+'px';el.style.height=(28*k)+'px';el.style.fontSize=(13*k)+'px';el.style.padding='0 '+(9*k)+'px';if(d.depth===0)el.style.fontWeight='700';
+  function size(){el.style.width=(Math.max(d.w,tw(el.value||' ',d.depth===0)+36)*k)+'px';}
+  size();document.getElementById('map').appendChild(el);el.focus();el.select();inl={el:el,id:id,old:old};
+  el.addEventListener('input',size);
+  el.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();endInline(true);}else if(e.key==='Escape'){e.preventDefault();endInline(false);}});
+  el.addEventListener('blur',function(){endInline(true);});
+  el.addEventListener('pointerdown',function(e){e.stopPropagation();});
+}
+function endInline(save){
+  if(!inl)return;var x=inl;inl=null;var f=findNode(x.id);
+  if(f){var v=x.el.value.trim();f.node.name=save?(v||'Untitled'):x.old;if(f.node.name!==x.old)markDirty();}
+  x.el.remove();render();if(selId===x.id&&!document.getElementById('card').hidden)showCard();
+}
+function delNode(f){var p=f.parent;p.children.splice(p.children.indexOf(f.node),1);selId=null;editing=false;confirmDel=false;document.getElementById('card').hidden=true;markDirty();render(p.id);}
+function select(id){selId=id;editing=false;confirmDel=false;showCard();render();}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+function showCard(){
+  var card=document.getElementById('card');var f=selId&&findNode(selId);if(!f){card.hidden=true;return;}
+  var x=f.node,h='<button type="button" class="x" id="cx" aria-label="Close">×</button>';
+  if(!editing){
+    h+='<h2>'+esc(x.name)+'</h2><p>'+esc(x.desc||(hasKids(x)?'Folder with '+x.children.length+' items.':''))+'</p><div>';
+    x.links.forEach(function(l){var j=jumpId(l);h+=j?'<a href="#" data-jump="'+esc(j)+'">↪ '+esc(l.label)+'</a>':'<a href="'+esc(l.url)+'" target="_blank" rel="noopener">'+esc(l.label)+' ↗</a>';});
+    h+='</div>';
+    /* 19.12.2026: close every box inside this one; the box stays open, so its children show, all closed */
+    if(f.parent)h+='<div class="row"><button type="button" id="b-focus" title="Show only this box and what is inside it">'+(FOCUS===x.id?'In focus':'Focus')+'</button></div>';
+    if(hasKids(x))h+='<div class="row"><button type="button" id="b-exp" title="Open every box inside this one, all levels">Open children</button><button type="button" id="b-coll" title="Close every box inside this one, all levels">Close children</button></div>';
+    if(!ro())h+='<div class="row"><button type="button" class="ico" id="b-edit" title="Edit: name, description and links" aria-label="Edit">'+ICO_PEN+'</button>'+(f.parent?'<button type="button" class="danger'+(confirmDel?'':' ico')+'" id="b-vdel" title="Delete" aria-label="Delete">'+(confirmDel?'Yes, delete it':ICO_BIN)+'</button>':'')+'</div>'+(confirmDel&&f.parent?'<div class="confirm">This deletes "'+esc(x.name)+'"'+(hasKids(x)?' and everything under it':'')+'. Press "Yes, delete it" to confirm.</div>':'');
+  }else{
+    h+='<h2>Edit</h2><div class="ed"><label for="e-name">Name</label><input id="e-name" value="'+esc(x.name)+'"><label for="e-desc">Description</label><textarea id="e-desc">'+esc(x.desc||'')+'</textarea><label>Links (label and address)</label><div id="e-links">';
+    x.links.forEach(function(l,i){h+='<div class="lk"><input id="e-ll'+i+'" value="'+esc(l.label)+'" aria-label="Link label"><input id="e-lu'+i+'" value="'+esc(l.url)+'" aria-label="Link address"><button type="button" data-rm="'+i+'" aria-label="Remove link">×</button></div>';});
+    h+='</div><div class="row"><button type="button" id="b-addlink">+ Add link</button></div><div class="row"><button type="button" class="primary" id="b-done">Done</button>';
+    if(f.parent)h+='<button type="button" id="b-up">Move up</button><button type="button" id="b-down">Move down</button><button type="button" class="danger'+(confirmDel?'':' ico')+'" id="b-del" title="Delete" aria-label="Delete">'+(confirmDel?'Yes, delete it':ICO_BIN)+'</button>';
+    h+='</div>'+(confirmDel?'<div class="confirm">This deletes "'+esc(x.name)+'"'+(hasKids(x)?' and everything under it':'')+'. Press "Yes, delete it" to confirm.</div>':'')+'</div>';
+  }
+  card.innerHTML=h;card.hidden=false;
+  on('cx',function(){selId=null;editing=false;card.hidden=true;render();});
+  card.querySelectorAll('[data-jump]').forEach(function(a){a.onclick=function(e){e.preventDefault();jumpTo(a.getAttribute('data-jump'));};});
+  on('b-add',function(){addChild(selId);});
+  on('b-focus',function(){FOCUS=x.id;openIds.add(x.id);render(x.id);setTimeout(function(){fitBranch(x.id);},60);});
+  on('b-exp',function(){(function w(n){if(hasKids(n))openIds.add(n.id);(n.children||[]).forEach(w);})(x);render(x.id);schedule(2500);setTimeout(function(){fitBranch(x.id);},40);});
+  on('b-coll',function(){openIds.add(x.id);(function w(n){(n.children||[]).forEach(function(c){openIds.delete(c.id);w(c);});})(x);render(x.id);schedule(2500);setTimeout(function(){fitBranch(x.id);},40);});
+  on('b-edit',function(){editing=true;showCard();var en=document.getElementById('e-name');if(en){en.focus();en.select();}});
+  on('b-ren',function(){renameNow(selId);});
+  on('b-vdel',function(){if(!confirmDel){confirmDel=true;showCard();return;}delNode(f);});
+  if(editing&&ro()){editing=false;showCard();return;}
+  if(editing){
+    var sync=function(){x.name=val('e-name')||'Untitled';x.desc=val('e-desc');x.links=x.links.map(function(l,i){return {label:val('e-ll'+i)||'Link',url:val('e-lu'+i)};});markDirty();render();};
+    ['e-name','e-desc'].forEach(function(i){document.getElementById(i).addEventListener('input',sync);});
+    x.links.forEach(function(l,i){['e-ll'+i,'e-lu'+i].forEach(function(k){document.getElementById(k).addEventListener('input',sync);});});
+    card.querySelectorAll('[data-rm]').forEach(function(b){b.onclick=function(){x.links.splice(+b.getAttribute('data-rm'),1);markDirty();showCard();render();};});
+    on('b-addlink',function(){x.links.push({label:'Open',url:'https://'});markDirty();showCard();});
+    on('b-done',function(){editing=false;confirmDel=false;showCard();});
+    on('b-up',function(){move(-1);});on('b-down',function(){move(1);});
+    on('b-del',function(){if(!confirmDel){confirmDel=true;showCard();return;}delNode(f);});
+  }
+}
+function on(id,fn){var e=document.getElementById(id);if(e)e.onclick=fn;}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():'';}
+function move(dir){var f=findNode(selId),arr=f.parent.children,i=arr.indexOf(f.node),j=i+dir;if(j<0||j>=arr.length)return;arr.splice(i,1);arr.splice(j,0,f.node);markDirty();render();}
+function addChild(pid){var f=findNode(pid);var c={id:newId(),name:'New item',desc:'',links:[],children:[]};f.node.children=f.node.children||[];f.node.children.push(c);openIds.add(pid);selId=c.id;editing=false;confirmDel=false;markDirty();render(pid);showCard();setTimeout(function(){startInline(c.id);},420);}
+/* 30.11.2026: boxes whose names start with a number ("3. Office") are renumbered by their place among the numbered boxes on the same level, after any change (e.g. moving a box). Actions copies (x:) are left alone. */
+function renumberAll(){var ch=false,re=/^(\d+)\.\s+/;(function w(x){var k=x.children||[],n=0;k.forEach(function(c){if(String(c.id).indexOf('x:')===0||!re.test(c.name||''))return;n++;var nm=(c.name||'').replace(re,n+'. ');if(nm!==c.name){c.name=nm;ch=true;}});k.forEach(w);})(data);return ch;}
+function markDirty(){if(readOnly)return;renumberAll();schedule(2500);}
+function setStatus(t,c){var s=document.getElementById('status');var k=c==='dirty'?'dirty':(!t||t==='All changes saved')?'ok':'bad';s.className='dot '+k;s.title=t||'All changes saved';s.setAttribute('aria-label',s.title);}
+function pageSource(){
+  var st=document.getElementById('st').textContent,main=document.getElementById('main').textContent;
+  var json=JSON.stringify(data).replace(/</g,'\\u003c');
+  var reset=':root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}';
+  var E='</'+'script>';
+  return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>'+reset+'</style></head><body>'+
+    '<title>Mind Map</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n<style id="st">'+st+'</style>\n<div id="app"></div>\n<script id="mapdata" type="application/json">'+json+E+'\n<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js">'+E+'\n<script id="main">'+main+E+'\n</body></html>';
+}
+var artifactApi=null;
+claude.use('artifact').then(function(a){artifactApi=a;if(!a){readOnly=true;setStatus('View only: changes cannot be saved here.');syncMode();render();showCard();}}).catch(function(){});
+var saveTimer=null,saving=false,again=false;
+/* Undo: keep up to 50 earlier versions of the map (zoom position not included) */
+var undoStack=[],lastSnap=null,undoing=false;
+function snapNow(){try{return JSON.stringify(data,function(k,v){return k==='view'?undefined:v;});}catch(e){return null;}}
+function updUndo(){var b=document.getElementById('undo');if(b)b.disabled=ro()||!undoStack.length;}
+function trackUndo(){if(undoing)return;var s=snapNow();if(s===null)return;if(lastSnap!==null&&s!==lastSnap){undoStack.push(lastSnap);if(undoStack.length>50)undoStack.shift();}lastSnap=s;updUndo();}
+function doUndo(){if(ro()||!undoStack.length)return;if(inl)endInline(false);var prev=undoStack.pop(),v=data.view;
+  undoing=true;var o=JSON.parse(prev);Object.keys(data).forEach(function(k){delete data[k];});Object.assign(data,o);if(v)data.view=v;
+  lastSnap=prev;msel.clear();if(selId&&!findNode(selId))selId=null;document.getElementById('card').hidden=true;
+  syncMode();render();schedule(2500);undoing=false;updUndo();}
+function schedule(ms){if(readOnly||!booted)return;lastEditT=Date.now();trackUndo();dirty=true;setStatus('Saving soon…','dirty');clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,ms);}
+function snapshot(){data.open=Array.from(EMBOPEN||openIds);data.savedAt=Date.now();return data;}
+function saveNow(){
+  clearTimeout(saveTimer);saveTimer=null;
+  if(!artifactApi){if(artifactApi===null&&readOnly)setStatus('View only: changes cannot be saved here.');return;}
+  if(saving){again=true;return;}
+  saving=true;setStatus('Saving…','dirty');snapshot();
+  try{sessionStorage.setItem('docsmap-pending',JSON.stringify(data));}catch(e){}
+  artifactApi.publish({'data/map.json':{content:JSON.stringify(data),contentType:'application/json'}}).then(function(){
+    saving=false;dirty=false;setStatus('All changes saved');try{sessionStorage.removeItem('docsmap-pending');}catch(e){}
+    if(again){again=false;schedule(1500);}
+  }).catch(function(err){
+    saving=false;var c=err&&err.code;
+    if(c==='capability_disabled'||c==='read_only_path'){
+      artifactApi.publish(pageSource()).then(function(){setStatus('All changes saved');}).catch(function(e2){fail(e2&&e2.code);});
+      return;}
+    fail(c);
+  });
+}
+function fail(c){
+  if(c==='conflict'){setStatus('A newer version was saved elsewhere. The page is reloading to it.');}
+  else if(c==='not_writer'||c==='not_granted'||c==='not_declared'||c==='consent_required'||c==='capability_removed'){readOnly=true;dirty=false;setStatus('View only: you cannot save changes to this page.');render();showCard();}
+  else if(c==='rate_limited'){setStatus('Saving paused for a moment. It will try again.','dirty');schedule(20000);}
+  else{setStatus('Could not save just now. It will try again.','dirty');schedule(8000);}
+}
+window.addEventListener('beforeunload',function(e){if(dirty){saveNow();e.preventDefault();e.returnValue='';}});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&dirty)saveNow();});
+document.getElementById('open').onclick=function(){(function w(x){if(hasKids(x))openIds.add(x.id);(x.children||[]).forEach(w);})(data);render();fit();schedule(2500);};
+document.getElementById('close').onclick=function(){openIds=new Set([data.id]);render();fit();schedule(2500);};
+document.getElementById('fit').onclick=function(){fit();};
+document.getElementById('unfocus').onclick=function(){var id=FOCUS;FOCUS=null;render(id);setTimeout(function(){if(id)centerOn(id);else fit();},60);};
+function syncMode(){var m=document.getElementById('mode');m.textContent=isFree()?'Layout: Free form':'Layout: Auto';m.classList.toggle('on',isFree());document.getElementById('tidy').hidden=!isFree()||readOnly;}
+document.getElementById('mode').onclick=function(){if(ro())return;if(isFree())sortByScreen();data.layout=isFree()?'auto':'free';syncMode();markDirty();render(data.id);};
+/* Align: standard place and line length for every box (free boxes like a day keep their place) */
+document.getElementById('align').onclick=function(){if(ro())return;sortByScreen();/* 19.12.2026: first keep the order you see on screen, so Align never puts a moved box back in its old place */(function w(x){(x.children||[]).forEach(function(c){if(!c.free)delete c.off;w(c);});})(data);markDirty();render(data.id);};
+/* + Free box: a new box with no parent, placed in the middle of the screen; its position is saved */
+document.getElementById('addfree').onclick=function(){if(ro())return;var id=newId(),nd={id:id,name:'New box',desc:'',links:[],free:true,children:[]};
+  data.children=data.children||[];data.children.push(nd);var dg=dragging;dragging=true;render();dragging=dg;
+  var n2=nodeById(id),m=document.getElementById('svg'),t=d3.zoomTransform(m),c=t.invert([m.clientWidth/2,m.clientHeight/2]);
+  if(n2)nd.off={h:c[0]-n2.w/2-n2.y,v:c[1]-n2.x};selId=id;markDirty();render();setTimeout(function(){startInline(id);},60);};
+/* 19.12.2026: sort the boxes you can see by their place on screen (top to bottom); a box not drawn keeps its slot, so one hidden box no longer stops the sort */
+function screenOrder(k,pos){var vis=k.filter(function(c){return pos[c.id]!=null;});if(vis.length<2)return k;
+  var sorted=vis.map(function(c,i){return [c,i];}).sort(function(a,b){return (pos[a[0].id]-pos[b[0].id])||(a[1]-b[1]);}).map(function(p){return p[0];});
+  var j=0;return k.map(function(c){return pos[c.id]!=null?sorted[j++]:c;});}
+/* keep the order you see on screen (top to bottom) under every parent */
+function sortByScreen(){var pos={};if(root)root.descendants().forEach(function(n){pos[n.data.id]=n.x;});
+  (function w(x){var k=x.children||[];if(k.length>1)x.children=screenOrder(k,pos);(x.children||[]).forEach(w);})(data);}
+/* Tidy up: keep the order you see on screen (top to bottom), then remove the free offsets so all boxes get even spacing */
+document.getElementById('tidy').onclick=function(){if(ro())return;var pos={},keepFree={};if(root)root.descendants().forEach(function(n){pos[n.data.id]=n.x;if(n.data.free)keepFree[n.data.id]={x:n.y,y:n.x};});
+  (function w(x){var k=x.children||[];if(k.length>1)x.children=screenOrder(k,pos);
+    delete x.off;k=x.children||[];k.forEach(w);})(data);
+  /* free boxes (no parent) stay exactly where they are on screen */
+  var dg=dragging;dragging=true;render();dragging=dg;Object.keys(keepFree).forEach(function(id){var n2=nodeById(id),f=findNode(id);if(n2&&f)f.node.off={h:keepFree[id].x-n2.y,v:keepFree[id].y-n2.x};});
+  markDirty();render(data.id);};
+syncMode();
+/* 29.11.2026: search a box by its NAME (not inside docs). Found boxes turn gold, their branches open, and the view moves to them. Clearing the search brings back the branches that were open before. */
+var preSearch=null;
+document.getElementById('qbtn').onclick=function(){var i=document.getElementById('q');i.focus();i.select();};
+document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='Escape'){this.value='';this.dispatchEvent(new Event('input'));}});
+document.getElementById('q').addEventListener('input',function(){
+  var q=this.value.trim().toLowerCase(),qn=document.getElementById('qn');hits.clear();
+  if(!q){qn.textContent='';if(preSearch){openIds=preSearch;preSearch=null;}render();return;}
+  if(!preSearch)preSearch=new Set(openIds);
+  openIds=new Set([data.id]);
+  (function w(x,anc){if(String(x.name||'').toLowerCase().indexOf(q)>=0){hits.add(x.id);anc.forEach(function(a){openIds.add(a);});}(x.children||[]).forEach(function(c){w(c,anc.concat([x.id]));});})(data,[]);
+  qn.textContent=hits.size?(hits.size===1?'1 box found':hits.size+' boxes found'):'nothing found';
+  render();fitHits();
+});
+function fitHits(){var ns=root.descendants().filter(function(n){return hits.has(n.data.id);});if(!ns.length){fit();return;}MROT=0;
+  var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;ns.forEach(function(n){x0=Math.min(x0,n.y);x1=Math.max(x1,n.y+n.w+40);y0=Math.min(y0,n.x-20);y1=Math.max(y1,n.x+20);});
+  var m=document.getElementById('map'),w=m.clientWidth,h=m.clientHeight,s=Math.max(0.3,Math.min(1.2,0.85*w/(x1-x0||1),0.85*h/(y1-y0||1)));
+  svg.transition().duration(350).call(zoom.transform,d3.zoomIdentity.translate(w/2-(x0+x1)/2*s,h/2-(y0+y1)/2*s).scale(s));}
+/* ===== 29.11.2026: command box. Type or speak (🎤) what the map should do, e.g. "close Mummy", "open Plans and Monday", "close everything except Fixtures". The page asks Claude, and Claude uses the small tools below to open, close and show boxes. ===== */
+var sampleApi=null,dictApi=null,cmdBusy=false,listening=false,cmdAbort=null;
+function cmdSay(t){document.getElementById('cmdst').textContent=t||'';}
+function ancIds(id){var out=null;(function w(x,anc){if(x.id===id){out=anc;return true;}return (x.children||[]).some(function(c){return w(c,anc.concat([x.id]));});})(data,[]);return out||[];}
+function findBoxes(q){q=String(q||'').toLowerCase().replace(/^\s*\d+\.\s*/,'').trim();var words=q.split(/\s+/).filter(Boolean),res=[];
+  (function w(x,anc){var nm=String(x.name||''),hay=(anc.join(' ')+' '+nm).toLowerCase();if(words.length&&words.every(function(k){return hay.indexOf(k)>=0;})&&nm.toLowerCase().indexOf(words[words.length-1])>=0)res.push({id:x.id,name:nm,path:anc.concat([nm]).join(' › '),open:openIds.has(x.id),hasChildren:hasKids(x)});(x.children||[]).forEach(function(c){w(c,anc.concat([String(x.name||'')]));});})(data,[]);
+  return res.slice(0,25);}
+function showBoxes(ids,only){render();setTimeout(function(){var ns=root.descendants().filter(function(n){return ids.indexOf(n.data.id)>=0;});if(!ns.length)return;var a={l:1e9,r:-1e9,t:1e9,b:-1e9};ns.forEach(function(n){(only?[n]:n.descendants()).forEach(function(c){if(c.__blk&&n.__blk&&c.__blk!==n.__blk)return;var q=nodeBox(c);a.l=Math.min(a.l,q.l);a.r=Math.max(a.r,q.r);a.t=Math.min(a.t,q.t);a.b=Math.max(a.b,q.b);});});MROT=0;
+  var m=document.getElementById('map'),w=m.clientWidth,h=m.clientHeight,s=Math.max(0.2,Math.min(1.2,0.9*w/((a.r-a.l)||1),0.9*h/((a.b-a.t)||1)));svg.transition().duration(400).call(zoom.transform,d3.zoomIdentity.translate(w/2-(a.l+a.r)/2*s,h/2-(a.t+a.b)/2*s).scale(s));},40);}
+var CMD_TOOLS=[
+ {name:'find_boxes',description:'Find boxes in the mind map by (part of) their name. Returns id, name, full path, whether it is open, and whether it has children. Always call this first to get the ids.',inputSchema:{type:'object',properties:{name:{type:'string'}},required:['name']},execute:function(i){return {matches:findBoxes(i.name)};}},
+ {name:'open_boxes',description:'Open (expand) the given boxes and all boxes above them, so they become visible.',inputSchema:{type:'object',properties:{ids:{type:'array',items:{type:'string'}}},required:['ids']},execute:function(i){var ok=[];(i.ids||[]).forEach(function(id){if(!findNode(id))return;ancIds(id).forEach(function(a){openIds.add(a);});openIds.add(id);ok.push(id);});showBoxes(ok);schedule(2500);return {opened:ok.length};}},
+ {name:'close_boxes',description:'Close (collapse) the given boxes.',inputSchema:{type:'object',properties:{ids:{type:'array',items:{type:'string'}}},required:['ids']},execute:function(i){var ok=[];(i.ids||[]).forEach(function(id){if(id!==data.id&&openIds.has(id)){openIds.delete(id);ok.push(id);}});render();if(ok[0])setTimeout(function(){centerOn(ok[0]);},40);schedule(2500);return {closed:ok.length};}},
+ {name:'close_all_except',description:'Close every box except the given boxes and the boxes above them. Pass an empty list to close everything.',inputSchema:{type:'object',properties:{ids:{type:'array',items:{type:'string'}}},required:['ids']},execute:function(i){var keep=new Set([data.id]);(i.ids||[]).forEach(function(id){if(!findNode(id))return;ancIds(id).forEach(function(a){keep.add(a);});keep.add(id);});openIds=keep;showBoxes((i.ids||[]).length?i.ids:[data.id]);schedule(2500);return {open:keep.size};}},
+ {name:'open_all',description:'Open every box in the whole map.',inputSchema:{type:'object',properties:{}},execute:function(){(function w(x){if(hasKids(x))openIds.add(x.id);(x.children||[]).forEach(w);})(data);render();fit();schedule(2500);return {ok:true};}},
+ {name:'show_boxes',description:'Move and zoom the view so the given boxes (and what is open under them) fit on the screen. Does not open or close anything. Set only=true to fit just these boxes themselves, without what is open under them.',inputSchema:{type:'object',properties:{ids:{type:'array',items:{type:'string'}},only:{type:'boolean'}},required:['ids']},execute:function(i){showBoxes(i.ids||[],!!i.only);return {ok:true};}}];
+function runCmd(){var el=document.getElementById('cmd'),t=el.value.trim();if(!t||cmdBusy)return;if(!sampleApi){cmdSay('Asking Claude is not available here.');return;}
+  cmdBusy=true;cmdSay('Working on it…');document.getElementById('cmdgo').disabled=true;cmdAbort=new AbortController();
+  var prompt='You control a mind map page of boxes in a tree. The user gave this command, in English, Hindi or a mix: "'+t.replace(/"/g,'\'')+'".\nRules: use the tools to do it. Always call find_boxes first to get ids; box names may start with a number like "2. Mummy" and you should ignore that number when searching. If several boxes match, choose the most likely one and say which one you chose. Words like expand / kholo / plus mean open; collapse / band karo / minus mean close. Do only what was asked. When done, answer with ONE short sentence in simple English saying what you did, or what you could not find.';
+  sampleApi(prompt,{tools:CMD_TOOLS,modelTier:'quick',cache:false,signal:cmdAbort.signal}).then(function(r){cmdSay((r&&r.text||'Done.').trim().slice(0,220));el.value='';})
+   .catch(function(e){var c=e&&e.code;cmdSay(c==='not_granted'?'Claude is not allowed to help on this page.':c==='rate_limited'?'Too many requests just now. Try again in a minute.':'That did not work. Please try again.');})
+   .then(function(){cmdBusy=false;document.getElementById('cmdgo').disabled=false;});}
+document.getElementById('cmdgo').onclick=runCmd;
+document.getElementById('cmd').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();runCmd();}});
+claude.use('sample').then(function(s){sampleApi=s;if(!s){document.getElementById('cmdwrap').hidden=true;}}).catch(function(){});
+claude.use('dictation').then(function(d){dictApi=d;if(!d)return;var mic=document.getElementById('cmdmic');mic.hidden=false;
+  d.onPartial(function(p){cmdSay('…'+p.text);});
+  d.onFinal(function(f){var el=document.getElementById('cmd');el.value=(el.value+' '+f.text).trim();cmdSay('');});
+  d.onState(function(s){var was=listening;listening=s.state==='listening';mic.style.borderColor=listening?'#FAC775':'';mic.style.color=listening?'#FAC775':'';mic.setAttribute('aria-pressed',listening?'true':'false');
+    if(was&&!listening&&document.getElementById('cmd').value.trim())runCmd();});
+  mic.onclick=function(){if(listening){d.stop().catch(function(){});return;}d.start().catch(function(e){var c=e&&e.code;cmdSay(c==='not_granted'?'The microphone is not allowed. You can still type.':'The microphone did not start. You can still type.');});};}).catch(function(){});
+/* 29.11.2026: when a change comes in from the sheet (for example from a voice chat), the view does not jump. The box nearest the middle of the screen stays exactly where it is on the screen (or, if it is now hidden, the nearest open box above it). */
+/* 29.11.2026: tab "Map View" of the sheet: A2 = a box Id or name, B2 = the time. When B2 gets a new time (from the last 10 minutes), the map opens that box once and zooms so its whole branch fits on the screen. A voice chat can use this to change my view. */
+var lastViewStamp=null;try{lastViewStamp=localStorage.getItem('mm-viewstamp');}catch(e){}
+/* 29.11.2026: fast signal. Cell E2 of "Map View" = the time of the last change made from outside (for example by a voice chat). The map reads this small tab every 3 seconds; when E2 changes, it reads the Map and Actions tabs at once. */
+var lastChg=null;try{lastChg=localStorage.getItem('mm-chgstamp');}catch(e){}
+function pullView(){if(!mcpApi||dragging||inl||selecting)return;gsx('get_values',{range:"'Map View'!A2:E2"}).then(function(r){var v=pv(r)[0]||[],q=String(v[0]||'').trim(),st=String(v[1]||'').trim(),chg=String(v[4]||'').trim();
+  if(chg&&chg!==lastChg){var first=lastChg===null;lastChg=chg;try{localStorage.setItem('mm-chgstamp',chg);}catch(e){}if(!first&&Date.now()-lastPullT>1500){lastPullT=Date.now();pullActions();if(!dirty&&!saving&&!inl&&!dragging)pullMap();}}
+  if(EMB||!q||!st||st===lastViewStamp)return;lastViewStamp=st;try{localStorage.setItem('mm-viewstamp',st);}catch(e){}
+  var t=parseStamp(st);if(!t||t<Date.now()-10*60*1000)return;
+  /* 29.11.2026: A2 may hold several boxes, separated by ; (Ids or names). D2 = how to zoom: empty or "branch" = the boxes and what is open under them; "boxes" = only the boxes themselves; "children" = open the boxes and zoom to their next level. */
+  var mode=String(v[3]||'').trim().toLowerCase(),ids=[];q.split(/\s*[;|]\s*/).forEach(function(p){if(!p)return;var id=findNode(p)?p:((findBoxes(p)[0]||{}).id);if(id&&ids.indexOf(id)<0)ids.push(id);});if(!ids.length)return;
+  ids.forEach(function(id){ancIds(id).forEach(function(a){openIds.add(a);});if(mode!=='boxes')openIds.add(id);});
+  var targets=ids;if(mode==='children'){targets=[];ids.forEach(function(id){var f=findNode(id);((f&&f.node.children)||[]).forEach(function(c){targets.push(c.id);});});if(!targets.length)targets=ids;}
+  showBoxes(targets,mode==='boxes'||mode==='children');schedule(2500);}).catch(function(){});}
+setInterval(function(){if(!document.hidden)pullView();},3000);
+/* 29.11.2026 (Amit's idea): every second the map asks Google Drive only for the sheet's "last changed" time, which does not read the content and uses Drive's much bigger limit.
+   Only when that time changes does it read the sheet (Map tab, Actions tab, Map View tab). Changes the map saved itself are skipped. The 30-second check stays as a fallback. */
+var lastMod=null,ownSaveT=0,driveBusy=false,driveFails=0,lastPullT=0,driveTimer=null;
+function modOf(r){var p=r&&r.payload,m=null;if(typeof p==='string'){try{p=JSON.parse(p);}catch(e){var x=p.match(/modifiedTime\"?\s*[:=]\s*\"?([0-9T:.\-Z+]+)/);return x?x[1]:null;}}
+  if(p){m=p.modifiedTime||(p.file&&p.file.modifiedTime)||(p.content&&p.content.modifiedTime)||null;if(!m){var s=JSON.stringify(p),y=s.match(/modifiedTime\"\s*:\s*\"([^\"]+)/);if(y)m=y[1];}}return m;}
+function watchDrive(){if(!mcpApi||driveBusy||document.hidden)return;driveBusy=true;
+  mcpApi.callTool('Google Drive','get_file_metadata',{fileId:ASHEET},{cache:false}).then(function(r){driveFails=0;var m=modOf(r);if(!m)return;
+    if(lastMod===null){lastMod=m;return;}if(m===lastMod)return;lastMod=m;
+    var t=Date.parse(m);if(t&&Math.abs(t-ownSaveT)<2500)return;   // our own save: nothing new to read
+    if(Date.now()-lastPullT<2000)return;lastPullT=Date.now();
+    pullView();pullActions();if(!dirty&&!saving&&!inl&&!dragging)pullMap();})
+  .catch(function(){if(++driveFails>=5&&driveTimer){clearInterval(driveTimer);driveTimer=null;}})
+  .then(function(){driveBusy=false;});}
+/* Tested 29.11.2026: Drive's "last changed" time for a Google Sheet updates only after more than a minute, so it cannot give a 1-second update. Kept switched off; the Map View signal below is used instead. */
+function keepView(fn){var t=d3.zoomTransform(svg.node()),m=document.getElementById('map'),cx=t.invertX(m.clientWidth/2),cy=t.invertY(m.clientHeight/2),best=null,bd=1e18;
+  if(root)root.descendants().forEach(function(n){var d=Math.pow(n.y+n.w/2-cx,2)+Math.pow(n.x-cy,2);if(d<bd){bd=d;best=n;}});
+  var chain=best?best.ancestors().map(function(a){return {id:a.data.id,sx:t.applyX(a.y),sy:t.applyY(a.x)};}):[];
+  fn();
+  for(var i=0;i<chain.length;i++){var n2=nodeById(chain[i].id);if(n2){var dx=chain[i].sx-t.applyX(n2.y),dy=chain[i].sy-t.applyY(n2.x);if(Math.abs(dx)>0.5||Math.abs(dy)>0.5)svg.call(zoom.translateBy,dx/t.k,dy/t.k);break;}}}
+function fit(){MROT=0;
+  var b=g.node().getBBox(),m=document.getElementById('map'),w=m.clientWidth,h=m.clientHeight;
+  var s=Math.max(0.35,Math.min(1,0.9*w/(b.width||1),0.9*h/(b.height||1)));
+  svg.transition().duration(300).call(zoom.transform,d3.zoomIdentity.translate(w/2-(b.x+b.width/2)*s,h/2-(b.y+b.height/2)*s).scale(s));
+}
+
+/* ===== Actions: the "Actions" node mirrors the Actions tab of the Topic Timers Log sheet (the same list My Day Timeline uses).
+   Pull: every 30 s the node's children are rebuilt from the sheet. Push: when you edit inside Actions here, the change is written to the sheet first, then the map is saved.
+   Backup: after every save the whole map is written to the Map tab of the same sheet. ===== */
+var ASHEET='1A5SK022xNWLdiZCvPYzypmNj08DdwxDrlRY_y39XVeE',mcpApi=null,ACT=[],actLoaded=false,actBusy=false,pulledIds={};
+function gsx(t,a){return mcpApi.callTool('Google Sheets',t,Object.assign({spreadsheetId:ASHEET},a),{cache:false});}
+function pv(r){var p=r&&r.payload;if(typeof p==='string'){try{p=JSON.parse(p);}catch(e){}}return (p&&p.values)||(p&&p.content&&p.content.values)||[];}
+function actNode(){var a=findNode('n142');if(a)return a.node;return (data.children||[]).find(function(x){return x.name==='Actions';})||null;}
+if(!data.migActions){var an0=actNode();if(an0)an0.children=(an0.children||[]).filter(function(c){return c.id!=='n132';});data.migActions=1;}   // the old Office Actions branch now lives in the sheet
+function sid(n){return String(n.id).indexOf('x:')===0?String(n.id).slice(2):null;}
+function today(){var d=new Date();return (d.getDate()<10?'0':'')+d.getDate()+'.'+(d.getMonth()<9?'0':'')+(d.getMonth()+1)+'.'+d.getFullYear();}
+function pullActions(){if(!mcpApi||actBusy||dirty||saving||inl)return Promise.resolve();actBusy=true;
+  return gsx('get_values',{range:'Actions!A1:H600'}).then(function(r){ACT=[];pulledIds={};
+    pv(r).forEach(function(v,i){if(!i||!v||!v[0]||!v[2])return;var a={row:i+1,id:String(v[0]).trim(),parent:String(v[1]||'').trim(),name:String(v[2]).trim(),type:/^cat/i.test(v[3])?'category':'action',status:String(v[4]||'open').trim().toLowerCase()||'open',order:parseFloat(v[7])||0};ACT.push(a);if(a.status==='open')pulledIds[a.id]=1;});
+    actLoaded=true;if(dirty||inl)return;var an=actNode();if(!an)return;
+    var old={};(function w(x){(x.children||[]).forEach(function(c){old[c.id]=c;w(c);});})(an);
+    /* 30.11.2026: a synced box outside the Actions branch (e.g. under Monday) whose row in the Actions tab is no longer "open" (done/removed) is taken off the map, so a change made in the sheet wins */
+    var gone={},cut=false;ACT.forEach(function(a){if(a.status!=='open')gone[a.id]=1;});
+    (function wc(x){if(!x.children||x===an)return;x.children=x.children.filter(function(c){if(c===an)return true;var q=sid(c);if(q&&gone[q]&&(c.children||[]).every(function(k){return sid(k);})){cut=true;return false;}return true;});x.children.forEach(wc);})(data);
+    if(cut){keepView(render);markDirty();}
+    var outside={};(function wo(x){(x.children||[]).forEach(function(c){if(c===an)return;var q=sid(c);if(q)outside[q]=1;wo(c);});})(data);
+    function kidsOf(pid){return ACT.filter(function(a){return a.parent===pid&&a.status==='open'&&!outside[a.id];}).sort(function(a,b){return (a.type===b.type?0:a.type==='category'?-1:1)||a.order-b.order;});}
+    var sig=function(L){return JSON.stringify(L,function(k,v){return k==='off'?undefined:v;});};
+    var before=sig(an.children||[]),fresh=[];   /* 21.11.2026: take the signature BEFORE rebuilding, because mk() reuses and changes the old boxes in place */
+    function mk(a){var id='x:'+a.id,isNew=!old[id],n=old[id]||{id:id,desc:'',links:[],children:[]};n.name=a.name;n.children=kidsOf(a.id).map(mk);if(isNew&&n.children.length)fresh.push(id);return n;}
+    var local=(an.children||[]).filter(function(c){return !sid(c);}),next=kidsOf('').map(mk).concat(local);
+    if(sig(next)!==before){an.children=next;fresh.forEach(function(id){openIds.add(id);});   /* new groups from the sheet open at once, and their parents too */
+      (function op(x,path){(x.children||[]).forEach(function(c){var p=path.concat([c.id]);if(fresh.indexOf(c.id)>=0)p.forEach(function(q){openIds.add(q);});op(c,p);});})(an,[an.id]);
+      keepView(render);/* sheet changed from outside: start undo history fresh so undo never removes those actions */undoStack=[];lastSnap=snapNow();updUndo();}
+  }).catch(function(){}).then(function(){actBusy=false;});}
+function pushActions(){var an=actNode();if(!mcpApi||!actLoaded||!an)return Promise.resolve();actBusy=true;
+  var byId={},seen={},adds=[],ups=[],k=0;ACT.forEach(function(a){byId[a.id]=a;});
+  (function w(x,pid){(x.children||[]).forEach(function(c,i){var s=sid(c),cat=c.children&&c.children.length>0;
+      if(!s){var oldId=c.id;s='a.'+Date.now().toString(36)+(k++);c.id='x:'+s;if(openIds.has(oldId)){openIds.delete(oldId);openIds.add(c.id);}if(selId===oldId)selId=c.id;
+        adds.push([s,pid,c.name,cat?'category':'action','open','',today(),String(i+1)]);}
+      else{seen[s]=1;var a=byId[s];if(a){if(a.name!==c.name)ups.push({range:'Actions!C'+a.row,values:[[c.name]]});if(a.parent!==pid)ups.push({range:'Actions!B'+a.row,values:[[pid]]});
+        if(cat&&a.type!=='category')ups.push({range:'Actions!D'+a.row,values:[['category']]});if(a.status!=='open'){ups.push({range:'Actions!E'+a.row+':F'+a.row,values:[['open','']]});a.status='open';}}}
+      w(c,s);});})(an,'');
+  /* synced boxes outside the Actions branch (e.g. a detached "Monday"): keep them open in the sheet, parent 'map' for the top one */
+  (function w2(x,psid){(x.children||[]).forEach(function(c){if(c===an)return;var s=sid(c);
+      if(s){seen[s]=1;var a=byId[s],pid=psid||'map';if(a){if(a.parent!==pid)ups.push({range:'Actions!B'+a.row,values:[[pid]]});if(a.name!==c.name)ups.push({range:'Actions!C'+a.row,values:[[c.name]]});
+        if(a.status!=='open'){ups.push({range:'Actions!E'+a.row+':F'+a.row,values:[['open','']]});a.status='open';}a.parent=pid;}}
+      w2(c,s||null);});})(data,null);
+  Object.keys(pulledIds).forEach(function(id){if(!seen[id]&&byId[id])ups.push({range:'Actions!E'+byId[id].row,values:[['removed']]});});   // deleted here: hidden everywhere, the row stays as history
+  return Promise.all(ups.map(function(u){return gsx('update_values',u);})).then(function(){return adds.length?gsx('append_values',{range:'Actions!A1',values:adds}):null;})
+    .catch(function(){setStatus('Could not write the Actions change to the sheet. It will try again.','dirty');}).then(function(){actBusy=false;setTimeout(pullActions,1500);});}
+/* ---- Two-way sync of the whole map with the Map tab (A Id, B Parent, C Name, D Description, E Links, F Off H, G Off V, H Open, I Order, J Free, K Updated).
+   The Actions branch (n142, x: ids) is written here only as a copy; the Actions tab stays its source. ---- */
+var mapBase=null,mapBusy=false,mapUpd={},mapSheet={},lastEditT=0,mapOpen={};
+function nowStamp(){var d=new Date(),p=function(n){return (n<10?'0':'')+n;};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());}
+function parseStamp(s){s=String(s||'').trim();var m=s.match(/^(\d{4})-(\d\d?)-(\d\d?)[ T](\d\d?):(\d\d)(?::(\d\d))?/);if(m)return new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)).getTime();
+  m=s.match(/^(\d\d?)\.(\d\d?)\.(\d{4})[ ,]+(\d\d?):(\d\d)(?::(\d\d))?/);if(m)return new Date(+m[3],m[2]-1,+m[1],+m[4],+m[5],+(m[6]||0)).getTime();return 0;}
+function rowOf(x,pid,i){return [x.id,pid,x.name||'',x.desc||'',JSON.stringify(x.links||[]),x.off?String(Math.round(x.off.h||0)):'',x.off?String(Math.round(x.off.v||0)):'',(EMBOPEN||openIds).has(x.id)?'yes':'',String(i),x.free?'yes':''];}
+function rowSig(r){var L=r[4]||'[]';try{L=JSON.stringify(JSON.parse(L));}catch(e){}
+  return [r[1]||'',r[2]||'',r[3]||'',L,r[5]===''||r[5]==null?'':String(Math.round(+r[5])),r[6]===''||r[6]==null?'':String(Math.round(+r[6])),/^y/i.test(r[7]||'')?'yes':'',String(parseInt(r[8])||0),/^y/i.test(r[9]||'')?'yes':''].join('␟');}
+function localRows(){var out={};(function w(x,pid,i){out[x.id]=rowOf(x,pid,i);(x.children||[]).forEach(function(c,j){w(c,x.id,j+1);});})(data,'',0);return out;}
+function skipId(id){if(!id||id===data.id||id==='n142'||String(id).indexOf('x:')===0)return true;var an=actNode();if(!an)return false;var hit=false;(function w(x){(x.children||[]).forEach(function(c){if(c.id===id)hit=true;else if(!hit)w(c);});})(an);return hit;}
+function parseLinks(s){s=String(s||'').trim();if(!s)return [];try{var L=JSON.parse(s);if(Array.isArray(L))return L.filter(function(l){return l&&l.url;}).map(function(l){return {label:String(l.label||l.url),url:String(l.url)};});}catch(e){}
+  return s.split(/\s+/).filter(function(u){return /^https?:\/\//.test(u);}).map(function(u){return {label:u,url:u};});}
+/* read the Map tab, apply what changed there since the map last wrote it; resolves true when something changed here */
+function pullMap(){if(!mcpApi||mapBusy)return Promise.resolve(false);mapBusy=true;
+  return gsx('get_values',{range:'Map!A1:K2000'}).then(function(r){var vals=pv(r),sheet={},order=[];
+    vals.forEach(function(v,i){if(!i||!v||!v[0])return;var id=String(v[0]).trim();var row=[id].concat([1,2,3,4,5,6,7,8,9].map(function(k){return String(v[k]==null?'':v[k]).trim();}));sheet[id]=row;mapUpd[id]=String(v[10]||'').trim();order.push(id);});
+    mapSheet={};order.forEach(function(id){mapSheet[id]=rowSig(sheet[id]);});if(data.webRoot&&sheet[data.id]){var r0=sheet[data.id];data.name=r0[2]||data.name;data.desc=r0[3]||'';data.links=parseLinks(r0[4]);delete data.webRoot;}
+    if(dirty||saving||inl||dragging)return 'busy';         // someone is editing here: try again later
+    if(order.length<5)return false;                       // empty or broken tab: never act on it
+    if(!data.mapSyncV){data.mapSyncV=1;return false;}     // first run of this version: only write
+    /* 30.11.2026: open/closed (column H) changed in the sheet since the last read always wins, even when this page changed other things or the row's Updated time was not set */
+    var openChg=false;order.forEach(function(id){var so=/^y/i.test(sheet[id][7]);var OI=EMBOPEN||openIds;if(mapOpen[id]!==undefined&&mapOpen[id]!==so&&findNode(id)&&OI.has(id)!==so){if(so)OI.add(id);else OI.delete(id);if(!EMBOPEN)openChg=true;}mapOpen[id]=so;});
+    var loc=localRows(),changed=[],baseless=!mapBase;
+    order.forEach(function(id){if(skipId(id))return;var s=rowSig(sheet[id]);if(loc[id]&&rowSig(loc[id])===s)return;
+      var ext;if(baseless)ext=!loc[id]||parseStamp(mapUpd[id])>(data.savedAt||0);   /* 21.11.2026: a box that exists only in the sheet is always taken in, so a fresh page never wipes it with its backup */
+      else{ext=mapBase[id]!==s;if(ext&&loc[id]&&mapBase[id]&&rowSig(loc[id])!==mapBase[id]){var t=parseStamp(mapUpd[id]);ext=!t||t>lastEditT;}}   // changed on both sides: newest wins
+      if(ext)changed.push(id);});
+    if(baseless)mapBase=Object.assign({},mapSheet);
+    var gone=[];if(!baseless)Object.keys(mapBase).forEach(function(id){if(!sheet[id]&&loc[id]&&!skipId(id)&&rowSig(loc[id])===mapBase[id])gone.push(id);});
+    if(gone.length>10||order.length<Object.keys(mapBase||{}).length*0.6)gone=[];   // looks like a broken tab, not deletions
+    if(!changed.length&&!gone.length){if(openChg){var dg0=dragging;dragging=true;keepView(render);dragging=dg0;schedule(400);return true;}return false;}
+    gone.forEach(function(id){var f=findNode(id);if(!f||!f.parent)return;var sib=f.parent.children,i=sib.indexOf(f.node);sib.splice.apply(sib,[i,1].concat(f.node.children||[]));openIds.delete(id);});
+    var touched={};
+    changed.forEach(function(id){var r=sheet[id],f=findNode(id),n=f?f.node:{id:id,name:'',desc:'',links:[],children:[]};
+      n.name=r[2]||n.name||'New box';n.desc=r[3];n.links=parseLinks(r[4]);
+      if(r[5]!==''&&r[6]!==''&&!isNaN(+r[5])&&!isNaN(+r[6]))n.off={h:+r[5],v:+r[6]};else delete n.off;
+      var pid=r[1],pf=pid?findNode(pid):null;
+      if(pf&&(pf.node===n||(pid!==data.id&&skipId(pid))||(f&&findNode(pid,n))))pf=null;   // unknown parent, an Actions box, or its own child: becomes a free box
+      var orphan=!pf;if(!pf)pf={node:data};n.free=orphan||/^y/i.test(r[9]);if(!n.free)delete n.free;
+      if(f&&f.parent!==pf.node){var s2=f.parent.children;s2.splice(s2.indexOf(n),1);f=null;}
+      if(!f){pf.node.children=pf.node.children||[];pf.node.children.push(n);}
+      n.__ord=parseInt(r[8])||9999;touched[pf.node.id]=pf.node;
+      var OI2=EMBOPEN||openIds;if(/^y/i.test(r[7]))OI2.add(id);else if(OI2.has(id)&&mapBase&&mapBase[id])OI2.delete(id);
+      openIds.add(pf.node.id);var m=String(id).match(/^n(\d+)$/);if(m&&+m[1]>maxId)maxId=+m[1];});
+    Object.keys(touched).forEach(function(k){var p=touched[k];p.children.forEach(function(c,i){if(c.__ord==null)c.__ord=i+1.5;});
+      p.children.sort(function(a,b){return a.__ord-b.__ord;});p.children.forEach(function(c){delete c.__ord;});});
+    changed.forEach(function(id){mapBase[id]=mapSheet[id];});gone.forEach(function(id){delete mapBase[id];});   // the sheet's version is taken in now
+    var dg=dragging;dragging=true;keepView(render);dragging=dg;undoStack=[];lastSnap=snapNow();updUndo();
+    setStatus('Changes from the sheet added','dirty');schedule(400);return true;
+  }).catch(function(){return 'error';}).then(function(x){mapBusy=false;return x;});}
+function backupMap(){if(!mcpApi)return;pullMap().then(function(applied){if(applied!==false)return;   // true: a save follows; 'busy' or 'error': never overwrite the sheet without a good read
+      // true: a save follows; 'busy': the next save writes   // the save that follows writes the merged map
+    var rows=[['Id','Parent','Name','Description','Links','Off H','Off V','Open','Order','Free','Updated']],base={},stamp=nowStamp();
+    (function w(x,pid,i){var r=rowOf(x,pid,i),s=rowSig(r);base[x.id]=s;var u=(mapSheet[x.id]===s&&mapUpd[x.id])?mapUpd[x.id]:stamp;mapUpd[x.id]=u;rows.push(r.concat([u]));(x.children||[]).forEach(function(c,j){w(c,x.id,j+1);});})(data,'',0);
+    for(var e=0;e<40;e++)rows.push(['','','','','','','','','','','']);   // clears rows left over from a bigger map
+    mapBusy=true;return gsx('update_values',{range:'Map!A1:K'+rows.length,values:rows}).then(function(){mapBase=base;mapSheet=base;ownSaveT=Date.now();}).catch(function(){}).then(function(){mapBusy=false;});});}
+var saveNow0=saveNow;saveNow=function(){if(saving){again=true;return;}clearTimeout(saveTimer);saveTimer=null;pushActions().then(function(){saveNow0();setTimeout(backupMap,1200);});};
+claude.use('mcp').then(function(m){mcpApi=m;if(m)pullActions();}).catch(function(){});
+setInterval(function(){if(document.hidden)return;pullActions();if(!dirty&&!saving&&!inl&&!dragging)setTimeout(pullMap,4000);},30000);
+claude.use('mcp').then(function(m){if(m)setTimeout(function(){if(!dirty&&!saving&&!inl&&!dragging)pullMap();},6000);}).catch(function(){});
+function checkRemote(){if(dirty||saving||inl||dragging)return;   // a newer map was published elsewhere (for example by Claude): load it instead of saving over it
+  fetch('data/map.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(f){if(f&&(f.savedAt||0)>(data.savedAt||0)+1000&&!dirty&&!saving){try{sessionStorage.removeItem('docsmap-pending');}catch(e){}location.reload();}});}
+setInterval(function(){if(!document.hidden)checkRemote();},20000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){checkRemote();pullActions();setTimeout(function(){if(!dirty&&!saving&&!inl&&!dragging)pullMap();},3000);}});
+lastSnap=snapNow();document.getElementById('undo').onclick=doUndo;
+/* Refresh button (19.11.2026): load the newest map and the newest sheet data now, instead of waiting for the automatic check */
+document.getElementById('refresh').onclick=function(){var btn=this;
+  if(dirty||saving){setStatus('Saving your last change first. Press Refresh again in a few seconds.','dirty');if(!saving)saveNow();return;}
+  btn.disabled=true;setStatus('Loading the newest data…','dirty');
+  fetch('data/map.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(f){
+    if(f&&(f.savedAt||0)>(data.savedAt||0)&&!dirty&&!saving){try{sessionStorage.removeItem('docsmap-pending');}catch(e){}location.reload();return;}
+    return Promise.resolve(mcpApi?pullActions():null).then(function(){return (mcpApi&&!dirty&&!inl&&!dragging)?pullMap():null;}).then(function(){btn.disabled=false;if(!dirty)setStatus('All changes saved');});
+  });};
+document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&(e.key==='z'||e.key==='Z')){var t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;e.preventDefault();doUndo();}});
+render();if(!data.freeAbs){var keepF={};root.descendants().forEach(function(n){if(n.data.free&&n.parent&&!n.parent.parent)keepF[n.data.id]={x:n.y,y:n.x};});data.freeAbs=true;
+  Object.keys(keepF).forEach(function(id){var f=findNode(id);if(f)f.node.off={h:keepF[id].x-root.y,v:keepF[id].y-root.x};});render();}lastSnap=snapNow();
+
+/* ===== Map kit (Animation Template rules 14 to 17): lock, free mode, Auto align (snap), Align, Undo, two-finger turning ===== */
+function snapRing(R,ang,others,cx,cy){cx=cx||0;cy=cy||0;const dA=1.5/R;for(let i=0;i<5000;i++){const a=ang+(i%2?1:-1)*Math.ceil(i/2)*dA,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
+  if(others.every(o=>Math.hypot(o[0]-x,o[1]-y)>=o[2]))return [x,y];}return [cx+R*Math.cos(ang),cy+R*Math.sin(ang)];}
+const ICO_LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+      ICO_FREE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>';
+function lockButton(key,onChange){const b=document.getElementById('lock');let L=true;try{L=localStorage.getItem(key+'-lock')!=='0';}catch(e){}
+  const show=()=>{b.innerHTML=L?ICO_LOCK:ICO_FREE;b.setAttribute('aria-pressed',L?'true':'false');const t=L?'Layout locked. Tap to unlock (free mode).':'Free mode: drag a node. Tap to lock.';b.title=t;b.setAttribute('aria-label',t);document.body.classList.toggle('freemode',!L);};
+  b.onclick=()=>{L=!L;try{localStorage.setItem(key+'-lock',L?'1':'0');}catch(e){}show();if(onChange)onChange(L);};show();return ()=>L;}
+/* two fingers: turn the map like a plate; Shift + scroll on a computer */
+function turnKit(el,onTurn){let a0=null;const ang=t=>Math.atan2(t[1].clientY-t[0].clientY,t[1].clientX-t[0].clientX);
+  el.addEventListener('touchstart',e=>{a0=e.touches.length===2?ang(e.touches):null;},{passive:true,capture:true});
+  el.addEventListener('touchmove',e=>{if(!TURN.on||e.touches.length!==2||a0==null)return;const a=ang(e.touches);let d=a-a0;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;a0=a;if(Math.abs(d)<0.5)onTurn(d);},{passive:true,capture:true});
+  el.addEventListener('touchend',e=>{if(e.touches.length<2)a0=null;},{passive:true,capture:true});
+  /* Safari on a Mac trackpad and on iPad also sends rotation gestures; use them only when no touch events come */
+  let g0=null,lastT=0;el.addEventListener('touchmove',()=>{lastT=Date.now();},{passive:true,capture:true});
+  el.addEventListener('gesturestart',e=>{if(!TURN.on)return;e.preventDefault();g0=e.rotation||0;},{capture:true});
+  el.addEventListener('gesturechange',e=>{if(!TURN.on||g0==null)return;e.preventDefault();const d=((e.rotation||0)-g0)*Math.PI/180;g0=e.rotation||0;if(Date.now()-lastT>400)onTurn(d);},{capture:true});
+  el.addEventListener('gestureend',()=>{g0=null;},{capture:true});
+  TURN.cb=onTurn;
+  el.addEventListener('wheel',e=>{if(!e.shiftKey||!TURN.on)return;e.preventDefault();e.stopImmediatePropagation();onTurn((e.deltaY||e.deltaX)*0.003);},{passive:false,capture:true});}
+const rot=(v,a)=>[v[0]*Math.cos(a)-v[1]*Math.sin(a),v[0]*Math.sin(a)+v[1]*Math.cos(a)];
+/* Turn button (rule 17): turning with two fingers or Shift + scroll works only when Turn is on (gold) */
+const TURN={on:false};(function(){const b=document.getElementById('turn');if(!b)return;try{TURN.on=localStorage.getItem('map-turn')==='1';}catch(e){}
+  const show=()=>{b.setAttribute('aria-pressed',TURN.on?'true':'false');b.textContent=TURN.on?'Rotate: on':'Rotate: off';b.title=TURN.on?'Two fingers (or Shift + scroll) rotate the map. Tap to stop rotating.':'Rotating is off. Tap to allow rotating with two fingers.';};
+  const L=document.getElementById('rotl'),R=document.getElementById('rotr'),sh=()=>{if(L)L.hidden=!TURN.on;if(R)R.hidden=!TURN.on;};
+  if(L)L.onclick=()=>{if(TURN.cb)TURN.cb(-Math.PI/12);};if(R)R.onclick=()=>{if(TURN.cb)TURN.cb(Math.PI/12);};
+  b.onclick=()=>{TURN.on=!TURN.on;try{localStorage.setItem('map-turn',TURN.on?'1':'0');}catch(e){}show();sh();};show();sh();})();
+
+
+/* lock (Animation Template rule 15): locked = boxes cannot be dragged; Layout: Auto = every box snaps to its place, Free form = boxes stay where dropped */
+var mmLocked=lockButton('mind-map',function(){confirmDel=false;if(inl)endInline(true);if(ro())editing=false;render();if(selId&&!document.getElementById('card').hidden)showCard();syncLockUI();});syncLockUI();render();
+/* two fingers (or Shift + scroll): turn the whole map like a plate; Center turns it back straight */
+turnKit(document.getElementById('map'),function(d){var t=d3.zoomTransform(svg.node()),m=document.getElementById('map');if(!MROT)MPIV=t.invert([m.clientWidth/2,m.clientHeight/2]);MROT+=d*180/Math.PI;g.attr('transform',t+rotStr());});
+/* 22 Dec 2026: opened inside a My Focus Wheel card (embed input {open:"<box id>"}): every box is closed except the way down to that box and the box itself, and the view fits its branch.
+   Opening, closing and zooming here are not saved, so the main map keeps its own open boxes and view. Edits to boxes are saved as usual. */
+function embFocus(id){var f=findNode(id);if(!f)return;if(!EMBOPEN)EMBOPEN=new Set(openIds);EMB=id;openIds.clear();openIds.add(data.id);(ancIds(id)||[]).forEach(function(a){openIds.add(a);});openIds.add(id);
+  selId=null;msel.clear();document.getElementById('card').hidden=true;document.body.classList.add('embedded');var dg=dragging;dragging=true;render();dragging=dg;setTimeout(function(){fitBranch(id);},120);}
+try{if(window.claude&&claude.use)claude.use('embed').then(function(em){if(!em)return;var i=em.input&&em.input();if(i&&i.open)embFocus(String(i.open));
+  if(em.onInput)em.onInput(function(v){if(v&&v.open)embFocus(String(v.open));});}).catch(function(){});}catch(e){}
+requestAnimationFrame(function(){if(EMB){setTimeout(function(){booted=true;},200);return;}if(data.view&&data.view.k){svg.call(zoom.transform,d3.zoomIdentity.translate(data.view.x,data.view.y).scale(data.view.k));}else fit();setTimeout(function(){booted=true;},200);});
+}
+(function(){
+  var embedded=JSON.parse(document.getElementById('mapdata').textContent);
+  var pending=null;try{pending=JSON.parse(sessionStorage.getItem('docsmap-pending')||'null');}catch(e){}
+  function pick(list){var best=null;list.forEach(function(d){if(d&&d.id&&(!best||(d.savedAt||0)>(best.savedAt||0)))best=d;});return best;}
+  var done=false;function go(f){if(done)return;done=true;boot(pick([embedded,f,pending])||embedded);}
+  setTimeout(function(){go(null);},4000);
+  fetch('data/map.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(go);
+})();
+</script>
+<script>{try{const MM="F2zsK5eecqDhPJTo33TXjY";if(!document.getElementById("cl-nav")){const hasR=!!document.getElementById("reloadbtn"),hasM=true||[...document.querySelectorAll("a[href]")].some(a=>a.href.indexOf(MM)>=0);const d=document.createElement("div");d.id="cl-nav";d.style.cssText="position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:max(6px,env(safe-area-inset-right,0px));z-index:2147483000;display:flex;gap:4px;font:600 12px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";const st="display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:999px;border:1px solid rgba(250,199,117,.65);background:rgba(18,18,18,.88);color:#FAC775;text-decoration:none;cursor:pointer;font:inherit;box-shadow:0 2px 8px rgba(0,0,0,.35)";if(!hasM){const a=document.createElement("a");a.href="https://claude.ai/artifact/"+MM;a.target="_blank";a.rel="noopener";a.textContent="⌂ Mind Map";a.title="Open my main Mind Map";a.style.cssText=st;d.appendChild(a);}if(!hasR){const b=document.createElement("button");b.type="button";b.textContent="↻";b.title="Reload: load the newest version of this page";b.setAttribute("aria-label","Reload the page");b.style.cssText=st;b.addEventListener("click",()=>{try{location.reload();}catch(e){location.href=location.href;}});d.appendChild(b);}if(d.children.length)document.body.appendChild(d);}}catch(e){}}</script>
+
+<style id="appmenu-css">nav.apps.has-menu>a{display:none!important}
+.appmenu{display:inline-block;margin-right:8px;flex:0 0 auto}
+.appmenu>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(250,199,117,.6);background:#161616;color:#FAC775;font:600 13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;white-space:nowrap}
+.appmenu>summary::-webkit-details-marker{display:none}
+.appmenu .amenu{position:fixed;z-index:99999;background:#1C1C1E;border:1px solid #3A3A3C;border-radius:12px;padding:6px;min-width:230px;max-height:70vh;overflow:auto;box-shadow:0 10px 30px #000b}
+.appmenu .amenu a,.appmenu .amenu span{display:block;padding:9px 12px;border-radius:8px;color:#F2F2F2;text-decoration:none;font:500 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;white-space:nowrap}
+.appmenu .amenu a:hover{background:#2C2C2E;color:#FAC775}
+.appmenu .amenu span{color:#7D7D7D}
+.appmenu .amenu .grp{padding:8px 12px 2px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8A8A8A}</style>
+<script id="appmenu-js">(function(){
+var A=[["Start",[["Mind Map","F2zsK5eecqDhPJTo33TXjY"],["My Artifacts","3te3irdyHvMbS3hfmUbCvC"],["My Maps","FiMDbMqRZVxS41NMXc6m5r"]]],
+["Time",[["My Topic Timers","USEu5EDgP5miE3fkA6LYdF"],["My Day Timeline","8PJFnKokb5ftFkXva4kndc"],["My Month Calendar","XjQBFBJ5fdukKSCXmBNXXi"],["My Week Planner","Q4gsC5kdQhjPXxR7qDqQB9"],["My Daily Flow","8LvdoTCtQUhnLb1M1v6ULM"],["My Productive Time","2VzZx8LnLucMkCj1X4KCr6"],["My Focus Map","36dWhuXFUJ2vLSA7HeqLds"]]],
+["Timelines",[["My Timelines","RibZgX6tNAtgodYkwVzAxK"],["My Learning Timeline","T17ixFtN6r4J7QuEUhJLNj"]]],
+["Ideas and money",[["My Core Ideas","UqRQ1wWuGDxCjGPawENx4t"],["Playwright Map","95RCDr3mzMAzRP3HA3y3ok"],["My Savings Board","42CQko3yko3bzBAYZ16Rtq"]]]];
+var SHEET='1A5SK022xNWLdiZCvPYzypmNj08DdwxDrlRY_y39XVeE';
+try{var c0=JSON.parse(localStorage.getItem('appmenu-list')||'null');if(c0&&c0.length)A=c0;}catch(e){}
+function cur(nav){var h=nav.querySelector('h1');return(((h&&h.textContent)||document.title||'').trim().toLowerCase());}
+function fill(m,c,d){m.innerHTML='';A.forEach(function(g){var gh=document.createElement('div');gh.className='grp';gh.textContent=g[0];m.appendChild(gh);
+ g[1].forEach(function(x){var el;if(x[0].toLowerCase()===c){el=document.createElement('span');el.textContent='\u2713 '+x[0];}else{el=document.createElement('a');el.href='https://claude.ai/artifact/'+x[1];el.target='_blank';el.rel='noopener';el.textContent=x[0];el.onclick=function(){d.open=false;};}m.appendChild(el);});});}
+function build(nav){if(nav.getAttribute('data-menu'))return;nav.setAttribute('data-menu','1');nav.classList.add('has-menu');
+ var c=cur(nav),d=document.createElement('details');d.className='appmenu';var s=document.createElement('summary');s.textContent='\u2630 My apps \u25BE';d.appendChild(s);
+ var m=document.createElement('div');m.className='amenu';fill(m,c,d);d.appendChild(m);d._fill=function(){fill(m,c,d);};
+ d.addEventListener('toggle',function(){if(!d.open)return;var r=s.getBoundingClientRect();m.style.top=(r.bottom+4)+'px';m.style.left=Math.max(6,Math.min(r.left,innerWidth-250))+'px';});
+ nav.insertBefore(d,nav.firstChild);}
+function run(){var n=document.querySelectorAll('nav.apps');for(var i=0;i<n.length;i++)build(n[i]);}
+document.addEventListener('click',function(e){var ds=document.querySelectorAll('details.appmenu[open]');for(var i=0;i<ds.length;i++)if(!ds[i].contains(e.target))ds[i].open=false;},true);
+run();try{new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
+/* one shared list: the "Apps Menu" tab of the Topic Timers Log sheet */
+try{if(window.claude&&claude.use)claude.use('mcp').then(function(G){if(!G)return;return G.callTool('Google Sheets','get_values',{spreadsheetId:SHEET,range:"'Apps Menu'!A2:C100"},{cache:false}).then(function(r){var p=r&&r.payload;if(typeof p==='string'){try{p=JSON.parse(p);}catch(e){}}var v=(p&&p.values)||[];var L=[],ix={};
+ v.forEach(function(row){var g=String(row[0]||'').trim(),n=String(row[1]||'').trim(),id=String(row[2]||'').trim().replace(/^.*artifact\//,'');if(!n||!/^[A-Za-z0-9]{10,40}$/.test(id))return;if(!(g in ix)){ix[g]=L.length;L.push([g||'Apps',[]]);}L[ix[g]][1].push([n,id]);});
+ if(!L.length)return;A=L;try{localStorage.setItem('appmenu-list',JSON.stringify(L));}catch(e){}var ds=document.querySelectorAll('details.appmenu');for(var i=0;i<ds.length;i++)if(ds[i]._fill)ds[i]._fill();});}).catch(function(){});}catch(e){}
+})();</script>
+
+</body></html>
