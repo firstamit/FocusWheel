@@ -715,7 +715,8 @@ function pushActions(){var an=actNode();if(!mcpApi||!actLoaded||!an)return Promi
       if(s){seen[s]=1;var a=byId[s],pid=psid||'map';if(a){if(a.parent!==pid)ups.push({range:'Actions!B'+a.row,values:[[pid]]});if(a.name!==c.name)ups.push({range:'Actions!C'+a.row,values:[[c.name]]});
         if(a.status!=='open'){ups.push({range:'Actions!E'+a.row+':F'+a.row,values:[['open','']]});a.status='open';}a.parent=pid;}}
       w2(c,s||null);});})(data,null);
-  Object.keys(pulledIds).forEach(function(id){if(!seen[id]&&byId[id])ups.push({range:'Actions!E'+byId[id].row,values:[['removed']]});});   // deleted here: hidden everywhere, the row stays as history
+  var outAct=function(a){var g={};while(a&&!g[a.id]){g[a.id]=1;if(a.parent==='map')return true;a=byId[a.parent];}return false;};
+  Object.keys(pulledIds).forEach(function(id){if(!seen[id]&&byId[id]&&!outAct(byId[id]))ups.push({range:'Actions!E'+byId[id].row,values:[['removed']]});});   // deleted here: hidden everywhere, the row stays as history
   return Promise.all(ups.map(function(u){return gsx('update_values',u);})).then(function(){return adds.length?gsx('append_values',{range:'Actions!A1',values:adds}):null;})
     .catch(function(){setStatus('Could not write the Actions change to the sheet. It will try again.','dirty');}).then(function(){actBusy=false;setTimeout(pullActions,1500);});}
 /* ---- Two-way sync of the whole map with the Map tab (A Id, B Parent, C Name, D Description, E Links, F Off H, G Off V, H Open, I Order, J Free, K Updated).
@@ -728,14 +729,15 @@ function rowOf(x,pid,i){return [x.id,pid,x.name||'',x.desc||'',JSON.stringify(x.
 function rowSig(r){var L=r[4]||'[]';try{L=JSON.stringify(JSON.parse(L));}catch(e){}
   return [r[1]||'',r[2]||'',r[3]||'',L,r[5]===''||r[5]==null?'':String(Math.round(+r[5])),r[6]===''||r[6]==null?'':String(Math.round(+r[6])),/^y/i.test(r[7]||'')?'yes':'',String(parseInt(r[8])||0),/^y/i.test(r[9]||'')?'yes':''].join('␟');}
 function localRows(){var out={};(function w(x,pid,i){out[x.id]=rowOf(x,pid,i);(x.children||[]).forEach(function(c,j){w(c,x.id,j+1);});})(data,'',0);return out;}
-function skipId(id){if(!id||id===data.id||id==='n142'||String(id).indexOf('x:')===0)return true;var an=actNode();if(!an)return false;var hit=false;(function w(x){(x.children||[]).forEach(function(c){if(c.id===id)hit=true;else if(!hit)w(c);});})(an);return hit;}
+function webInActs(id){var P=window.__mmPar||{},seen={};while(id&&!seen[id]){seen[id]=1;if(id==='n142')return true;if(String(id).indexOf('x:')!==0)return false;id=P[id];}return true;}
+function skipId(id){if(!id||id===data.id||id==='n142'||(String(id).indexOf('x:')===0&&webInActs(id)))return true;var an=actNode();if(!an)return false;var hit=false;(function w(x){(x.children||[]).forEach(function(c){if(c.id===id)hit=true;else if(!hit)w(c);});})(an);return hit;}
 function parseLinks(s){s=String(s||'').trim();if(!s)return [];try{var L=JSON.parse(s);if(Array.isArray(L))return L.filter(function(l){return l&&l.url;}).map(function(l){return {label:String(l.label||l.url),url:String(l.url)};});}catch(e){}
   return s.split(/\s+/).filter(function(u){return /^https?:\/\//.test(u);}).map(function(u){return {label:u,url:u};});}
 /* read the Map tab, apply what changed there since the map last wrote it; resolves true when something changed here */
 function pullMap(){if(!mcpApi||mapBusy)return Promise.resolve(false);mapBusy=true;
   return gsx('get_values',{range:'Map!A1:K2000'}).then(function(r){var vals=pv(r),sheet={},order=[];
     vals.forEach(function(v,i){if(!i||!v||!v[0])return;var id=String(v[0]).trim();var row=[id].concat([1,2,3,4,5,6,7,8,9].map(function(k){return String(v[k]==null?'':v[k]).trim();}));sheet[id]=row;mapUpd[id]=String(v[10]||'').trim();order.push(id);});
-    mapSheet={};order.forEach(function(id){mapSheet[id]=rowSig(sheet[id]);});if(data.webRoot&&sheet[data.id]){var r0=sheet[data.id];data.name=r0[2]||data.name;data.desc=r0[3]||'';data.links=parseLinks(r0[4]);delete data.webRoot;}
+    mapSheet={};order.forEach(function(id){mapSheet[id]=rowSig(sheet[id]);});window.__mmPar={};order.forEach(function(id){__mmPar[id]=sheet[id][1];});if(data.webRoot&&sheet[data.id]){var r0=sheet[data.id];data.name=r0[2]||data.name;data.desc=r0[3]||'';data.links=parseLinks(r0[4]);delete data.webRoot;}
     if(dirty||saving||inl||dragging)return 'busy';         // someone is editing here: try again later
     if(order.length<5)return false;                       // empty or broken tab: never act on it
     if(!data.mapSyncV){data.mapSyncV=1;return false;}     // first run of this version: only write
