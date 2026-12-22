@@ -197,7 +197,7 @@ function animCount(x){var k=0;(x.children||[]).forEach(function(c){if(isAnim(c))
 function acW(x){var k=isAnim(x)?0:animCount(x);return k?String(k).length*8+22:0;}
 function baseName(n){return String(n||'').replace(/^\d+\.\s+/,'');}
 function lblText(d){var J=(d.data.links||[]).some(jumpId)?'↪ ':'';return J+lblText0(d);}
-function lblText0(d){var p=d.parent;if(!p||!p.parent||d.data.free)return d.data.name;   // every child box below a main section gets a number that follows its place
+function lblText0(d){var p=d.parent;if(!p||!p.parent||d.data.free)return d.data.name;if(/^(\S+\s)?\d{2}\s/.test(baseName(d.data.name)))return d.data.name;   // 22.12.2026: names with their own order number ("01 Playwright") get no extra number   // every child box below a main section gets a number that follows its place
   var k=d.__num;if(!k){k=0;var list=p.data.children||[];for(var i=0;i<list.length;i++){if(list[i].free)continue;k++;if(list[i]===d.data)break;}}return k+'. '+baseName(d.data.name);}
 function numberKids(nodes){nodes.forEach(function(p){if(!p.parent||!p.children)return;var kids=p.children.filter(function(c){return !c.data.free;}).map(function(c,i){return {c:c,i:i};});
   if(isFree())kids.sort(function(a,b){return (a.c.x-b.c.x)||(a.i-b.i);});   // free form: top to bottom on the screen
