@@ -638,6 +638,7 @@ claude.use('dictation').then(function(d){dictApi=d;if(!d)return;var mic=document
 var lastViewStamp=null;try{lastViewStamp=localStorage.getItem('mm-viewstamp');}catch(e){}
 /* 29.11.2026: fast signal. Cell E2 of "Map View" = the time of the last change made from outside (for example by a voice chat). The map reads this small tab every 3 seconds; when E2 changes, it reads the Map and Actions tabs at once. */
 var lastChg=null;try{lastChg=localStorage.getItem('mm-chgstamp');}catch(e){}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(function(){try{pullView();}catch(e){}},300);});   // 22.12.2026: coming back to the tab checks the sheet at once
 function pullView(){if(!mcpApi||dragging||inl||selecting)return;gsx('get_values',{range:"'Map View'!A2:E2"}).then(function(r){var v=pv(r)[0]||[],q=String(v[0]||'').trim(),st=String(v[1]||'').trim(),chg=String(v[4]||'').trim();
   if(chg&&chg!==lastChg){var first=lastChg===null;lastChg=chg;try{localStorage.setItem('mm-chgstamp',chg);}catch(e){}if(!first&&Date.now()-lastPullT>1500){lastPullT=Date.now();pullActions();if(!dirty&&!saving&&!inl&&!dragging)pullMap();}}
   if(EMB||!q||!st||st===lastViewStamp)return;lastViewStamp=st;try{localStorage.setItem('mm-viewstamp',st);}catch(e){}
