@@ -144,6 +144,7 @@ body:has(#topic:not([hidden]) .mapwin.full){overflow:hidden}
 .lrnbar button.on{background:#2f6f3a;color:#fff;border-color:#2f6f3a}.lrnbar input{font:inherit;font-size:11px;padding:3px 4px;border-radius:6px;border:1px solid #9fb3c8}
 .lrnbar .lrncount{color:#7d8b99;margin-left:4px}
 #mapTree .node circle.lrn{stroke:#0D0D0D;stroke-width:1.5;pointer-events:none}
+#mapCard .maprow{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}#mapCard .maprow .lrnbtn{margin:0}
 #mapCard .lrninfo{margin:4px 0 6px;color:#CFCFCF;font-size:12px;line-height:1.5}#mapCard .lrninfo b{color:#E6E6E6}
 #mapCard .lrnbtn{font-size:12px;padding:4px 10px;margin:2px 6px 2px 0;border-radius:8px;border:1px solid #4A6A8A;background:#1b2836;color:#E6E6E6;cursor:pointer}
 #mapSearch{width:100%;font:inherit;font-size:13px;padding:6px;border:1px solid #a7b8cc;border-radius:6px;margin-bottom:6px}
@@ -1474,6 +1475,15 @@ function showCardFor(n) {
   const o = lrn.log && lrn.log.get(n.id), nd = iso => niceDate ? niceDate(iso) : toSheet(iso);
   if (o) { const i = el("div", "lrninfo"); i.innerHTML = "<b>Learned:</b> " + nd(o.learned) + "<br><b>Revised:</b> " + (o.revs.length ? o.revs.length + "× (last " + nd(o.revs[o.revs.length - 1]) + ")" : "not yet") + "<br><b>Next revision:</b> " + (o.due ? "due now" : nd(o.next)); c.append(i); }
   const lb = el("button", "lrnbtn", o ? "✓ Revised today" : "✓ Learned today"); lb.onclick = () => logLearn(n, o ? "revision" : "new"); c.append(lb);
+  /* 22 Dec 2026: same as the main Mind Map: Open children / Close children (all levels under this box) and Focus (only this box and what is under it) */
+  if (n.kids.length) {
+    const row = el("div", "maprow");
+    const setOpen = async opening => { const nodes = await getMap(), [k] = mapKey(nodes); const s = new Set(mapOpen[k] || []); s.add(n.id); (function w(m) { m.kids.forEach(x => { opening ? s.add(x.id) : s.delete(x.id); w(x); }); })(n); mapOpen[k] = [...s]; saveMapOpen(); showMap(); };
+    const ob = el("button", "lrnbtn", "Open children"); ob.title = "Open every box inside this one, all levels"; ob.onclick = () => setOpen(true);
+    const cb = el("button", "lrnbtn", "Close children"); cb.title = "Close every box inside this one, all levels"; cb.onclick = () => setOpen(false);
+    const fb = el("button", "lrnbtn", "Focus"); fb.title = "Show only this box and what is inside it (← Back shows the rest again)"; fb.onclick = () => { const k = "jump:" + n.id; const s = new Set(mapOpen[k] || [n.id]); s.add(n.id); mapOpen[k] = [...s]; saveMapOpen(); doJump(n.id); };
+    row.append(ob, cb, fb); c.append(row);
+  }
   n.links.forEach(l => { if (!l.url) return; const a = el("a", "", l.label || "Open"); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; c.append(a); });
   c.hidden = false;
   d3.select("#mapTree").selectAll("g.node").classed("sel", d => d.data.id === n.id).select("rect.box").attr("stroke", d => d.data.id === n.id ? "#FFFFFF" : d.data.color);
