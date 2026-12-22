@@ -737,7 +737,7 @@ function parseLinks(s){s=String(s||'').trim();if(!s)return [];try{var L=JSON.par
 function pullMap(){if(!mcpApi||mapBusy)return Promise.resolve(false);mapBusy=true;
   return gsx('get_values',{range:'Map!A1:K2000'}).then(function(r){var vals=pv(r),sheet={},order=[];
     vals.forEach(function(v,i){if(!i||!v||!v[0])return;var id=String(v[0]).trim();var row=[id].concat([1,2,3,4,5,6,7,8,9].map(function(k){return String(v[k]==null?'':v[k]).trim();}));sheet[id]=row;mapUpd[id]=String(v[10]||'').trim();order.push(id);});
-    mapSheet={};order.forEach(function(id){mapSheet[id]=rowSig(sheet[id]);});window.__mmPar={};order.forEach(function(id){__mmPar[id]=sheet[id][1];});if(data.webRoot&&sheet[data.id]){var r0=sheet[data.id];data.name=r0[2]||data.name;data.desc=r0[3]||'';data.links=parseLinks(r0[4]);delete data.webRoot;}
+    window.__mmOrder=order.slice();mapSheet={};order.forEach(function(id){mapSheet[id]=rowSig(sheet[id]);});window.__mmPar={};order.forEach(function(id){__mmPar[id]=sheet[id][1];});if(data.webRoot&&sheet[data.id]){var r0=sheet[data.id];data.name=r0[2]||data.name;data.desc=r0[3]||'';data.links=parseLinks(r0[4]);delete data.webRoot;}
     if(dirty||saving||inl||dragging)return 'busy';         // someone is editing here: try again later
     if(order.length<5)return false;                       // empty or broken tab: never act on it
     if(!data.mapSyncV){data.mapSyncV=1;return false;}     // first run of this version: only write
@@ -774,9 +774,15 @@ function pullMap(){if(!mcpApi||mapBusy)return Promise.resolve(false);mapBusy=tru
 function backupMap(){if(!mcpApi)return;pullMap().then(function(applied){if(applied!==false)return;   // true: a save follows; 'busy' or 'error': never overwrite the sheet without a good read
       // true: a save follows; 'busy': the next save writes   // the save that follows writes the merged map
     var rows=[['Id','Parent','Name','Description','Links','Off H','Off V','Open','Order','Free','Updated']],base={},stamp=nowStamp();
-    (function w(x,pid,i){var r=rowOf(x,pid,i),s=rowSig(r);base[x.id]=s;var u=(mapSheet[x.id]===s&&mapUpd[x.id])?mapUpd[x.id]:stamp;mapUpd[x.id]=u;rows.push(r.concat([u]));(x.children||[]).forEach(function(c,j){w(c,x.id,j+1);});})(data,'',0);
+    var byId={},walk=[];(function w(x,pid,i){var r=rowOf(x,pid,i),s=rowSig(r);base[x.id]=s;var u=(mapSheet[x.id]===s&&mapUpd[x.id])?mapUpd[x.id]:stamp;mapUpd[x.id]=u;byId[x.id]=r.concat([u]);walk.push(x.id);(x.children||[]).forEach(function(c,j){w(c,x.id,j+1);});})(data,'',0);
+    /* 22.12.2026: rows keep their place in the sheet (new boxes go at the end), so a change written from outside by row never lands on another box */
+    var used={};(window.__mmOrder||[]).forEach(function(id){if(byId[id]&&!used[id]){used[id]=1;rows.push(byId[id]);}});walk.forEach(function(id){if(!used[id]){used[id]=1;rows.push(byId[id]);}});
     for(var e=0;e<40;e++)rows.push(['','','','','','','','','','','']);   // clears rows left over from a bigger map
-    mapBusy=true;return gsx('update_values',{range:'Map!A1:K'+rows.length,values:rows}).then(function(){mapBase=base;mapSheet=base;ownSaveT=Date.now();}).catch(function(){}).then(function(){mapBusy=false;});});}
+    /* 22.12.2026: version check. 'Map View'!E2 is the time of the last change from outside. Just before writing, read it again: if it changed since this page last read the sheet, do not write; read the sheet first, so nothing from outside is overwritten. */
+    mapBusy=true;return gsx('get_values',{range:"'Map View'!E2"}).then(function(r){var chg=String((pv(r)[0]||[])[0]||'').trim();
+      if(chg&&chg!==lastChg){lastChg=chg;try{localStorage.setItem('mm-chgstamp',chg);}catch(e){}mapBusy=false;setStatus('Newer changes in the sheet: loading them first','dirty');setTimeout(function(){pullMap().then(function(){schedule(1500);});},300);return;}
+      return gsx('update_values',{range:'Map!A1:K'+rows.length,values:rows}).then(function(){mapBase=base;mapSheet=base;ownSaveT=Date.now();window.__mmOrder=rows.slice(1).map(function(r){return r[0];}).filter(Boolean);});
+    }).catch(function(){}).then(function(){mapBusy=false;});});}
 var saveNow0=saveNow;saveNow=function(){if(saving){again=true;return;}clearTimeout(saveTimer);saveTimer=null;pushActions().then(function(){saveNow0();setTimeout(backupMap,1200);});};
 claude.use('mcp').then(function(m){mcpApi=m;if(m)pullActions();}).catch(function(){});
 setInterval(function(){if(document.hidden)return;pullActions();if(!dirty&&!saving&&!inl&&!dragging)setTimeout(pullMap,4000);},30000);
