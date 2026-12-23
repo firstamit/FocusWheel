@@ -466,7 +466,8 @@ function showCard(){
   var card=document.getElementById('card');var f=selId&&findNode(selId);if(!f){card.hidden=true;return;}
   var x=f.node,h='<button type="button" class="x" id="cx" aria-label="Close">×</button>';
   if(!editing){
-    h+='<h2>'+esc(x.name)+'</h2><p>'+esc(x.desc||(hasKids(x)?'Folder with '+x.children.length+' items.':''))+'</p><div>';
+    /* 23 Dec 2026: a note shows one point per line, never as one block of text (a written \\n also counts as a new line) */
+    h+='<h2>'+esc(x.name)+'</h2><p style="white-space:pre-line">'+esc(String(x.desc||(hasKids(x)?'Folder with '+x.children.length+' items.':'')).replace(/\\n/g,'\n'))+'</p><div>';
     x.links.forEach(function(l){var j=jumpId(l);h+=j?'<a href="#" data-jump="'+esc(j)+'">↪ '+esc(l.label)+'</a>':'<a href="'+esc(l.url)+'" target="_blank" rel="noopener">'+esc(l.label)+' ↗</a>';});
     h+='</div>';
     /* 19.12.2026: close every box inside this one; the box stays open, so its children show, all closed */
