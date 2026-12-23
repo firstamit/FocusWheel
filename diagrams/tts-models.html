@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Voice models compared</title>
+<style>
+body{margin:0;background:#0D0D0D;color:#EFEFEF;font-family:-apple-system,Segoe UI,sans-serif;padding:16px}
+main{max-width:860px;margin:0 auto}h1{font-size:20px;font-weight:500}h2{font-size:16px;font-weight:500;margin-top:28px;color:#CECBF6}
+p,li{line-height:1.6;color:#D1D1D1}.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+th,td{border-bottom:1px solid #2C2C2C;padding:8px 6px;text-align:left;vertical-align:top}th{color:#B3B3B3;font-weight:500}
+tr.pick td{background:#1E1B3F}.yes{color:#7EE787}.no{color:#FF7B72}.note{color:#9A9A9A;font-size:13px}
+a{color:#AFA9EC}
+</style></head>
+<body><main>
+<h1>Voice models for English, Hindi and German</h1>
+<p class="note">Made 23 Dec 2026. Ranked by voice quality: the score is from the Artificial Analysis Speech Arena, where people vote blind on which voice sounds better (higher is better). ✔ = checked on the source page, (m) = from Claude's memory, not checked, ? = not found.</p>
+
+<h2>1. Free models that run on my own Mac</h2>
+<div class="wrap"><table>
+<tr><th>Rank</th><th>Model</th><th>Quality score</th><th>Commercial use?</th><th>English</th><th>Hindi</th><th>German</th></tr>
+<tr><td>1</td><td>Breeze TTS 2</td><td>1,215</td><td class="no">No (research and non-commercial only)</td><td>✔</td><td>❌</td><td>❌</td></tr>
+<tr><td>2</td><td>Fish Audio S2 Pro</td><td>1,125</td><td class="no">No</td><td>✔</td><td>?</td><td>?</td></tr>
+<tr><td>3</td><td>Voxtral TTS</td><td>1,082</td><td class="no">No</td><td>✔</td><td>✔</td><td>✔</td></tr>
+<tr class="pick"><td>4</td><td><b>NVIDIA Magpie-Multilingual</b></td><td>1,066</td><td class="yes"><b>Yes</b></td><td>✔</td><td>✔</td><td>✔</td></tr>
+<tr><td>5</td><td>Kokoro 82M</td><td>1,060</td><td class="yes">Yes</td><td>✔</td><td>✔ (m)</td><td>❌ (m)</td></tr>
+<tr><td>6</td><td>Chatterbox</td><td>1,020</td><td class="yes">Yes (hides a watermark in all audio)</td><td>✔</td><td>?</td><td>?</td></tr>
+<tr><td>7</td><td>XTTS-v2</td><td>920</td><td class="no">No</td><td>✔</td><td>✔ (m)</td><td>✔ (m)</td></tr>
+<tr><td>–</td><td>Qwen3-TTS</td><td>not scored</td><td class="yes">Yes</td><td>✔ (m)</td><td>❌ (m)</td><td>✔ (m)</td></tr>
+<tr><td>–</td><td>Piper</td><td>not scored, sounds more robotic</td><td class="yes">Yes (m)</td><td>✔ (m)</td><td>✔ (m)</td><td>✔ (m)</td></tr>
+</table></div>
+
+<h2>2. Paid services, for comparison</h2>
+<div class="wrap"><table>
+<tr><th>Service</th><th>Quality</th><th>English / Hindi / German</th><th>Cost</th></tr>
+<tr><td>ElevenLabs</td><td>Best overall</td><td>✔ / ✔ / ✔</td><td>Credits, the most expensive</td></tr>
+<tr><td>Amazon Polly (generative voices)</td><td>Good</td><td>✔ / ✔ / ✔</td><td>Very cheap, under 2 cents for a one-minute Short</td></tr>
+</table></div>
+
+<h2>3. What this means for my three languages</h2>
+<ol>
+<li>The only free model with English, Hindi and German <b>and</b> commercial use is <b>NVIDIA Magpie-Multilingual</b>.</li>
+<li>Breeze TTS 2 sounds best, but has no Hindi or German and is not for commercial use.</li>
+<li>Kokoro is a good free option for English and Hindi, but has no German.</li>
+</ol>
+
+<h2>4. My Magpie test (23 Dec 2026)</h2>
+<ol>
+<li>Doctor video made in Hindi, English and German on my Mac, all three sent to my WhatsApp.</li>
+<li>Time: about 4 to 5 minutes per language (about 10 to 15 seconds per line on the Mac's processor). Polly is much faster.</li>
+<li>Note: Magpie may speak Hindi with an accent (Claude's remark, not checked). Compare it with the Polly Hindi voice before using it.</li>
+<li>Word times for highlighted captions: only NVIDIA's server version gives them, not the Mac version. Polly's speech marks give them for about half a cent more per 20-second video.</li>
+</ol>
+
+<p class="note">Sources: <a href="https://pinggy.io/blog/best_open_source_self_hosted_text_to_speech_models/">Pinggy: best open-source TTS models 2026</a> · <a href="https://wavespeed.ai/blog/commercial-compliance/breeze-tts-2-review/">WaveSpeed: Breeze TTS 2 review</a> · <a href="https://www.mindstudio.ai/blog/breeze-tts-2-license-commercial-use">MindStudio: Breeze TTS 2 licence</a></p>
+</main></body></html>
