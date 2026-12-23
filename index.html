@@ -381,7 +381,8 @@ body.calm #tlPop{background:#1B1F25;color:#E3E6EA;border-color:#7D8693}
 <script>
 /* 21 Dec 2026: "Mistakes & learnings" tab in the Psychology card shows the Learning Timeline right here, under the timeline and calendar */
 /* 22 Dec 2026: the My System card has the same tab, with the Organizing lane ("org") already selected */
-const LEARN_LANE = {"c.mind": "psy", "c.system": "org,kitchen,plan"};
+/* 23 Dec 2026: the Career card has the tab too, with its rows (Octane, Playwright, JavaScript, Git, Ways of learning) already selected */
+const LEARN_LANE = {"c.mind": "psy", "c.system": "org,kitchen,plan", "c.career": "oct,pw,js,git,learn"};
 let learnOn = false, learnDone = "";
 function showLearn(v) { learnOn = v; const b = document.getElementById("tabLearn"), box = document.getElementById("learnEmbed"); if (!b) return;
   b.classList.toggle("on", v); box.hidden = !v;
