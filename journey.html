@@ -105,7 +105,7 @@ STAGES.forEach((s,i)=>{
     const lines=wrap(nd.t,nd.child?25:30);
     el("rect",{width:nd.child?NODEW-INDENT:NODEW,height:NODEH,rx:9},g);
     lines.slice(0,2).forEach((ln,k)=>{const t=el("text",{x:12,y:lines.length>1?16+k*15:25},g);t.textContent=ln});
-    g.addEventListener("click",e=>{e.stopPropagation();open(nd,g)});
+    g.addEventListener("click",e=>{e.stopPropagation();openBox(nd,g)});
     boxes.push(g);
   });
   const endX=x+W-COLW+MERGE;
@@ -119,7 +119,7 @@ STAGES.forEach((s,i)=>{
       const g=el("g",{class:"node dev",transform:`translate(${bx},${y})`}),lines=wrap(nd.t,30);
       el("rect",{width:NODEW,height:NODEH,rx:9},g);
       lines.slice(0,2).forEach((ln,k)=>{el("text",{x:12,y:lines.length>1?16+k*15:25},g).textContent=ln});
-      g.addEventListener("click",e=>{e.stopPropagation();open(nd,g)});boxes.push(g)});
+      g.addEventListener("click",e=>{e.stopPropagation();openBox(nd,g)});boxes.push(g)});
     if(i<STAGES.length-1){el("path",{d:`M${from},${cy} C${endX},${cy} ${endX-30},0 ${endX},0`,class:"link dev"});
       el("text",{x:from+8,y:cy+22,class:"devt"}).textContent="Joins back"}
   }
@@ -132,7 +132,8 @@ STAGES.forEach((s,i)=>{
 }
 
 const card=document.getElementById("card");
-function open(nd,g){boxes.forEach(b=>b.classList.remove("sel"));g.classList.add("sel");
+/* 25 Dec 2026: not named "open", because that hides window.open, which the Google sign-in needs */
+function openBox(nd,g){boxes.forEach(b=>b.classList.remove("sel"));g.classList.add("sel");
   document.getElementById("cardT").textContent=nd.t;document.getElementById("cardD").textContent=nd.d;const L=document.getElementById("cardL");L.textContent="";if(/^https:\/\//.test(nd.u||"")){const a=document.createElement("a");a.href=nd.u;a.target="_blank";a.rel="noopener";a.textContent=nd.l||"Open the link";L.append(a)}card.style.display="block"}
 function closeCard(){card.style.display="none";boxes.forEach(b=>b.classList.remove("sel"))}
 document.getElementById("cardX").onclick=closeCard;
