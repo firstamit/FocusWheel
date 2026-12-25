@@ -20,6 +20,14 @@ svg{width:100%;height:100%;display:block}
 .node rect{fill:#161b22;stroke:#3d6a96;stroke-width:1.5;rx:9;cursor:pointer}
 .node.sel rect{stroke:#79C0FF;stroke-width:2.4;fill:#1c2633}
 .node.target rect{stroke:#7EE787;stroke-dasharray:5 4;fill:#12261A}
+.link.dev{stroke:#F0A04B;stroke-dasharray:7 5;stroke-opacity:1}
+.node.dev rect{stroke:#F0A04B;fill:#2A1D10}
+.node.dev.sel rect{stroke:#FFC98A;fill:#3a2814}
+.devt{fill:#F0A04B;font-size:13px;font-weight:700}
+.dot.dev{fill:#F0A04B}
+#dev{position:fixed;left:12px;top:64px;z-index:4;min-height:40px;border-color:#F0A04B;color:#FFC98A}
+#dev[aria-pressed=true]{background:#F0A04B;color:#1a1208;font-weight:600}
+@media(max-width:600px){#dev{top:92px}}
 .node.start rect{fill:#24496f;stroke:#79C0FF}
 .node text{fill:#E6E6E6;font-size:13px;pointer-events:none}
 .stg{fill:#79C0FF;font-size:13px;font-weight:700}
@@ -54,6 +62,7 @@ svg{width:100%;height:100%;display:block}
 </header>
 <nav id="home" aria-label="My journeys"></nav>
 <div id="stage"><svg id="svg"><g id="world"></g></svg></div>
+<button id="dev" aria-pressed="false" hidden>Deviation</button>
 <div id="card"><button class="x" id="cardX" aria-label="Close">×</button><h3 id="cardT"></h3><p id="cardD"></p><p id="cardL"></p></div>
 <div id="jmsg" style="position:fixed;left:50%;top:70px;transform:translateX(-50%);color:#CFCFCF;font-size:13px;z-index:4"></div>
 <div id="hint">Tap a box for its story · drag to move · pinch or scroll to zoom</div>
@@ -66,6 +75,9 @@ const JOURNEYS={my:{name:"My Journey",tab:"My Journey",sub:"My life, from the st
   whatsapp:{name:"WhatsApp Pipeline Journey",tab:"WhatsApp Journey",sub:"From one photo to the video translator"},
   tutorial:{name:"Tutorial Agent Journey",tab:"Tutorial Agent Journey",sub:"From recording by hand to tutorials that make themselves"}};
 let cur=null,BEGAN="",loadNo=0;const viewKey=()=>cur==="my"?"journey.view":"journey.view."+cur;
+/* 25 Dec 2026: the Deviation button. Rows with Kind "deviation" in the sheet are hidden until it is on. Then their stage gets a
+   second, parallel line: it spawns at the dot before the stage, goes through its boxes and joins back at the dot after it. */
+let DEV=false;const devKey=()=>"journey.dev."+cur,DEVW=262;
 let STAGES = [];   /* 22 Dec 2026: no story is stored in this file; it loads from the "My Journey" tab of the Google Sheet after Google sign-in */
 
 const NS="http://www.w3.org/2000/svg", world=document.getElementById("world"), svg=document.getElementById("svg");
@@ -76,8 +88,10 @@ function wrap(text,max){const w=text.split(" "),l=[];let c="";for(const x of w){
 let prev=null; const boxes=[];
 function drawAll(){world.replaceChildren();boxes.length=0;prev=null;
 if(BEGAN)el("text",{x:0,y:-190,class:"began"}).textContent=BEGAN;
+let nextX=0;
 STAGES.forEach((s,i)=>{
-  const x=i*COLW, n=s.nodes.length, total=n*NODEH+(n-1)*GAP, top=-total/2;
+  const lane=DEV?s.dev:[], W=Math.max(COLW,lane.length?lane.length*DEVW+90:0), x=nextX; nextX+=W; s.x=x; s.w=W;
+  const n=s.nodes.length, total=n*NODEH+(n-1)*GAP, top=-total/2;
   el("text",{x:x,y:top-34,class:"stg"}).textContent=s.title;
   el("text",{x:x,y:top-16,class:"stgdate"}).textContent=s.date;
   const mergeX=x+MERGE;
@@ -94,7 +108,24 @@ STAGES.forEach((s,i)=>{
     g.addEventListener("click",e=>{e.stopPropagation();open(nd,g)});
     boxes.push(g);
   });
-  if(i<STAGES.length-1){el("circle",{cx:mergeX,cy:0,r:5,class:"dot"}); prev={x:mergeX,y:0};}
+  const endX=x+W-COLW+MERGE;
+  if(lane.length){
+    const cy=total/2+100; s.bottom=cy+NODEH; let from=x;
+    if(prev){el("path",{d:`M${prev.x},0 C${prev.x+30},0 ${prev.x},${cy} ${x},${cy}`,class:"link dev"});}
+    el("text",{x:x,y:cy-NODEH/2-28,class:"devt"}).textContent="Deviation timeline spawned";
+    el("text",{x:x,y:cy-NODEH/2-11,class:"stgdate"}).textContent=s.date;
+    lane.forEach((nd,j)=>{const bx=x+j*DEVW,y=cy-NODEH/2;
+      if(j)el("path",{d:`M${from},${cy} H${bx}`,class:"link dev"}); from=bx+NODEW;
+      const g=el("g",{class:"node dev",transform:`translate(${bx},${y})`}),lines=wrap(nd.t,30);
+      el("rect",{width:NODEW,height:NODEH,rx:9},g);
+      lines.slice(0,2).forEach((ln,k)=>{el("text",{x:12,y:lines.length>1?16+k*15:25},g).textContent=ln});
+      g.addEventListener("click",e=>{e.stopPropagation();open(nd,g)});boxes.push(g)});
+    if(i<STAGES.length-1){el("path",{d:`M${from},${cy} C${endX},${cy} ${endX-30},0 ${endX},0`,class:"link dev"});
+      el("text",{x:from+8,y:cy+22,class:"devt"}).textContent="Joins back"}
+  }
+  if(i<STAGES.length-1){el("circle",{cx:mergeX,cy:0,r:5,class:"dot"});
+    if(endX>mergeX){el("path",{d:`M${mergeX},0 H${endX}`,class:"link"});el("circle",{cx:endX,cy:0,r:5,class:"dot dev"})}
+    prev={x:endX,y:0};}
 });
 // move links behind nodes
 [...world.querySelectorAll(".link")].forEach(p=>world.insertBefore(p,world.firstChild));
@@ -106,10 +137,18 @@ function open(nd,g){boxes.forEach(b=>b.classList.remove("sel"));g.classList.add(
 function closeCard(){card.style.display="none";boxes.forEach(b=>b.classList.remove("sel"))}
 document.getElementById("cardX").onclick=closeCard;
 
+/* Deviation on: show the first stage that has one. Off: back to the view from before. */
+const devBtn=document.getElementById("dev");let before=null;
+function devLabel(){devBtn.setAttribute("aria-pressed",DEV);devBtn.textContent=DEV?"Deviation: on":"Deviation"}
+devBtn.onclick=()=>{DEV=!DEV;try{localStorage.setItem(devKey(),DEV?"1":"")}catch(e){}devLabel();closeCard();if(DEV)before={...v};drawAll();
+  if(!DEV){if(before){v=before;apply()}else center();return}
+  const s=STAGES.find(s=>s.dev.length),r=svg.getBoundingClientRect(),h=s.bottom*2;
+  const k=Math.min(1,Math.max(.65,Math.min((r.width-40)/(s.w+90),(r.height-120)/h)));v={k,x:20-(s.x-60)*k,y:r.height/2};apply()};
+
 /* Pan and zoom, remembered between visits */
 let v={x:60,y:0,k:1};
 function apply(){world.setAttribute("transform",`translate(${v.x},${v.y}) scale(${v.k})`);try{if(cur)localStorage.setItem(viewKey(),JSON.stringify(v))}catch(e){}}
-function center(){const r=svg.getBoundingClientRect(),w=STAGES.length*COLW,k=Math.min(1,Math.max(.35,(r.width-60)/w));v={k:k,x:30,y:r.height/2};apply()}
+function center(){const r=svg.getBoundingClientRect(),w=STAGES.reduce((a,s)=>a+(s.w||COLW),0),k=Math.min(1,Math.max(.35,(r.width-60)/w));v={k:k,x:30,y:r.height/2};apply()}
 function restore(){let o=null;try{o=JSON.parse(localStorage.getItem(viewKey()))}catch(e){}
   if(o&&isFinite(o.x+o.y+o.k)){v=o;apply()}else center()}
 function zoomAt(f,cx,cy){const nk=Math.min(3,Math.max(.25,v.k*f));v.x=cx-(cx-v.x)*nk/v.k;v.y=cy-(cy-v.y)*nk/v.k;v.k=nk;apply()}
@@ -132,15 +171,15 @@ const SHEET="1A5SK022xNWLdiZCvPYzypmNj08DdwxDrlRY_y39XVeE",CLIENT_ID="6113509664
 let token="";try{const t=JSON.parse(localStorage.getItem("fw.token")||"null");if(t&&t.exp>Date.now())token=t.token}catch(e){}
 const msg=t=>{document.getElementById("jmsg").textContent=t};
 async function load(){
-  if(!cur)return;const my=++loadNo,j=JOURNEYS[cur];STAGES=[];BEGAN="";drawAll();
+  if(!cur)return;const my=++loadNo,j=JOURNEYS[cur];STAGES=[];BEGAN="";devBtn.hidden=true;drawAll();
   if(!token){document.getElementById("jconnect").hidden=false;msg("Tap Connect Google to see this journey.");return}
   msg("Loading…");
   try{const r=await fetch("https://sheets.googleapis.com/v4/spreadsheets/"+SHEET+"/values/"+encodeURIComponent("'"+j.tab+"'!A1:H200"),{headers:{Authorization:"Bearer "+token}});
     if(my!==loadNo)return;if(r.status===401){token="";try{localStorage.removeItem("fw.token")}catch(e){}document.getElementById("jconnect").hidden=false;msg("Your Google sign-in has run out. Tap Connect Google.");return}
     if(!r.ok)throw new Error("Google answered "+r.status);const all=((await r.json()).values)||[],rows=all.slice(1),out=[];if(my!==loadNo)return;
-    rows.forEach(v=>{if(!v[0]||!v[2])return;let st=out[out.length-1];if(!st||st.title!==v[0]){st={title:v[0],date:v[1]||"",nodes:[]};out.push(st)}
-      const kind=(v[4]||"").trim();if(kind==="next")st.next=true;st.nodes.push({t:v[2],d:v[3]||"",cls:kind==="start"||kind==="target"?kind:"",u:v[5]||"",l:v[6]||"",child:kind==="child"&&st.nodes.length>0});if(kind==="target")st.next=true});
-    STAGES=out;BEGAN=(all[0]||[])[7]||"";msg("");document.getElementById("jconnect").hidden=true;drawAll();restore();
+    rows.forEach(v=>{if(!v[0]||!v[2])return;let st=out[out.length-1];if(!st||st.title!==v[0]){st={title:v[0],date:v[1]||"",nodes:[],dev:[]};out.push(st)}
+      const kind=(v[4]||"").trim();if(kind==="deviation"){st.dev.push({t:v[2],d:v[3]||"",u:v[5]||"",l:v[6]||""});return}if(kind==="next")st.next=true;st.nodes.push({t:v[2],d:v[3]||"",cls:kind==="start"||kind==="target"?kind:"",u:v[5]||"",l:v[6]||"",child:kind==="child"&&st.nodes.length>0});if(kind==="target")st.next=true});
+    STAGES=out;BEGAN=(all[0]||[])[7]||"";msg("");document.getElementById("jconnect").hidden=true;devBtn.hidden=!STAGES.some(s=>s.dev.length);DEV=false;try{DEV=!devBtn.hidden&&localStorage.getItem(devKey())==="1"}catch(e){}before=null;devLabel();drawAll();restore();
   }catch(e){if(my===loadNo)msg("Could not load the sheet: "+e.message)}}
 let tc=null;document.getElementById("jconnect").onclick=()=>{if(!window.google?.accounts?.oauth2){msg("Google sign-in is still loading. Try again in a moment.");return}
   tc=tc||google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:"https://www.googleapis.com/auth/spreadsheets",callback:r=>{if(r.error){msg("Sign-in failed: "+r.error);return}
@@ -152,7 +191,7 @@ function route(){const k=location.hash.slice(1);cur=Object.hasOwn(JOURNEYS,k)?k:
   document.getElementById("home").hidden=!!cur;document.getElementById("stage").style.visibility=cur?"visible":"hidden";
   for(const i of["back","zin","zout","center","hint"])document.getElementById(i).hidden=!cur;
   document.getElementById("ttl").textContent=document.title=cur?JOURNEYS[cur].name:"My Journeys";
-  document.getElementById("jconnect").hidden=true;msg("");if(cur)load();else loadNo++}
+  document.getElementById("jconnect").hidden=true;devBtn.hidden=true;msg("");if(cur)load();else loadNo++}
 addEventListener("hashchange",route);route();
 
 </script>
