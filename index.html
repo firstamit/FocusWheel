@@ -185,6 +185,7 @@ body:has(#topic:not([hidden]) .mapwin.full){overflow:hidden}
 /* 21 Dec 2026: Health calendar filters (bowel, food, walk) */
 .hfilt{display:inline-flex;gap:4px;flex-wrap:wrap}.hfilt button{font-size:13px;padding:4px 9px;opacity:.55}.hfilt button.on{opacity:1;font-weight:700;outline:2px solid #426f9b}
 .calev.hb{border:1px solid #8a5a2b;background:#f3e3cf}.calev.hf{border:1px solid #b5832a;background:#fff1c9}.calev.hw{border:1px solid #2f6f8f;background:#d7ecf6}.calev.hs{border:1px solid #a33;background:#fbe3e3}.hfilt .hcal{font-size:13px;padding:4px 9px;border:1px solid #426f9b;border-radius:8px;text-decoration:none;color:#426f9b}.calev.hm{border:1px solid #6b4f9b;background:#e6dcf5;font-weight:700}.hm.hmlow{border-color:#b3261e;background:#f8d7d5;color:#8c1d18}.hm.hmgood{border-color:#2f7d32;background:#d8f0d8;color:#1d4d1f}.calev.hk{border:1px solid #555;background:#eee}.calev.hp{border:1px solid #9b3f6b;background:#f6dbe8}.calev.hq{border:1px solid #2f6f8f;background:#e3f3fb}
+.calev.hdv{border:1px solid #c26a12;background:#ffe3c2;color:#5a2e00;font-weight:700;cursor:pointer;text-align:left}.calev.hdv{overflow-wrap:anywhere}.calev.hdv.open{outline:2px solid #c26a12}.devcard{margin-top:8px;padding:10px 12px;border:1px solid #c26a12;border-radius:8px;background:#fff3e2;color:#3d2100;font-size:15px;line-height:1.45;white-space:pre-line}.devcard b{display:block;margin-bottom:4px}#calDev[aria-pressed=true]{background:#ffe3c2;color:#5a2e00;border-color:#c26a12;font-weight:700}
 .calcount{font-size:10px;font-weight:700;color:#8a5a2b;margin-left:4px}
 body.calm .calev.hb{background:#3a2c1f;color:#f0dcc4;border-color:#8a6a4b}body.calm .calev.hf{background:#3a3320;color:#f3e5b8;border-color:#8a7640}body.calm .calev.hw{background:#1f3340;color:#cde6f2;border-color:#4b7a91}
 @media(max-width:560px){.calday{min-height:70px;padding:2px}.calev{font-size:10px;-webkit-line-clamp:3}}
@@ -370,7 +371,8 @@ body.calm #tlPop{background:#1B1F25;color:#E3E6EA;border-color:#7D8693}
     <span id="calCtl" hidden><button id="calPrev" aria-label="Previous month">‹</button>
     <b id="calTitle"></b>
     <button id="calNext" aria-label="Next month">›</button>
-    <button id="calToday">This month</button></span>
+    <button id="calToday">This month</button>
+    <button id="calDev" type="button" aria-pressed="false" title="Show only the deviations from the plan">↪ Deviations</button></span>
     <span id="hFilt" class="hfilt" hidden aria-label="Health calendar filter"><a class="hcal" href="calendar.html" target="_blank" rel="noopener" title="Open My Month Calendar (same data)">📅 Month Calendar ↗</a><button data-h="all">All</button><button data-h="hours">⏱ Career hours</button><button data-h="star">⭐ Stars</button><button data-h="fis">🩹 Fissure</button><button data-h="mood">🙂 Mood</button><button data-h="wake">⏰ Wake up</button><button data-h="macro">💊 Macrogol</button><button data-h="water">💧 Water</button><button data-h="bowel">💩 Bowel</button><button data-h="food">🍽 Food</button><button data-h="walk">🚶 Walk</button><button data-h="tasks">Tasks</button></span>
   </div>
   <div class="note" id="tlNote">Dotted box = planned · Green box = done · Drag to move · Pinch or scroll to zoom</div>
@@ -917,7 +919,8 @@ function loadHOn() { const id = current && current.id; if (hOnFor === id) return
   try { hOn = {...all, ...(JSON.parse(localStorage.getItem(HCARDS[id] || "fw.hFilt2")) || {})}; } catch (e) { hOn = all; } }
 function paintHFilt() { document.querySelectorAll("#hFilt button").forEach(b => b.classList.toggle("on", b.dataset.h === "all" ? H_KEYS.every(k => hOn[k]) : !!hOn[b.dataset.h])); }
 document.querySelectorAll("#hFilt button").forEach(b => b.onclick = () => {
-  if (b.dataset.h === "all") H_KEYS.forEach(k => hOn[k] = true); else hOn[b.dataset.h] = !hOn[b.dataset.h];
+  if (view.calDev) { view.calDev = false; saveView(); if (b.dataset.h === "all") H_KEYS.forEach(k => hOn[k] = true); else hOn[b.dataset.h] = true; }
+  else if (b.dataset.h === "all") H_KEYS.forEach(k => hOn[k] = true); else hOn[b.dataset.h] = !hOn[b.dataset.h];
   try { localStorage.setItem(HCARDS[current.id] || "fw.hFilt2", JSON.stringify(hOn)); } catch (e) {} paintHFilt(); renderCal(); });
 paintHFilt();
 async function getValsFrom(id, range) {
@@ -992,13 +995,32 @@ const calMonth = () => view.calMonth || todayISO().slice(0, 7);
 function shiftMonth(n) { const [y, m] = calMonth().split("-").map(Number), d = new Date(Date.UTC(y, m - 1 + n, 1)); view.calMonth = d.toISOString().slice(0, 7); saveView(); renderCal(); }
 $("calPrev").onclick = () => shiftMonth(-1); $("calNext").onclick = () => shiftMonth(1);
 $("calToday").onclick = () => { view.calMonth = null; saveView(); renderCal(); };
+/* 25 Dec 2026: "Deviations" button – the calendar shows only the deviations from the plan (rows with Kind "deviation" in the three journey tabs) */
+let devData = null, devLoading = false;
+async function loadDev() {
+  if (devData || devLoading) return; devLoading = true;
+  try {
+    const tabs = ["My Journey", "WhatsApp Journey", "Tutorial Agent Journey"], d = {};
+    const MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+    const all = DEMO ? [[]] : await Promise.all(tabs.map(t => getVals("'" + t + "'!A2:E1000")));
+    all.forEach(rows => rows.forEach(r => { if (String(r[4] || "").trim().toLowerCase() !== "deviation" || !r[2]) return;
+      const m = String(r[1] || "").match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})/), i = m ? MON.indexOf(m[2].toLowerCase()) : -1;
+      const iso = i >= 0 ? m[3] + "-" + String(i + 1).padStart(2, "0") + "-" + m[1].padStart(2, "0") : toISO(r[1]); if (!iso) return;
+      (d[iso] = d[iso] || []).push({t: r[2], x: r[3] || ""}); }));
+    devData = d;
+  } catch (e) { status("Deviations: " + e.message); }
+  devLoading = false; if (devData && view.calDev && !$("cal").hidden) renderCal();
+}
+$("calDev").onclick = () => { view.calDev = !view.calDev; saveView(); renderCal(); };
 function renderCal() {
   if (!current) return;
+  const DV = !!view.calDev; $("calDev").setAttribute("aria-pressed", DV); if (DV) loadDev();
+  document.querySelectorAll("#hFilt button").forEach(b => { b.style.opacity = DV ? ".35" : ""; b.style.outline = DV ? "none" : ""; });
   const [y, m] = calMonth().split("-").map(Number), first = new Date(Date.UTC(y, m - 1, 1));
   $("calTitle").textContent = first.toLocaleDateString("en-GB", {month: "long", year: "numeric", timeZone: "UTC"});
   const byDay = {}, isH = isHCard(); if (isH) loadHOn();
   if (isH) loadHealth();
-  if (!isH || hOn.tasks) current.actions.forEach(a => {
+  if (!DV && (!isH || hOn.tasks)) current.actions.forEach(a => {
     const d = a.status === "done" ? toISO(a.doneDate) : (toISO(a.plan) || (a.box === "today" ? todayISO() : ""));
     if (d) (byDay[d] = byDay[d] || []).push(a);
   });
@@ -1009,7 +1031,7 @@ function renderCal() {
     const d = new Date(start); d.setUTCDate(start.getUTCDate() + i); const iso = d.toISOString().slice(0, 10);
     if (i >= 35 && d.getUTCMonth() !== m - 1) break;
     const c = el("div", "calday" + (d.getUTCMonth() !== m - 1 ? " out" : "") + (iso === todayISO() ? " today" : ""));
-    const dn = el("div", "dn", String(d.getUTCDate())), hd = isH && hData && hData[iso];
+    const dn = el("div", "dn", String(d.getUTCDate())), hd = !DV && isH && hData && hData[iso];
     if (hd && hd.bowel.length) dn.append(el("span", "calcount", "💩×" + hd.bowel.length));
     c.append(dn);
     if (hd) {
@@ -1022,11 +1044,16 @@ function renderCal() {
       if (hOn.water && hd.water.length) { const n = hd.water.reduce((a, e) => a + (e.n || 1), 0); ev("hq", "💧 " + n + " glass" + (n === 1 ? "" : "es"), hd.water.map(e => (e.t ? e.t + " " : "") + e.x).join("\n")); }
       [["fis", "hs", "🩹"], ["bowel", "hb", "💩"], ["food", "hf", "🍽"], ["walk", "hw", "🚶"]].forEach(([k, cls, ic]) => { if (hOn[k]) hd[k].forEach(e => ev(cls, ic + " " + (e.t ? e.t + " " : "") + e.x, (e.t ? e.t + " – " : "") + e.x)); });
     }
+    if (DV && devData) (devData[iso] || []).forEach(e => { const v = el("div", "calev hdv", "↪ " + e.t); v.title = e.x; v.setAttribute("role", "button"); v.tabIndex = 0;
+      v.onclick = () => { const was = v.classList.contains("open"); document.querySelectorAll("#cal .hdv.open").forEach(q => q.classList.remove("open")); document.querySelectorAll("#cal .devcard").forEach(q => q.remove()); if (was) return;
+        v.classList.add("open"); const k = el("div", "devcard"); k.append(el("b", "", "↪ " + e.t), e.x); $("cal").append(k); k.scrollIntoView({behavior: "smooth", block: "nearest"}); }; v.onkeydown = k => { if (k.key === "Enter" || k.key === " ") { k.preventDefault(); v.onclick(); } }; c.append(v); });
     (byDay[iso] || []).forEach(a => { const e = el("div", "calev" + (a.status === "done" ? " done" : ""), (a.status === "done" ? "✓ " : isHigh(a) ? "★ " : "") + a.name); e.title = a.name; c.append(e); });
     grid.append(c);
   }
   $("cal").replaceChildren(grid);
-  if (isH && !hData) $("cal").prepend(el("div", "note", "Loading bowel, food and walk entries…"));
+  if (DV) { const mk = calMonth(), n = devData ? Object.keys(devData).filter(k => k.startsWith(mk)).length : 0;
+    if (!n) $("cal").prepend(el("div", "note", devData ? "No deviations in this month." : "Loading deviations…")); }
+  if (isH && !hData && !DV) $("cal").prepend(el("div", "note", "Loading bowel, food and walk entries…"));
 }
 /* 21 Dec 2026: "← Focus Wheel" button on the Mind Map (also in full screen) goes straight back to the wheel */
 document.getElementById("mapHome").onclick = () => { const w = document.querySelector(".mapwin.full"); if (w) document.getElementById("mapFull").click(); $("back").click(); };
