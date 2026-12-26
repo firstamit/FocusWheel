@@ -20,13 +20,13 @@ svg{width:100%;height:100%;display:block}
 .node rect{fill:#161b22;stroke:#3d6a96;stroke-width:1.5;rx:9;cursor:pointer}
 .node.sel rect{stroke:#79C0FF;stroke-width:2.4;fill:#1c2633}
 .node.target rect{stroke:#7EE787;stroke-dasharray:5 4;fill:#12261A}
-.link.dev{stroke:#F0A04B;stroke-dasharray:7 5;stroke-opacity:1}
-.node.dev rect{stroke:#F0A04B;fill:#2A1D10}
-.node.dev.sel rect{stroke:#FFC98A;fill:#3a2814}
-.devt{fill:#F0A04B;font-size:13px;font-weight:700}
-.dot.dev{fill:#F0A04B}
-#dev{position:fixed;left:12px;top:64px;z-index:4;min-height:40px;border-color:#F0A04B;color:#FFC98A}
-#dev[aria-pressed=true]{background:#F0A04B;color:#1a1208;font-weight:600}
+.link.dev{stroke:#FF6FA3;stroke-dasharray:7 5;stroke-opacity:1}
+.node.dev rect{stroke:#FF6FA3;fill:#2E1220}
+.node.dev.sel rect{stroke:#FFB8D2;fill:#451B31}
+.devt{fill:#FF6FA3;font-size:13px;font-weight:700}
+.dot.dev{fill:#FF6FA3}
+#dev{position:fixed;left:12px;top:64px;z-index:4;min-height:40px;border-color:#FF6FA3;color:#FFB8D2}
+#dev[aria-pressed=true]{background:#FF6FA3;color:#1a1208;font-weight:600}
 @media(max-width:600px){#dev{top:92px}}
 .node.start rect{fill:#24496f;stroke:#79C0FF}
 .node text{fill:#E6E6E6;font-size:13px;pointer-events:none}
@@ -45,6 +45,8 @@ svg{width:100%;height:100%;display:block}
 #home svg{flex:none;width:34px;height:34px;fill:none;stroke:#79C0FF;stroke-width:1.7;stroke-linecap:round}
 #home small{display:block;margin-top:3px;color:#8b9bb0;font-size:13px;font-weight:400}
 #card a{color:#79C0FF}
+#cardD{white-space:pre-line}
+#card{max-height:60vh;overflow:auto}
 .began{fill:#8b9bb0;font-size:14px}
 [hidden]{display:none!important}
 </style>
