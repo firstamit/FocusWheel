@@ -28,6 +28,9 @@ svg{width:100%;height:100%;display:block}
 #dev{position:fixed;left:12px;top:64px;z-index:4;min-height:40px;border-color:#FF6FA3;color:#FFB8D2}
 #dev[aria-pressed=true]{background:#FF6FA3;color:#1a1208;font-weight:600}
 @media(max-width:600px){#dev{top:92px}}
+.node.win rect{fill:#3a2c0c;stroke:#FFC83D;stroke-width:2.6}
+.node.win.sel rect{fill:#4d3b12;stroke:#FFE08A}
+.node text.wstar{fill:#FFC83D;stroke:#12161c;stroke-width:5px;paint-order:stroke;font-size:26px;pointer-events:none}
 .node.start rect{fill:#24496f;stroke:#79C0FF}
 .node text{fill:#E6E6E6;font-size:13px;pointer-events:none}
 .stg{fill:#79C0FF;font-size:13px;font-weight:700}
@@ -104,9 +107,9 @@ STAGES.forEach((s,i)=>{
     if(prev&&!nd.child){const mx=(prev.x+x)/2; el("path",{d:`M${prev.x},${prev.y} C${mx},${prev.y} ${mx},${cy} ${x},${cy}`,class:"link"+(s.next?" next":"")},world)}
     if(!nd.child){ if(i<STAGES.length-1) el("path",{d:`M${x+NODEW},${cy} C${x+NODEW+25},${cy} ${mergeX-20},0 ${mergeX},0`,class:"link"}) }
     const g=el("g",{class:"node "+(nd.cls||""),transform:`translate(${nd.child?x+INDENT:x},${y})`});
-    const lines=wrap(nd.t,nd.child?25:30);
+    const lines=wrap(nd.t,nd.child?25:30);const win=nd.cls==="win";if(win)g.setAttribute("aria-label","Achievement: "+nd.t);
     el("rect",{width:nd.child?NODEW-INDENT:NODEW,height:NODEH,rx:9},g);
-    lines.slice(0,2).forEach((ln,k)=>{const t=el("text",{x:12,y:lines.length>1?16+k*15:25},g);t.textContent=ln});
+    lines.slice(0,2).forEach((ln,k)=>{const t=el("text",{x:12,y:lines.length>1?16+k*15:25},g);t.textContent=ln});if(win)el("text",{x:-11,y:9,class:"wstar","aria-hidden":"true"},g).textContent="★";
     g.addEventListener("click",e=>{e.stopPropagation();openBox(nd,g)});
     boxes.push(g);
   });
@@ -181,7 +184,7 @@ async function load(){
     if(my!==loadNo)return;if(r.status===401){token="";try{localStorage.removeItem("fw.token")}catch(e){}document.getElementById("jconnect").hidden=false;msg("Your Google sign-in has run out. Tap Connect Google.");return}
     if(!r.ok)throw new Error("Google answered "+r.status);const all=((await r.json()).values)||[],rows=all.slice(1),out=[];if(my!==loadNo)return;
     rows.forEach(v=>{if(!v[0]||!v[2])return;let st=out[out.length-1];if(!st||st.title!==v[0]){st={title:v[0],date:v[1]||"",nodes:[],dev:[]};out.push(st)}
-      const kind=(v[4]||"").trim();if(kind==="deviation"){st.dev.push({t:v[2],d:v[3]||"",u:v[5]||"",l:v[6]||""});return}if(kind==="next")st.next=true;st.nodes.push({t:v[2],d:v[3]||"",cls:kind==="start"||kind==="target"?kind:"",u:v[5]||"",l:v[6]||"",child:kind==="child"&&st.nodes.length>0});if(kind==="target")st.next=true});
+      const kind=(v[4]||"").trim();if(kind==="deviation"){st.dev.push({t:v[2],d:v[3]||"",u:v[5]||"",l:v[6]||""});return}if(kind==="next")st.next=true;st.nodes.push({t:v[2],d:v[3]||"",cls:kind==="start"||kind==="target"||kind==="win"?kind:"",u:v[5]||"",l:v[6]||"",child:kind==="child"&&st.nodes.length>0});if(kind==="target")st.next=true});
     STAGES=out;BEGAN=(all[0]||[])[7]||"";msg("");document.getElementById("jconnect").hidden=true;devBtn.hidden=!STAGES.some(s=>s.dev.length);DEV=false;try{DEV=!devBtn.hidden&&localStorage.getItem(devKey())==="1"}catch(e){}before=null;devLabel();drawAll();restore();
   }catch(e){if(my===loadNo)msg("Could not load the sheet: "+e.message)}}
 let tc=null;document.getElementById("jconnect").onclick=()=>{if(!window.google?.accounts?.oauth2){msg("Google sign-in is still loading. Try again in a moment.");return}
