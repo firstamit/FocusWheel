@@ -285,6 +285,9 @@ body.calm #calCtl b{color:#E3E6EA}
 .cvdet input[type=time],.cvdet input[type=date]{font:inherit;font-size:12px;border:1px solid #c6d2df;border-radius:6px;padding:3px 4px;background:#fff;color:#111}
 .cvdet button{font-size:11px;padding:4px 8px}
 .cvhint{font-size:13px;color:#6b7a8c;padding:12px}
+.buyhead{font-size:15px;font-weight:600;color:#111;margin:14px 4px 8px}.buyhead:first-child{margin-top:0}
+.cvlater.buysub,.cvbox.buysub{margin-left:18px}.cvlater{display:block}.cvmain button:disabled{opacity:.55}
+body.calm .buyhead{color:#E3E6EA}
 .cvlater{border:0;background:transparent;font-size:13px;color:#5a6b80;padding:6px 4px 10px}
 body.calm .catbox{background:#1E2228}
 body.calm .cvseg{background:#16191d}
@@ -515,7 +518,7 @@ async function loadData() {
 async function write(id, changes) {
   try {
     if (DEMO) {
-      const r = rows.find(r => r[0] === id), col = {E: 4, F: 5, I: 8, J: 9, P: 15, Q: 16, S: 18, T: 19, U: 20};
+      const r = rows.find(r => r[0] === id), col = {C: 2, E: 4, F: 5, I: 8, J: 9, P: 15, Q: 16, S: 18, T: 19, U: 20};
       for (const k in changes) r[col[k]] = changes[k];
     } else {
       status("Saving…");
@@ -784,7 +787,43 @@ function catGroups(list) {
   const rank = c => { const i = CAT_ORDER.indexOf(c); return i < 0 ? (c === "Other" ? 99 : 50) : i; };
   return [...m.entries()].sort((x, y) => rank(x[0]) - rank(y[0]));
 }
+/* 29 Dec 2026: the Buy card. Column S (Category): "Regular: Fruit" = something bought again and again (one row for ever, with its subsection),
+   "Supermarket" = bought once in a supermarket, "Online" = bought online, anything else = other things.
+   Current = what is open now. Ticking a regular item takes it out of Current, it stays in Regular; + puts it back into Current. */
+const isRegular = a => /^Regular:/.test(a.cat || "");
+const BUY_SUBS = ["Fruit", "Vegetables", "Milk and eggs", "Beans and seeds", "Pantry", "Household"];
+function renderBuy(open) {
+  const v = $("catView"); v.replaceChildren();
+  const lbl = (left, right, cls) => { const h = el("div", "cvlbl" + (cls ? " " + cls : "")); h.append(el("span", "", left), el("span", "", right)); return h; };
+  const ctx = {pf: "all", topAll: 3, open}, plain = a => { const x = catRow(a, ctx, false); x.querySelector(".cvpin")?.remove(); return x; };
+  const box = list => { const b = el("div", "cvbox"); if (list.length) list.forEach(a => b.append(plain(a))); else b.append(el("div", "cvhint", "Nothing to buy")); return b; };
+  const market = a => isRegular(a) || /^Supermarket/.test(a.cat || "");
+  const now = open.filter(market), online = open.filter(a => a.cat === "Online"), other = open.filter(a => !market(a) && a.cat !== "Online");
+  v.append(el("div", "buyhead", "Supermarket"), lbl("Current: buy now", String(now.length), "toplbl")); v.append(box(now));
+  const reg = items.filter(a => a.parent === current.id && isRegular(a) && a.status !== "removed");
+  const fold = (key, text, cls) => { const on = !!(view.buyOpen || {})[key], t = el("button", "cvlater " + (cls || ""), (on ? "▾ " : "▸ ") + text);
+    t.setAttribute("aria-expanded", on); t.onclick = () => { view.buyOpen = Object.assign({}, view.buyOpen, {[key]: !on}); saveView(); renderBuy(open); }; v.append(t); return on; };
+  if (reg.length && fold("reg", "Regular: everything I buy · " + reg.length)) {
+    const subOf = a => a.cat.replace(/^Regular:\s*/, "") || "Other", rank = x => (BUY_SUBS.indexOf(x) + 1) || 99;
+    for (const sub of [...new Set(reg.map(subOf))].sort((x, y) => rank(x) - rank(y) || x.localeCompare(y))) {
+      const list = reg.filter(a => subOf(a) === sub);
+      if (!fold("reg:" + sub, sub + " · " + list.length, "buysub")) continue;
+      const b = el("div", "cvbox buysub");
+      for (const a of list) {
+        const r = el("div", "cvrow"), m = el("div", "cvmain"), on = a.status === "open";
+        const p = el("button", "", on ? "✓ in Current" : "+ Buy"); p.disabled = on;
+        p.setAttribute("aria-label", on ? "Already in Current" : "Put into Current: " + a.name);
+        p.onclick = () => { p.disabled = true; write(a.id, {C: a.name.split(/[:(]/)[0].trim(), E: "open", F: "", I: "", J: ""}); };
+        m.append(el("div", "cvtxt", a.name.split(/[:(]/)[0].trim()), p); r.append(m); b.append(r);
+      }
+      v.append(b);
+    }
+  }
+  v.append(el("div", "buyhead", "Online"), box(online));
+  if (other.length) v.append(el("div", "buyhead", "Other things"), box(other));
+}
 function renderCat(open) {
+  if (current && current.id === "c.buy") return renderBuy(open);
   const v = $("catView"); v.replaceChildren();
   const persons = ["both", "papa", "mummy", "sister"].filter(p => open.some(a => a.person === p));
   let pf = view.personFilter || "all"; if (pf !== "all" && !persons.includes(pf)) pf = "all";
