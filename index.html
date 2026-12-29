@@ -788,7 +788,7 @@ function catGroups(list) {
   return [...m.entries()].sort((x, y) => rank(x[0]) - rank(y[0]));
 }
 /* 29 Dec 2026: the Buy card. Column S (Category): "Regular: Fruit" = something bought again and again (one row for ever, with its subsection),
-   "Supermarket" = bought once in a supermarket, "Online: Frankfurt" / "Online: Parents" = bought online, by who it is for (only "Online" = Frankfurt), anything else = other things.
+   "Supermarket" = bought once in a supermarket, "Online: Home" / "Online: Parents" = bought online, by who it is for (only "Online" = Home), anything else = other things.
    Current = what is open now. Ticking a regular item takes it out of Current, it stays in Regular; + puts it back into Current. */
 const isRegular = a => /^Regular:/.test(a.cat || "");
 const BUY_SUBS = ["Fruit", "Vegetables", "Milk and eggs", "Beans and seeds", "Pantry", "Household"];
@@ -820,7 +820,7 @@ function renderBuy(open) {
     }
   }
   v.append(el("div", "buyhead", "Online"));
-  for (const [name, list] of [["Frankfurt", online.filter(a => !isParents(a))], ["Parents", online.filter(isParents)]]) v.append(lbl(name, String(list.length)), box(list));
+  for (const [name, list] of [["Home", online.filter(a => !isParents(a))], ["Parents", online.filter(isParents)]]) v.append(lbl(name, String(list.length)), box(list));
   if (other.length) v.append(el("div", "buyhead", "Other things"), box(other));
 }
 function renderCat(open) {
