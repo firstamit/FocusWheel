@@ -819,7 +819,7 @@ function renderBuy(open) {
       v.append(b);
     }
   }
-  v.append(el("div", "buyhead", "Online"), box(online.filter(a => !isParents(a))), el("div", "buyhead", "Parents"), box(online.filter(isParents)));
+  v.append(el("div", "buyhead", "Online"), box(online.filter(a => !isParents(a))), el("div", "buyhead", "Online parents"), box(online.filter(isParents)));
   if (other.length) v.append(el("div", "buyhead", "Other things"), box(other));
 }
 function renderCat(open) {
