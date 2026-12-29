@@ -74,11 +74,12 @@ svg{width:100%;height:100%;display:block}
 <script>
 /* Each stage: the things I did at that time. One line comes in, the boxes fan out,
    then they join again into one line that goes to the next stage. */
-/* 24 Dec 2026: this page opens with a list of all journeys (#my, #whatsapp, #tutorial show one of them).
+/* 24 Dec 2026: this page opens with a list of all journeys (#my, #whatsapp, #tutorial, #sleep show one of them).
    To add a journey: make a new tab in the sheet with the same columns, and add one line here. */
 const JOURNEYS={my:{name:"My Journey",tab:"My Journey",sub:"My life, from the start until now"},
   whatsapp:{name:"WhatsApp Pipeline Journey",tab:"WhatsApp Journey",sub:"From one photo to the video translator"},
-  tutorial:{name:"Tutorial Agent Journey",tab:"Tutorial Agent Journey",sub:"From recording by hand to tutorials that make themselves"}};
+  tutorial:{name:"Tutorial Agent Journey",tab:"Tutorial Agent Journey",sub:"From recording by hand to tutorials that make themselves"},
+  sleep:{name:"Sleep Journey",tab:"Sleep Journey",sub:"To fix the day, fix the sleep"}};
 let cur=null,BEGAN="",loadNo=0;const viewKey=()=>cur==="my"?"journey.view":"journey.view."+cur;
 /* 25 Dec 2026: the Deviation button. Rows with Kind "deviation" in the sheet are hidden until it is on. Then their stage gets a
    second, parallel line: it spawns at the dot before the stage, goes through its boxes and joins back at the dot after it. */
