@@ -115,6 +115,7 @@ const C={sleep:'#a58bff',morning:'#3fb950',meal:'#ffa657',night:'#79c0ff',guess:
 const AMk='AM', PMk='PM';
 // The plans live in the Google Sheet "Topic Timers Log", tab "Day Planner Data" (only readable after Google sign-in).
 // Row "default" = plan for every day without its own row. Rows "YYYY-MM-DD" = own plan. Rows "actual:YYYY-MM-DD" = what really happened.
+// Rows "weekly:0" to "weekly:6" = blocks that come on top on one weekday (0 = Sunday), shown at the times as written.
 // g:1 = guessed time (dashed, with ?)
 const CLIENT_ID='611350966468-n52apdcultjs1ej0tf5c625p8tmj8gd8.apps.googleusercontent.com';
 const SHEET_ID='1A5SK022xNWLdiZCvPYzypmNj08DdwxDrlRY_y39XVeE';
@@ -142,10 +143,11 @@ async function load(){
   if(res.status===401){token='';try{localStorage.removeItem('fw.token');}catch(e){}showGate('Sign-in has run out. Tap Connect Google.');return;}
   if(!res.ok){showGate('Could not read the sheet ('+res.status+').');return;}
   const rows=(await res.json()).values||[];
-  let def=null;
+  let def=null;const WEEK={};
   rows.slice(1).forEach(r=>{const k=String(r[0]||'').trim();if(!k||!r[1])return;
     try{const v=JSON.parse(r[1]);
       if(k==='default')def=v;
+      else if(/^weekly:[0-6]$/.test(k))WEEK[k.slice(7)]=v;
       else if(k.startsWith('actual:'))ACTUAL[k.slice(7)]=v;
       else if(/^\d{4}-\d{2}-\d{2}$/.test(k))PLANS[k]=v;}catch(e){console.warn('Bad row',k,e);}});
   // every day from the newest own row until 30 days from today uses the default plan
@@ -165,6 +167,9 @@ async function load(){
           if(B.name==='Night routine'){B.from-=sh;B.to=23.5-sh;B.steps=['Brushing teeth','Cream at '+hm(23-sh),'Asleep by '+hm(23.5-sh)];}});
         plan.push({k:PMk,from:23.5-sh,to:24,name:'Sleep',c:'#a58bff',steps:['Asleep by '+hm(23.5-sh)]});}}
       PLANS[k]=plan;}}
+  // 29 Dec 2026: weekly blocks, from this day on, also on days with their own plan (once only)
+  Object.keys(PLANS).forEach(k=>{if(k<'2026-12-29')return;const [y,m,d]=k.split('-').map(Number);
+    (WEEK[new Date(y,m-1,d).getDay()]||[]).forEach(B=>{if(!PLANS[k].some(b=>b.name===B.name))PLANS[k].push(JSON.parse(JSON.stringify(B)));});});
   // a block with loops shows its steps as the loops joined together
   Object.values(PLANS).forEach(p=>p.forEach(B=>{if(B.loops)B.steps=B.loops.flat();}));
   Object.values(ACTUAL).forEach(a=>(a.blocks||[]).forEach(B=>{if(B.loops)B.steps=B.loops.flat();if(!B.steps)B.steps=[];}));
