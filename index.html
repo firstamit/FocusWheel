@@ -788,7 +788,7 @@ function catGroups(list) {
   return [...m.entries()].sort((x, y) => rank(x[0]) - rank(y[0]));
 }
 /* 29 Dec 2026: the Buy card. Column S (Category): "Regular: Fruit" = something bought again and again (one row for ever, with its subsection),
-   "Supermarket" = bought once in a supermarket, "Online" = bought online, anything else = other things.
+   "Supermarket" = bought once in a supermarket, "Online: Frankfurt" / "Online: India" = bought online, by where it is delivered (only "Online" = Frankfurt), anything else = other things.
    Current = what is open now. Ticking a regular item takes it out of Current, it stays in Regular; + puts it back into Current. */
 const isRegular = a => /^Regular:/.test(a.cat || "");
 const BUY_SUBS = ["Fruit", "Vegetables", "Milk and eggs", "Beans and seeds", "Pantry", "Household"];
@@ -798,7 +798,7 @@ function renderBuy(open) {
   const ctx = {pf: "all", topAll: 3, open}, plain = a => { const x = catRow(a, ctx, false); x.querySelector(".cvpin")?.remove(); return x; };
   const box = list => { const b = el("div", "cvbox"); if (list.length) list.forEach(a => b.append(plain(a))); else b.append(el("div", "cvhint", "Nothing to buy")); return b; };
   const market = a => isRegular(a) || /^Supermarket/.test(a.cat || "");
-  const now = open.filter(market), online = open.filter(a => a.cat === "Online"), other = open.filter(a => !market(a) && a.cat !== "Online");
+  const now = open.filter(market), isOnline = a => /^Online/.test(a.cat || ""), isIndia = a => /^Online:\s*India/.test(a.cat || ""), online = open.filter(isOnline), other = open.filter(a => !market(a) && !isOnline(a));
   v.append(el("div", "buyhead", "Supermarket"), lbl("Current: buy now", String(now.length), "toplbl")); v.append(box(now));
   const reg = items.filter(a => a.parent === current.id && isRegular(a) && a.status !== "removed");
   const fold = (key, text, cls) => { const on = !!(view.buyOpen || {})[key], t = el("button", "cvlater " + (cls || ""), (on ? "▾ " : "▸ ") + text);
@@ -819,7 +819,8 @@ function renderBuy(open) {
       v.append(b);
     }
   }
-  v.append(el("div", "buyhead", "Online"), box(online));
+  v.append(el("div", "buyhead", "Online"));
+  for (const [name, list] of [["Frankfurt", online.filter(a => !isIndia(a))], ["India", online.filter(isIndia)]]) v.append(lbl(name, String(list.length)), box(list));
   if (other.length) v.append(el("div", "buyhead", "Other things"), box(other));
 }
 function renderCat(open) {
