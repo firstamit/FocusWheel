@@ -81,7 +81,7 @@ body.embedded nav.apps,body.embedded #cmdwrap,body.embedded details.hint,body.em
 (function(){
   var SHEET='1A5SK022xNWLdiZCvPYzypmNj08DdwxDrlRY_y39XVeE';
   var CLIENT_ID='611350966468-n52apdcultjs1ej0tf5c625p8tmj8gd8.apps.googleusercontent.com';
-  var KEY='mm.web.data';
+  var KEY='mm.web.data2';/* 30.12.2026: new name, so the old copy with every box open is not used any more */
   var token='';
   function readTok(){try{var s=JSON.parse(localStorage.getItem('fw.token')||'null');if(s&&s.exp>Date.now())return s.token;}catch(e){}return '';}
   token=readTok();
@@ -698,15 +698,16 @@ function pullActions(){if(!mcpApi||actBusy||dirty||saving||inl)return Promise.re
     function kidsOf(pid){return ACT.filter(function(a){return a.parent===pid&&a.status==='open'&&!outside[a.id];}).sort(function(a,b){return (a.type===b.type?0:a.type==='category'?-1:1)||a.order-b.order;});}
     var sig=function(L){return JSON.stringify(L,function(k,v){return k==='off'?undefined:v;});};
     var before=sig(an.children||[]),fresh=[];   /* 21.11.2026: take the signature BEFORE rebuilding, because mk() reuses and changes the old boxes in place */
-    function mk(a){var id='x:'+a.id,isNew=!old[id],n=old[id]||{id:id,desc:'',links:[],children:[]};n.name=a.name;n.children=kidsOf(a.id).map(mk);if(isNew&&n.children.length)fresh.push(id);return n;}
+    function mk(a){var id='x:'+a.id,isNew=!old[id],n=old[id]||{id:id,desc:'',links:[],children:[]};n.name=a.name;var own=(n.children||[]).filter(function(c){return !sid(c);});/* 30.12.2026: boxes of the map inside an Actions box stay there */n.children=kidsOf(a.id).map(mk).concat(own);if(isNew&&n.children.length)fresh.push(id);return n;}
     var local=(an.children||[]).filter(function(c){return !sid(c);}),next=kidsOf('').map(mk).concat(local);
-    if(sig(next)!==before){an.children=next;fresh.forEach(function(id){openIds.add(id);});   /* new groups from the sheet open at once, and their parents too */
+    if(sig(next)!==before){an.children=next;var fresh1=!window.__mmActs;window.__mmActs=1;if(fresh1)fresh=[];/* 30.12.2026: a fresh page does not open all Actions groups */fresh.forEach(function(id){openIds.add(id);});   /* new groups from the sheet open at once, and their parents too */
       (function op(x,path){(x.children||[]).forEach(function(c){var p=path.concat([c.id]);if(fresh.indexOf(c.id)>=0)p.forEach(function(q){openIds.add(q);});op(c,p);});})(an,[an.id]);
       keepView(render);/* sheet changed from outside: start undo history fresh so undo never removes those actions */undoStack=[];lastSnap=snapNow();updUndo();}
   }).catch(function(){}).then(function(){actBusy=false;});}
 function pushActions(){var an=actNode();if(!mcpApi||!actLoaded||!an)return Promise.resolve();actBusy=true;
   var byId={},seen={},adds=[],ups=[],k=0;ACT.forEach(function(a){byId[a.id]=a;});
-  (function w(x,pid){(x.children||[]).forEach(function(c,i){var s=sid(c),cat=c.children&&c.children.length>0;
+  (function w(x,pid){(x.children||[]).forEach(function(c,i){var s=sid(c),cat=c.children&&c.children.some(function(k){return !mapSheet[k.id]||sid(k);});
+      if(!s&&mapSheet[c.id])return;/* 30.12.2026: a map box inside an Actions box is not an action */
       if(!s){var oldId=c.id;s='a.'+Date.now().toString(36)+(k++);c.id='x:'+s;if(openIds.has(oldId)){openIds.delete(oldId);openIds.add(c.id);}if(selId===oldId)selId=c.id;
         adds.push([s,pid,c.name,cat?'category':'action','open','',today(),String(i+1)]);}
       else{seen[s]=1;var a=byId[s];if(a){if(a.name!==c.name)ups.push({range:'Actions!C'+a.row,values:[[c.name]]});if(a.parent!==pid)ups.push({range:'Actions!B'+a.row,values:[[pid]]});
@@ -732,7 +733,7 @@ function rowSig(r){var L=r[4]||'[]';try{L=JSON.stringify(JSON.parse(L));}catch(e
   return [r[1]||'',r[2]||'',r[3]||'',L,r[5]===''||r[5]==null?'':String(Math.round(+r[5])),r[6]===''||r[6]==null?'':String(Math.round(+r[6])),/^y/i.test(r[7]||'')?'yes':'',String(parseInt(r[8])||0),/^y/i.test(r[9]||'')?'yes':''].join('␟');}
 function localRows(){var out={};(function w(x,pid,i){out[x.id]=rowOf(x,pid,i);(x.children||[]).forEach(function(c,j){w(c,x.id,j+1);});})(data,'',0);return out;}
 function webInActs(id){var P=window.__mmPar||{},seen={};while(id&&!seen[id]){seen[id]=1;if(id==='n142')return true;if(String(id).indexOf('x:')!==0)return false;id=P[id];}return true;}
-function skipId(id){if(!id||id===data.id||id==='n142'||(String(id).indexOf('x:')===0&&webInActs(id)))return true;var an=actNode();if(!an)return false;var hit=false;(function w(x){(x.children||[]).forEach(function(c){if(c.id===id)hit=true;else if(!hit)w(c);});})(an);return hit;}
+function skipId(id){if(id&&id!==data.id&&id!=='n142'&&String(id).indexOf('x:')!==0)return false;/* 30.12.2026 */if(!id||id===data.id||id==='n142'||(String(id).indexOf('x:')===0&&webInActs(id)))return true;var an=actNode();if(!an)return false;var hit=false;(function w(x){(x.children||[]).forEach(function(c){if(c.id===id)hit=true;else if(!hit)w(c);});})(an);return hit;}
 function parseLinks(s){s=String(s||'').trim();if(!s)return [];try{var L=JSON.parse(s);if(Array.isArray(L))return L.filter(function(l){return l&&l.url;}).map(function(l){return {label:String(l.label||l.url),url:String(l.url)};});}catch(e){}
   return s.split(/\s+/).filter(function(u){return /^https?:\/\//.test(u);}).map(function(u){return {label:u,url:u};});}
 /* read the Map tab, apply what changed there since the map last wrote it; resolves true when something changed here */
@@ -755,21 +756,25 @@ function pullMap(){if(!mcpApi||mapBusy)return Promise.resolve(false);mapBusy=tru
     if(gone.length>10||order.length<Object.keys(mapBase||{}).length*0.6)gone=[];   // looks like a broken tab, not deletions
     if(!changed.length&&!gone.length){if(openChg){var dg0=dragging;dragging=true;keepView(render);dragging=dg0;schedule(400);return true;}return false;}
     gone.forEach(function(id){var f=findNode(id);if(!f||!f.parent)return;var sib=f.parent.children,i=sib.indexOf(f.node);sib.splice.apply(sib,[i,1].concat(f.node.children||[]));openIds.delete(id);});
-    var touched={};
+    var touched={},wait=[];
+    /* 30.12.2026: parents first, so a box never becomes a loose box only because its row stands above the row of its parent */
+    var depthOf=function(id){var n=0,g={};while(id&&sheet[id]&&!g[id]){g[id]=1;n++;id=sheet[id][1];}return n;};
+    changed=changed.map(function(id,i){return [depthOf(id),i,id];}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1];}).map(function(a){return a[2];});
     changed.forEach(function(id){var r=sheet[id],f=findNode(id),n=f?f.node:{id:id,name:'',desc:'',links:[],children:[]};
       n.name=r[2]||n.name||'New box';n.desc=r[3];n.links=parseLinks(r[4]);
       if(r[5]!==''&&r[6]!==''&&!isNaN(+r[5])&&!isNaN(+r[6]))n.off={h:+r[5],v:+r[6]};else delete n.off;
       var pid=r[1],pf=pid?findNode(pid):null;
-      if(pf&&(pf.node===n||(pid!==data.id&&skipId(pid))||(f&&findNode(pid,n))))pf=null;   // unknown parent, an Actions box, or its own child: becomes a free box
+      if(pf&&(pf.node===n||(f&&findNode(pid,n))))pf=null;   // unknown parent, an Actions box, or its own child: becomes a free box
+      if(!pf&&!actLoaded&&pid&&sheet[pid]){wait.push(id);return;}   /* its Actions box is not loaded yet: take it in at the next read */
       var orphan=!pf;if(!pf)pf={node:data};n.free=orphan||/^y/i.test(r[9]);if(!n.free)delete n.free;
       if(f&&f.parent!==pf.node){var s2=f.parent.children;s2.splice(s2.indexOf(n),1);f=null;}
       if(!f){pf.node.children=pf.node.children||[];pf.node.children.push(n);}
       n.__ord=parseInt(r[8])||9999;touched[pf.node.id]=pf.node;
       var OI2=EMBOPEN||openIds;if(/^y/i.test(r[7]))OI2.add(id);else if(OI2.has(id)&&mapBase&&mapBase[id])OI2.delete(id);
-      openIds.add(pf.node.id);var m=String(id).match(/^n(\d+)$/);if(m&&+m[1]>maxId)maxId=+m[1];});
+      if(!baseless)openIds.add(pf.node.id);/* 30.12.2026: a fresh page does not open every box above a changed one */var m=String(id).match(/^n(\d+)$/);if(m&&+m[1]>maxId)maxId=+m[1];});
     Object.keys(touched).forEach(function(k){var p=touched[k];p.children.forEach(function(c,i){if(c.__ord==null)c.__ord=i+1.5;});
       p.children.sort(function(a,b){return a.__ord-b.__ord;});p.children.forEach(function(c){delete c.__ord;});});
-    changed.forEach(function(id){mapBase[id]=mapSheet[id];});gone.forEach(function(id){delete mapBase[id];});   // the sheet's version is taken in now
+    changed.forEach(function(id){mapBase[id]=mapSheet[id];});wait.forEach(function(id){delete mapBase[id];});gone.forEach(function(id){delete mapBase[id];});   // the sheet's version is taken in now
     var dg=dragging;dragging=true;keepView(render);dragging=dg;undoStack=[];lastSnap=snapNow();updUndo();
     setStatus('Changes from the sheet added','dirty');schedule(400);return true;
   }).catch(function(){return 'error';}).then(function(x){mapBusy=false;return x;});}
